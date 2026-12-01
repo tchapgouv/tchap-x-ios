@@ -1,3 +1,23 @@
+Tchap iOS v26.11.0
+=============================
+
+## Qu'est-ce qui a changé ?
+### ✨ Nouveautés
+* Affichage d'une alerte lors de la saisie d'une adresse email externe by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/421
+* Ajout de l'option "Vider le cache" dans le nouveau menu des paramètres  by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/427
+* Ajouter un lien vers le générateur d'avatar + Maj faq urls  by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/429
+### 🙌 Améliorations
+* Amélioration de la vérification des emails lors de la saisie  by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/419
+### 🐛 Corrections de bugs
+* Fix : le picto historique apparait au mauvais endroit by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/428
+### 🧱 Build
+* Compilation des Tests unitaires du rebase Element X 26.09.2 by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/420
+### Autres
+* Merge Element X v26.10.8 by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/425
+
+
+**Full Changelog**: https://github.com/tchapgouv/tchap-x-ios/compare/tchap_v26.10.0...tchap_v26.11.0
+
 Tchap iOS v26.10.0
 =============================
 
