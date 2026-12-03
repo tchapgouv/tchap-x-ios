@@ -124,6 +124,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     private(set) var accountProviders: [AccountProvider] = [
         .generic("dev01.tchap.incubateur.net"),
         .generic("dev02.tchap.incubateur.net"),
+        .generic("dev03.tchap.incubateur.net"),
         .generic("ext01.tchap.incubateur.net")
     ]
     #elseif IS_TCHAP_PREPROD
@@ -143,6 +144,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
         .generic("agent.finances.tchap.gouv.fr"),
         .generic("agent.social.tchap.gouv.fr"),
         .generic("agent.interieur.tchap.gouv.fr"),
+        .generic("agent.interieur2.tchap.gouv.fr"),
         .generic("agent.agriculture.tchap.gouv.fr"),
         .generic("agent.justice.tchap.gouv.fr"),
         .generic("agent.diplomatie.tchap.gouv.fr"),
@@ -150,7 +152,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
         .generic("agent.dinum.tchap.gouv.fr"),
         .generic("agent.culture.tchap.gouv.fr"),
         .generic("agent.dev-durable.tchap.gouv.fr"),
-        .generic("agent.education.tchap.gouv.fr")
+        .generic("agent.education.tchap.gouv.fr"),
+        .generic("agent.education2.tchap.gouv.fr")
     ]
     #elseif IS_TCHAP_UNIT_TESTS
     private(set) var accountProviders = ["agent.dinum.tchap.gouv.fr"]

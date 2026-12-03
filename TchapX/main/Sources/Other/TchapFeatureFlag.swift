@@ -80,6 +80,7 @@ extension TchapFeatureFlag {
         case finances = "agent.finances.tchap.gouv.fr"
         case social = "agent.social.tchap.gouv.fr"
         case interieur = "agent.interieur.tchap.gouv.fr"
+        case interieur2 = "agent.interieur2.tchap.gouv.fr"
         case agriculture = "agent.agriculture.tchap.gouv.fr"
         case justice = "agent.justice.tchap.gouv.fr"
         case diplomatie = "agent.diplomatie.tchap.gouv.fr"
@@ -88,6 +89,7 @@ extension TchapFeatureFlag {
         case culture = "agent.culture.tchap.gouv.fr"
         case devDurable = "agent.dev-durable.tchap.gouv.fr"
         case education = "agent.education.tchap.gouv.fr"
+        case education2 = "agent.education2.tchap.gouv.fr"
         #elseif IS_TCHAP_PREPROD
         case interne = "i.tchap.gouv.fr"
         case interne2 = "a.tchap.gouv.fr"
@@ -95,6 +97,7 @@ extension TchapFeatureFlag {
         #elseif IS_TCHAP_DEVELOPMENT
         case dev01 = "dev01.tchap.incubateur.net"
         case dev02 = "dev02.tchap.incubateur.net"
+        case dev03 = "dev03.tchap.incubateur.net"
         #endif
         case all // To allow a feature for any instance
 
