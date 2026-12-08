@@ -35,7 +35,7 @@ nonisolated class NotificationHandler {
         self.notificationContent = notificationContent
         self.tag = tag
         
-        let eventStringBuilder = RoomMessageEventStringBuilder(attributedStringBuilder: AttributedStringBuilder(mentionBuilder: PlainMentionBuilder()),
+        let eventStringBuilder = RoomMessageEventStringBuilder(attributedStringBuilder: AttributedStringBuilder(mentionBuilder: PlainMentionBuilder(), rendersEmoticonsAsImages: false),
                                                                style: .plain)
         
         notificationContentBuilder = NotificationContentBuilder(messageEventStringBuilder: eventStringBuilder,
@@ -153,6 +153,7 @@ nonisolated class NotificationHandler {
                                                     expirationTimestamp: expirationTimestamp,
                                                     roomID: itemProxy.roomID,
                                                     roomDisplayName: itemProxy.roomDisplayName,
+                                                    receiverID: itemProxy.receiverID,
                                                     callIntent: callIntent)
             case .callAnswer,
                  .callInvite,
@@ -188,7 +189,9 @@ nonisolated class NotificationHandler {
                                         timestamp: Timestamp,
                                         expirationTimestamp: Timestamp,
                                         roomID: String,
-                                        roomDisplayName: String, callIntent: RtcCallIntent?) async -> NotificationProcessingResult {
+                                        roomDisplayName: String,
+                                        receiverID: String,
+                                        callIntent: RtcCallIntent?) async -> NotificationProcessingResult {
         // Handle incoming VoIP calls, show the native OS call screen
         // https://developer.apple.com/documentation/callkit/sending-end-to-end-encrypted-voip-calls
         //
@@ -246,14 +249,15 @@ nonisolated class NotificationHandler {
         }
         
         let expirationDate = Date(timeIntervalSince1970: TimeInterval(expirationTimestamp / 1000))
-        let payload = [ElementCallServiceNotificationKey.roomID.rawValue: roomID,
-                       ElementCallServiceNotificationKey.roomDisplayName.rawValue: roomDisplayName,
-                       ElementCallServiceNotificationKey.expirationDate.rawValue: expirationDate,
-                       ElementCallServiceNotificationKey.rtcNotifyEventID.rawValue: rtcNotifyEventID,
-                       ElementCallServiceNotificationKey.isVoiceCall.rawValue: callIntent == RtcCallIntent.audio] as [String: Any]
+        let payload = VoIPPushPayload(roomID: roomID,
+                                      roomDisplayName: roomDisplayName,
+                                      rtcNotificationID: rtcNotifyEventID,
+                                      receiverID: receiverID,
+                                      expirationDate: expirationDate,
+                                      isVoiceCall: callIntent == RtcCallIntent.audio)
         
         do {
-            try await CXProvider.reportNewIncomingVoIPPushPayload(payload)
+            try await CXProvider.reportNewIncomingVoIPPushPayload(payload.dictionary)
             MXLog.info("Call notification delegated to CallKit")
         } catch {
             MXLog.error("Failed reporting voip call with error: \(error). Handling as push notification")

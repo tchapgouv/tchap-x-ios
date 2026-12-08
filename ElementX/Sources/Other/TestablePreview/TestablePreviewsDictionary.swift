@@ -1,4 +1,4 @@
-// Generated using Sourcery 2.3.0 — https://github.com/krzysztofzablocki/Sourcery
+// Generated using Sourcery 2.4.1 — https://github.com/krzysztofzablocki/Sourcery
 // DO NOT EDIT
 
 // swiftlint:disable all
@@ -10,6 +10,7 @@ import SwiftUI
 enum TestablePreviewsDictionary {
     static let dictionary: [String: any PreviewProvider.Type] = {
         var dictionary: [String: any PreviewProvider.Type] = [
+            "AccountInfoCardView_Previews" : AccountInfoCardView_Previews.self,
             "ActiveCallTimelineItemView_Previews" : ActiveCallTimelineItemView_Previews.self,
             "AnalyticsPromptScreen_Previews" : AnalyticsPromptScreen_Previews.self,
             "AnalyticsSettingsScreen_Previews" : AnalyticsSettingsScreen_Previews.self,
@@ -65,9 +66,9 @@ enum TestablePreviewsDictionary {
             "HomeScreen_Previews" : HomeScreen_Previews.self,
             "IdentityConfirmedScreen_Previews" : IdentityConfirmedScreen_Previews.self,
             "ImageMediaEventsTimelineView_Previews" : ImageMediaEventsTimelineView_Previews.self,
+            "ImagePackScreen_Previews" : ImagePackScreen_Previews.self,
             "ImageRoomTimelineView_Previews" : ImageRoomTimelineView_Previews.self,
             "InviteUsersConfirmationSheetView_Previews" : InviteUsersConfirmationSheetView_Previews.self,
-            "InviteUsersScreenSelectedItem_Previews" : InviteUsersScreenSelectedItem_Previews.self,
             "InviteUsersScreen_Previews" : InviteUsersScreen_Previews.self,
             "JoinRoomByAddressView_Previews" : JoinRoomByAddressView_Previews.self,
             "JoinRoomScreenSpace_Previews" : JoinRoomScreenSpace_Previews.self,
@@ -132,6 +133,7 @@ enum TestablePreviewsDictionary {
             "ReadReceiptsSummaryView_Previews" : ReadReceiptsSummaryView_Previews.self,
             "RedactConfirmationView_Previews" : RedactConfirmationView_Previews.self,
             "RedactedRoomTimelineView_Previews" : RedactedRoomTimelineView_Previews.self,
+            "RemoteLogoutScreen_Previews" : RemoteLogoutScreen_Previews.self,
             "ReportContentScreen_Previews" : ReportContentScreen_Previews.self,
             "ReportRoomScreen_Previews" : ReportRoomScreen_Previews.self,
             "ResolveVerifiedUserSendFailureScreen_Previews" : ResolveVerifiedUserSendFailureScreen_Previews.self,
@@ -139,12 +141,12 @@ enum TestablePreviewsDictionary {
             "RoomAvatarImage_Previews" : RoomAvatarImage_Previews.self,
             "RoomChangePermissionsScreen_Previews" : RoomChangePermissionsScreen_Previews.self,
             "RoomChangeRolesScreenRow_Previews" : RoomChangeRolesScreenRow_Previews.self,
-            "RoomChangeRolesScreenSelectedItem_Previews" : RoomChangeRolesScreenSelectedItem_Previews.self,
             "RoomChangeRolesScreen_Previews" : RoomChangeRolesScreen_Previews.self,
             "RoomDetailsEditScreen_Previews" : RoomDetailsEditScreen_Previews.self,
             "RoomDirectorySearchCell_Previews" : RoomDirectorySearchCell_Previews.self,
             "RoomDirectorySearchScreen_Previews" : RoomDirectorySearchScreen_Previews.self,
             "RoomHeaderView_Previews" : RoomHeaderView_Previews.self,
+            "RoomImagePacksScreen_Previews" : RoomImagePacksScreen_Previews.self,
             "RoomInviterLabel_Previews" : RoomInviterLabel_Previews.self,
             "RoomListFilterView_Previews" : RoomListFilterView_Previews.self,
             "RoomListFiltersEmptyStateView_Previews" : RoomListFiltersEmptyStateView_Previews.self,
@@ -163,9 +165,12 @@ enum TestablePreviewsDictionary {
             "RoomThreadListScreen_Previews" : RoomThreadListScreen_Previews.self,
             "SFNumberedListView_Previews" : SFNumberedListView_Previews.self,
             "ScanStateMediaEventsTimelineViews_Previews" : ScanStateMediaEventsTimelineViews_Previews.self,
+            "SearchScreenHistoryLimitSheet_Previews" : SearchScreenHistoryLimitSheet_Previews.self,
+            "SearchScreenMessagesNoResultsView_Previews" : SearchScreenMessagesNoResultsView_Previews.self,
             "SearchScreen_Previews" : SearchScreen_Previews.self,
             "SecureBackupKeyBackupScreen_Previews" : SecureBackupKeyBackupScreen_Previews.self,
             "SecurityAndPrivacyScreen_Previews" : SecurityAndPrivacyScreen_Previews.self,
+            "SelectedItemsCarousel_Previews" : SelectedItemsCarousel_Previews.self,
             "SendInviteConfirmationView_Previews" : SendInviteConfirmationView_Previews.self,
             "SeparatorMediaEventsTimelineView_Previews" : SeparatorMediaEventsTimelineView_Previews.self,
             "SeparatorRoomTimelineView_Previews" : SeparatorRoomTimelineView_Previews.self,
@@ -174,8 +179,6 @@ enum TestablePreviewsDictionary {
             "SettingsScreenUserStatusPickerView_Previews" : SettingsScreenUserStatusPickerView_Previews.self,
             "SettingsScreenUserStatusRow_Previews" : SettingsScreenUserStatusRow_Previews.self,
             "ShimmerOverlay_Previews" : ShimmerOverlay_Previews.self,
-            "SoftLogoutScreen_Previews" : SoftLogoutScreen_Previews.self,
-            "SpaceAddRoomsScreenSelectedItem_Previews" : SpaceAddRoomsScreenSelectedItem_Previews.self,
             "SpaceHeaderTopicSheetView_Previews" : SpaceHeaderTopicSheetView_Previews.self,
             "SpaceHeaderView_Previews" : SpaceHeaderView_Previews.self,
             "SpaceRemoveChildrenConfirmationView_Previews" : SpaceRemoveChildrenConfirmationView_Previews.self,

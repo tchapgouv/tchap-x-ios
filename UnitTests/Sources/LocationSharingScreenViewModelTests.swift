@@ -340,7 +340,7 @@ struct LocationSharingScreenViewModelTests {
         context.alertInfo?.secondaryButton?.action?()
         try await durationPicker.fulfill()
         
-        let deferredFailure = deferFailure(viewModel.actions, timeout: .seconds(1)) { $0 == .close }
+        let deferredFailure = deferFailure(viewModel.actions, timeout: .milliseconds(300)) { $0 == .close }
         context.alertInfo?.verticalButtons?.first?.action?()
         try await deferredFailure.fulfill()
     }
@@ -427,7 +427,7 @@ struct LocationSharingScreenViewModelTests {
         let userSession = UserSessionMock(.init())
         
         viewModel = LocationSharingScreenViewModel(interactionMode: .viewLive(sender: nil, initialLiveLocationShare: nil),
-                                                   mapURLBuilder: userSession.userSettings.app.mapTilerConfiguration.publisher.value,
+                                                   mapURLBuilder: userSession.userSettings.account.mapTilerConfiguration.publisher.value,
                                                    roomProxy: roomProxyMock,
                                                    timelineController: TimelineControllerMock(.init(timelineProxy: TimelineProxyMock(.init()))),
                                                    userSession: userSession,
@@ -638,7 +638,7 @@ struct LocationSharingScreenViewModelTests {
         userSettings = UserSettings.mock()
         timelineProxy = TimelineProxyMock(.init())
         viewModel = LocationSharingScreenViewModel(interactionMode: .picker(shouldShowLiveLocationOption: true),
-                                                   mapURLBuilder: userSettings.app.mapTilerConfiguration.publisher.value,
+                                                   mapURLBuilder: userSettings.account.mapTilerConfiguration.publisher.value,
                                                    roomProxy: JoinedRoomProxyMock(.init(members: members)),
                                                    timelineController: TimelineControllerMock(.init(timelineProxy: timelineProxy)),
                                                    userSession: UserSessionMock(.init(userSettings: userSettings, liveLocationService: liveLocationServiceMock)),
@@ -664,7 +664,7 @@ struct LocationSharingScreenViewModelTests {
         roomProxyMock.makeLiveLocationServiceReturnValue = roomLiveLocationServiceMock
         
         viewModel = LocationSharingScreenViewModel(interactionMode: .viewLive(sender: sender, initialLiveLocationShare: initialShare),
-                                                   mapURLBuilder: userSettings.app.mapTilerConfiguration.publisher.value,
+                                                   mapURLBuilder: userSettings.account.mapTilerConfiguration.publisher.value,
                                                    roomProxy: roomProxyMock,
                                                    timelineController: TimelineControllerMock(.init(timelineProxy: TimelineProxyMock(.init()))),
                                                    userSession: UserSessionMock(.init(userSettings: userSettings)),

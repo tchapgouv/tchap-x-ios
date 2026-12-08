@@ -12,15 +12,11 @@ import Foundation
 /// The call package's stack for one logged-in session, turning what the call does into the
 /// navigation the host owes it.
 ///
-/// Built with the session rather than with the first call: the core's to-device subscription has no
-/// catch-up, so a stack that starts only once a call does can miss the keys sent while it was
-/// joining.
+/// Built with the session and kept for its life, as the call package expects of its controller.
 @MainActor
 final class NativeCallStack {
     /// The call itself, for the screen that is built from it. Everything else asks this type.
-    var controller: ElementCallController {
-        stack.controller
-    }
+    let controller: ElementCallController
     
     var actions: AnyPublisher<NativeCallPresentation, Never> {
         actionsSubject.eraseToAnyPublisher()
@@ -29,24 +25,35 @@ final class NativeCallStack {
     /// Prefix for native call related logs
     nonisolated static let logPrefix = "[NativeCall]"
     
-    private let stack: ElementCallStack
+    private let system: NativeCallSystem
     private let actionsSubject = PassthroughSubject<NativeCallPresentation, Never>()
     private var cancellables = Set<AnyCancellable>()
     
-    /// A call requested while another one was still running, started once that one has ended.
-    private var pendingCallRequest: (roomProxy: JoinedRoomProxyProtocol, isVoiceCall: Bool)?
+    private struct CallRequest {
+        let roomProxy: JoinedRoomProxyProtocol
+        let isVoiceCall: Bool
+        let answeredFromCallKit: Bool
+    }
     
-    init(transport: any ElementCallMatrixTransportProtocol,
-         system: any ElementCallSystemProvidingProtocol,
+    /// A call requested while another one was still running, started once that one has ended.
+    private var pendingCallRequest: CallRequest?
+    
+    init(backend: any ElementCallMatrixBackendProtocol,
+         system: NativeCallSystem,
          options: ElementCallOptions,
-         style: ElementCallStyle) {
-        stack = ElementCallStack(transport: transport,
-                                 system: system,
-                                 options: options,
-                                 style: style,
-                                 logger: Logger())
+         style: ElementCallStyle,
+         permissions: ElementCallMediaPermissionsProtocol,
+         analytics: ElementCallAnalyticsProtocol?) {
+        self.system = system
+        controller = ElementCallController(backend: backend,
+                                           system: system,
+                                           options: options,
+                                           style: style,
+                                           logger: Logger(),
+                                           permissions: permissions,
+                                           analytics: analytics)
         
-        stack.controller.actions
+        controller.actions
             .receive(on: DispatchQueue.main)
             .sink { [weak self] action in
                 self?.handle(action)
@@ -58,17 +65,19 @@ final class NativeCallStack {
         Self.installRTCLogBridge()
     }
     
-    /// Hangs up any call in progress.
-    func stop() {
-        MXLog.info("\(Self.logPrefix) Stopping the native call stack, in a call: \(controller.isInCall)")
+    /// Hangs up the call in progress, closes a failed call's screen and drops the call queued behind it.
+    func endCall() {
+        MXLog.info("\(Self.logPrefix) Ending the native call, holds a room: \(controller.room != nil)")
         
-        if controller.isInCall {
+        pendingCallRequest = nil
+        
+        if controller.room != nil {
             controller.hangUp()
         }
     }
     
-    /// Starts, or returns to, the call in the room.
-    func handleCallRequest(roomProxy: JoinedRoomProxyProtocol, isVoiceCall: Bool) {
+    /// Starts, or returns to, the call in the room. `answeredFromCallKit` takes over that answered call.
+    func handleCallRequest(roomProxy: JoinedRoomProxyProtocol, isVoiceCall: Bool, answeredFromCallKit: Bool) {
         if controller.isInCall {
             guard controller.room?.roomID != roomProxy.id else {
                 // Reached while the call is still joining, before the service has an ongoing call
@@ -80,14 +89,19 @@ final class NativeCallStack {
             
             // The controller ignores a second call, so wait for the running one to leave its room.
             MXLog.info("\(Self.logPrefix) Leaving the ongoing call to start the one requested in another room.")
-            pendingCallRequest = (roomProxy, isVoiceCall)
+            pendingCallRequest = CallRequest(roomProxy: roomProxy, isVoiceCall: isVoiceCall, answeredFromCallKit: answeredFromCallKit)
             controller.hangUp()
             return
         }
         
         // Starting rings the room; joining one already running happens quietly.
-        let callData = ElementCallData(isAudioCall: isVoiceCall,
-                                       isStartingCall: !roomProxy.infoPublisher.value.hasRoomCall)
+        // Always an intent, never nil: the Join buttons already pass the running call's own
+        // intent, which is what the package would fall back to. CallKit's answer screen is our
+        // pre-call screen, so a call answered there joins without the lobby.
+        let callData = ElementCallData(intent: isVoiceCall ? .audio : .video,
+                                       isStartingCall: !roomProxy.infoPublisher.value.hasRoomCall,
+                                       skipsLobby: answeredFromCallKit)
+        system.answeredFromCallKit = answeredFromCallKit
         controller.startCall(callData, room: NativeCallRoomContext(roomProxy: roomProxy))
         actionsSubject.send(.present)
     }
@@ -131,12 +145,14 @@ final class NativeCallStack {
     private func startPendingCall() {
         guard let pendingCallRequest else { return }
         self.pendingCallRequest = nil
-        handleCallRequest(roomProxy: pendingCallRequest.roomProxy, isVoiceCall: pendingCallRequest.isVoiceCall)
+        handleCallRequest(roomProxy: pendingCallRequest.roomProxy,
+                          isVoiceCall: pendingCallRequest.isVoiceCall,
+                          answeredFromCallKit: pendingCallRequest.answeredFromCallKit)
     }
     
     /// Sends the call package's log lines to `MXLog`, keeping the package's own file and line so
-    /// entries point at its source rather than at here.
-    private struct Logger: ElementCallLoggingProtocol {
+    /// entries point at its source rather than at here. Shared with the Matrix backend.
+    struct Logger: ElementCallLoggingProtocol {
         func log(_ record: ElementCallLogRecord) {
             let message = "\(NativeCallStack.logPrefix) \(record.message)"
             switch record.level {

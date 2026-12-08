@@ -74,9 +74,13 @@ final class CreateRoomScreenViewModelTests {
         #expect(context.viewState.canCreateRoom)
         
         // When creating the room.
+<<<<<<< HEAD
         // :tchap: create room
 //        clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue = .success("1")
         clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue = .success("1") // :tchap:end
+=======
+        clientProxy.createRoomReturnValue = .success("1")
+>>>>>>> release/26.12.0
         let deferred = deferFulfillment(viewModel.actions) { action in
             guard case .createdRoom(let roomProxy, nil) = action, roomProxy.id == "1" else { return false }
             return true
@@ -85,6 +89,7 @@ final class CreateRoomScreenViewModelTests {
         try await deferred.fulfill()
         
         // Then the room should be created and a topic should not be set.
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReceivedArguments?.name == "A")
@@ -96,6 +101,14 @@ final class CreateRoomScreenViewModelTests {
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.topic == nil,
                 "The topic should be sent as nil when it is empty.")
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.accessType == .private) // :tchap:end:
+=======
+        #expect(clientProxy.createRoomCalled)
+        #expect(clientProxy.createRoomReceivedParameters?.name == "A")
+        #expect(clientProxy.createRoomReceivedParameters?.topic == nil,
+                "The topic should be sent as nil when it is empty.")
+        #expect(clientProxy.createRoomReceivedParameters?.preset == .privateChat)
+        #expect(clientProxy.createRoomReceivedParameters?.joinRuleOverride == nil)
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -123,9 +136,13 @@ final class CreateRoomScreenViewModelTests {
         #expect(context.viewState.canCreateRoom)
         
         // When creating the room.
+<<<<<<< HEAD
         // :tchap: create room
 //        clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue = .success("1")
         clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue = .success("1") // :tchap:end
+=======
+        clientProxy.createRoomReturnValue = .success("1")
+>>>>>>> release/26.12.0
         let deferred = deferFulfillment(viewModel.actions) { action in
             guard case .createdRoom(let roomProxy, let spaceRoomListProxy) = action,
                   spaceRoomListProxy != nil,
@@ -136,6 +153,7 @@ final class CreateRoomScreenViewModelTests {
         try await deferred.fulfill()
         
         // Then the room should be created and a topic should not be set.
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReceivedArguments?.name == "A")
@@ -147,6 +165,14 @@ final class CreateRoomScreenViewModelTests {
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.topic == nil,
                 "The topic should be sent as nil when it is empty.")
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.accessType == .private) // :tchap:end
+=======
+        #expect(clientProxy.createRoomCalled)
+        #expect(clientProxy.createRoomReceivedParameters?.name == "A")
+        #expect(clientProxy.createRoomReceivedParameters?.topic == nil,
+                "The topic should be sent as nil when it is empty.")
+        #expect(clientProxy.createRoomReceivedParameters?.preset == .privateChat)
+        #expect(clientProxy.createRoomReceivedParameters?.joinRuleOverride == nil)
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -161,11 +187,17 @@ final class CreateRoomScreenViewModelTests {
         #expect(context.viewState.canCreateRoom)
         
         await waitForConfirmation("Wait for the room to be created") { confirmation in
+<<<<<<< HEAD
             // :tchap: create room
 //            clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartClosure = { _, _, accessType, _, _, _, localAliasPart in
             clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledClosure = { _, _, accessType, _, _, _, localAliasPart, _ in // :tchap:end
                 #expect(accessType == .askToJoin)
                 #expect(localAliasPart == "a")
+=======
+            clientProxy.createRoomClosure = { parameters in
+                #expect(parameters.joinRuleOverride == .knock)
+                #expect(parameters.aliasLocalPart == "a")
+>>>>>>> release/26.12.0
                 defer { confirmation() }
                 return .success("")
             }
@@ -194,9 +226,13 @@ final class CreateRoomScreenViewModelTests {
         // blocked it
         context.send(viewAction: .createRoom)
         await Task.yield()
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(!clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
         #expect(!clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledCalled) // :tchap:end
+=======
+        #expect(!clientProxy.createRoomCalled)
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -227,9 +263,13 @@ final class CreateRoomScreenViewModelTests {
             context.send(viewAction: .createRoom)
         }
         #expect(clientProxy.isAliasAvailableCallsCount == 2)
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(!clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
         #expect(!clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledCalled) // :tchap:end
+=======
+        #expect(!clientProxy.createRoomCalled)
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -294,9 +334,13 @@ final class CreateRoomScreenViewModelTests {
         try await deferred.fulfill()
         
         // When creating the room.
+<<<<<<< HEAD
         // :tchap: create room
 //        clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue = .success("1")
         clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue = .success("1") // :tchap:end
+=======
+        clientProxy.createRoomReturnValue = .success("1")
+>>>>>>> release/26.12.0
         try await confirmation("Wait for the addChild function to be called") { confirm in
             let deferredAction = deferFulfillment(viewModel.actions) { action in
                 guard case .createdRoom(let roomProxy, nil) = action, roomProxy.id == "1" else { return false }
@@ -312,6 +356,7 @@ final class CreateRoomScreenViewModelTests {
             try await deferredAction.fulfill()
         }
         
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReceivedArguments?.name == "A")
@@ -319,6 +364,12 @@ final class CreateRoomScreenViewModelTests {
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledCalled)
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.name == "A")
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.accessType == .private) // :tchap:end
+=======
+        #expect(clientProxy.createRoomCalled)
+        #expect(clientProxy.createRoomReceivedParameters?.name == "A")
+        #expect(clientProxy.createRoomReceivedParameters?.preset == .privateChat)
+        #expect(clientProxy.createRoomReceivedParameters?.joinRuleOverride == nil)
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -334,9 +385,13 @@ final class CreateRoomScreenViewModelTests {
         #expect(context.viewState.canSelectSpace)
         
         // When creating the room.
+<<<<<<< HEAD
         // :tchap: create room
 //        clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue = .success("1")
         clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue = .success("1") // :tchap:end
+=======
+        clientProxy.createRoomReturnValue = .success("1")
+>>>>>>> release/26.12.0
         try await confirmation("Wait for the addChild function to be called") { confirm in
             let deferredAction = deferFulfillment(viewModel.actions) { action in
                 guard case .createdRoom(let roomProxy, nil) = action, roomProxy.id == "1" else { return false }
@@ -351,6 +406,7 @@ final class CreateRoomScreenViewModelTests {
             context.send(viewAction: .createRoom)
             try await deferredAction.fulfill()
         }
+<<<<<<< HEAD
         // :tchap: create room
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartCalled)
 //        #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReceivedArguments?.name == "A")
@@ -358,6 +414,12 @@ final class CreateRoomScreenViewModelTests {
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledCalled)
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.name == "A")
         #expect(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments?.accessType == .spaceMembers(spaceID: space.id)) // :tchap:end
+=======
+        
+        #expect(clientProxy.createRoomCalled)
+        #expect(clientProxy.createRoomReceivedParameters?.name == "A")
+        #expect(clientProxy.createRoomReceivedParameters?.joinRuleOverride == .restricted(rules: [.roomMembership(roomID: space.id)]))
+>>>>>>> release/26.12.0
     }
     
     @Test
@@ -394,7 +456,7 @@ final class CreateRoomScreenViewModelTests {
         setup()
         appMediator.isCameraAvailable = false
         
-        let deferredFailure = deferFailure(viewModel.actions, timeout: .seconds(1)) { action in
+        let deferredFailure = deferFailure(viewModel.actions, timeout: .milliseconds(300)) { action in
             guard case .displayCameraPicker = action else { return false }
             return true
         }

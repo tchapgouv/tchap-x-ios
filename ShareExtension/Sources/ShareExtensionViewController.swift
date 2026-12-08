@@ -32,11 +32,14 @@ class ShareExtensionViewController: UIViewController {
         appHooks = AppHooks()
         appHooks.setUp()
         
-        if Self.targetConfiguration == nil {
+        if let targetConfiguration = Self.targetConfiguration {
+            // Make sure the target's configuration is kept up-to-date across runs.
+            targetConfiguration.context.update()
+        } else {
             Self.targetConfiguration = Target.shareExtension.configure(logLevel: appSettings.logLevel,
                                                                        traceLogPacks: appSettings.traceLogPacks,
                                                                        sentryURL: nil,
-                                                                       rageshakeURL: appSettings.bugReportRageshakeURL,
+                                                                       keychainController: keychainController,
                                                                        appHooks: appHooks)
         }
         
@@ -50,7 +53,6 @@ class ShareExtensionViewController: UIViewController {
         
         if let credentials = keychainController.restorationTokens().first {
             let homeserverURL = credentials.restorationToken.session.homeserverUrl
-            appHooks.remoteSettingsHook.loadCache(forHomeserver: homeserverURL, applyingTo: appSettings)
             _ = appHooks.userSessionHook.configure(appSettings.userSettings(for: credentials.userID), forHomeserver: homeserverURL)
         } else {
             // We should really show a different state when there isn't a logged in user, but for now this is fine.

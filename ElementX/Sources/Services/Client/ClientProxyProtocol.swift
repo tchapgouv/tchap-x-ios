@@ -13,7 +13,7 @@ import MatrixRustSDK
 
 enum ClientProxyAction {
     case receivedSyncUpdate
-    case receivedAuthError(isSoftLogout: Bool)
+    case receivedAuthError
     case receivedDecryptionError(UnableToDecryptInfo)
     
     var isSyncUpdate: Bool {
@@ -169,6 +169,9 @@ protocol ClientProxyProtocol: AnyObject {
     /// The filtering state when you are done with it. Only lists joined rooms.
     var alternateRoomSummaryProvider: RoomSummaryProviderProtocol { get }
     
+    /// Lists the rooms matching the global search query. Only lists joined rooms.
+    var globalSearchSummaryProvider: RoomSummaryProviderProtocol { get }
+    
     /// Used for listing rooms, can't be filtered nor its state observed
     var staticRoomSummaryProvider: StaticRoomSummaryProviderProtocol { get }
     
@@ -189,16 +192,17 @@ protocol ClientProxyProtocol: AnyObject {
     var isReportRoomSupported: Bool { get async }
     var isLiveKitRTCSupported: Bool { get async }
     
-    /// Builds a Matrix transport for the call package, `nil` when not backed by a real SDK client.
-    func makeNativeCallTransport() -> ElementCallMatrixTransportProtocol?
+    /// Builds the call package's Matrix backend, `nil` when not backed by a real SDK client.
+    func makeNativeCallBackend() -> (any ElementCallMatrixBackendProtocol)?
     
     var isLoginWithQRCodeSupported: Bool { get async }
     
     var maxMediaUploadSize: Result<UInt, ClientProxyError> { get async }
     
-    func isOnlyDeviceLeft() async -> Result<Bool, ClientProxyError>
-    
     func hasDevicesToVerifyAgainst() async -> Result<Bool, ClientProxyError>
+    
+    /// Whether the user has joined any encrypted rooms (spaces excluded). Fails when the homeserver doesn't answer in time.
+    func hasEncryptedRooms() async -> Result<Bool, ClientProxyError>
     
     func resumeServices() async
     
@@ -222,6 +226,7 @@ protocol ClientProxyProtocol: AnyObject {
 
     func directRoomForUserID(_ userID: String) -> Result<String?, ClientProxyError>
     
+<<<<<<< HEAD
     func createDirectRoom(with userID: String, expectedRoomName: String?) async -> Result<String, ClientProxyError>
     
     func createRoom(name: String?,
@@ -233,6 +238,9 @@ protocol ClientProxyProtocol: AnyObject {
                     aliasLocalPart: String?,
                     // Tchap: Activate link access
                     isAccessViaLinkEnabled: Bool) async -> Result<String, ClientProxyError>
+=======
+    func createRoom(_ parameters: CreateRoomParameters) async -> Result<String, ClientProxyError>
+>>>>>>> release/26.12.0
     
     func joinRoom(_ roomID: String, via: [String]) async -> Result<Void, ClientProxyError>
     
@@ -251,6 +259,9 @@ protocol ClientProxyProtocol: AnyObject {
     func roomPreviewForIdentifier(_ identifier: String, via: [String]) async -> Result<RoomPreviewProxyProtocol, ClientProxyError>
     
     func roomSummaryForIdentifier(_ identifier: String) -> RoomSummary?
+    
+    /// Provides the image packs (custom emoticons and stickers) that can be used in the given room.
+    func imagePackProvider(roomID: String) -> ImagePackProviderProtocol?
     
     func roomSummaryForAlias(_ alias: String) -> RoomSummary?
     

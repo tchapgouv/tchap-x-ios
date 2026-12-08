@@ -15,6 +15,7 @@ enum SettingsScreenViewModelAction {
     case userStatusEmojiPicker(EmojiPickerScreenContinuation)
     
     case addAccount
+    case switchAccount(userID: String)
     
     case manageAccount(url: URL)
     case linkNewDevice
@@ -24,7 +25,7 @@ enum SettingsScreenViewModelAction {
     case reportBug
     case clearCache // :tchap: Clear cache item
     
-    case logout
+    case logout(hasOtherVerifiedDevice: Bool)
     case deactivateAccount
     
     case mediaUploadQuality
@@ -47,7 +48,9 @@ struct SettingsScreenViewState: BindableState {
     var userProfile: UserProfile
     var showUserStatusInput = false
     var showLinkNewDeviceButton: Bool
-    var showAddAccountButton: Bool
+    var showAddAccountRow: Bool
+    /// Every other account with a live session, most recently used first.
+    var otherAccounts: [UserSessionDetails] = []
     var accountProfileURL: URL?
     var showAccountDeactivation: Bool
     var showDeveloperOptions: Bool
@@ -73,8 +76,14 @@ struct SettingsScreenViewState: BindableState {
         }
     }
     
+<<<<<<< HEAD
     // Tchap: FAQ URL
     let tchapFaqURL: URL
+=======
+    var showSwitchAccountsSection: Bool {
+        showAddAccountRow || !otherAccounts.isEmpty
+    }
+>>>>>>> release/26.12.0
 }
 
 struct SettingsScreenViewStateBindings {
@@ -99,6 +108,11 @@ struct SettingsScreenViewStateBindings {
         set { userSettings.app.appAppearance = newValue }
     }
     
+    var hasExpandedAccountPicker: Bool {
+        get { userSettings.app.hasExpandedAccountPicker }
+        set { userSettings.app.hasExpandedAccountPicker = newValue }
+    }
+    
     init(userSettings: UserSettings) {
         self.userSettings = userSettings
     }
@@ -116,6 +130,7 @@ enum SettingsScreenViewAction {
     case userStatus(UserStatusAction)
     
     case addAccount
+    case switchAccount(userID: String)
     
     case manageAccount(url: URL)
     case linkNewDevice

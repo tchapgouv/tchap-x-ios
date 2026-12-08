@@ -368,7 +368,7 @@ final class SecurityAndPrivacyScreenViewModelTests {
         setupViewModel(joinedParentSpaces: [], joinRule: .public)
         
         // Saving shouldn't dismiss this screen (or trigger any other action).
-        let deferred = deferFailure(viewModel.actionsPublisher, timeout: .seconds(1)) { _ in true }
+        let deferred = deferFailure(viewModel.actionsPublisher, timeout: .milliseconds(300)) { _ in true }
         
         context.desiredSettings.accessType = .inviteOnly
         context.send(viewAction: .save)
@@ -435,18 +435,9 @@ final class SecurityAndPrivacyScreenViewModelTests {
         #expect(context.alertInfo != nil)
         
         // The screen should not be dismissed if a failure occurred.
-        let deferred = deferFailure(viewModel.actionsPublisher, timeout: .seconds(1)) { _ in true }
+        let deferred = deferFailure(viewModel.actionsPublisher, timeout: .milliseconds(300)) { _ in true }
         context.alertInfo?.primaryButton.action?() // Save
         try await deferred.fulfill()
-    }
-    
-    @Test
-    func encryptionOptionAvailability() {
-        setupViewModel(joinedParentSpaces: [], joinRule: .public)
-        #expect(context.viewState.canEnableEncryption)
-        
-        setupViewModel(joinedParentSpaces: [], joinRule: .public, forceDisableE2EE: true)
-        #expect(!context.viewState.canEnableEncryption)
     }
     
     // MARK: - Helpers
@@ -462,12 +453,15 @@ final class SecurityAndPrivacyScreenViewModelTests {
     
     private func setupViewModel(joinedParentSpaces: [SpaceServiceRoom],
                                 topLevelSpaces: [SpaceServiceRoom] = [],
+<<<<<<< HEAD
                                 // Tchap: tchap target
                                 joinRule: TchapX_Production.JoinRule,
                                 forceDisableE2EE: Bool = false) {
+=======
+                                joinRule: ElementX.JoinRule) {
+>>>>>>> release/26.12.0
         let userSettings = UserSettings.mock()
         userSettings.app.knockingEnabled = true
-        userSettings.app.forceDisableE2EE.applyRemoteValue(forceDisableE2EE)
         roomProxy = JoinedRoomProxyMock(.init(isEncrypted: false,
                                               canonicalAlias: "#room:matrix.org",
                                               members: .allMembersAsCreator,

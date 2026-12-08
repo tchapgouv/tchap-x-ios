@@ -14,6 +14,7 @@ import UIKit
 
 class TimelineController: TimelineControllerProtocol {
     private let roomProxy: JoinedRoomProxyProtocol
+    private let liveTimeline: TimelineProxyProtocol
     private let liveTimelineItemProvider: TimelineItemProviderProtocol
     private let timelineItemFactory: RoomTimelineItemFactoryProtocol
     private let mediaProvider: MediaProviderProtocol
@@ -55,6 +56,7 @@ class TimelineController: TimelineControllerProtocol {
          allowedGalleryItemTypes: [TimelineAllowedGalleryItemType]? = nil) {
         self.allowedGalleryItemTypes = allowedGalleryItemTypes
         self.roomProxy = roomProxy
+        liveTimeline = timelineProxy
         liveTimelineItemProvider = timelineProxy.timelineItemProvider
         self.timelineItemFactory = timelineItemFactory
         self.mediaProvider = mediaProvider
@@ -99,7 +101,7 @@ class TimelineController: TimelineControllerProtocol {
     }
     
     func focusLive() {
-        activeTimeline = roomProxy.timeline
+        activeTimeline = liveTimeline
         activeTimelineItemProvider = liveTimelineItemProvider
     }
     
@@ -135,6 +137,10 @@ class TimelineController: TimelineControllerProtocol {
         }
         
         _ = await activeTimeline.sendReadReceipt(for: eventID, type: receiptType)
+    }
+    
+    var fullyReadEventID: String? {
+        activeTimeline.fullyReadEventID
     }
     
     func processItemAppearance(_ itemID: TimelineItemIdentifier) async {
@@ -357,72 +363,16 @@ class TimelineController: TimelineControllerProtocol {
         }
     }
     
-    func sendAudio(url: URL,
-                   audioInfo: MatrixRustSDK.AudioInfo,
+    func sendMedia(_ mediaInfos: [MediaInfo],
                    caption: String?,
-                   requestHandle: @MainActor (SendAttachmentJoinHandleProtocol) -> Void) async -> Result<Void, TimelineControllerError> {
-        switch await activeTimeline.sendAudio(url: url,
-                                              audioInfo: audioInfo,
-                                              caption: caption,
-                                              requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
-        case .success:
+                   galleryEnabled: Bool) async -> Result<Int, TimelineProxyError> {
+        let result = await activeTimeline.sendMedia(mediaInfos, caption: caption, galleryEnabled: galleryEnabled)
+        
+        if case .success = result {
             callbacks.send(.messageSentOrEdited)
-            return .success(())
-        case .failure(let error):
-            return .failure(error)
         }
-    }
-    
-    func sendFile(url: URL,
-                  fileInfo: MatrixRustSDK.FileInfo,
-                  caption: String?,
-                  requestHandle: @MainActor (SendAttachmentJoinHandleProtocol) -> Void) async -> Result<Void, TimelineControllerError> {
-        switch await activeTimeline.sendFile(url: url,
-                                             fileInfo: fileInfo,
-                                             caption: caption,
-                                             requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
-        case .success:
-            callbacks.send(.messageSentOrEdited)
-            return .success(())
-        case .failure(let error):
-            return .failure(error)
-        }
-    }
-    
-    func sendImage(url: URL,
-                   thumbnailURL: URL,
-                   imageInfo: MatrixRustSDK.ImageInfo,
-                   caption: String?,
-                   requestHandle: @MainActor (SendAttachmentJoinHandleProtocol) -> Void) async -> Result<Void, TimelineControllerError> {
-        switch await activeTimeline.sendImage(url: url,
-                                              thumbnailURL: thumbnailURL,
-                                              imageInfo: imageInfo,
-                                              caption: caption,
-                                              requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
-        case .success:
-            callbacks.send(.messageSentOrEdited)
-            return .success(())
-        case .failure(let error):
-            return .failure(error)
-        }
-    }
-    
-    func sendVideo(url: URL,
-                   thumbnailURL: URL,
-                   videoInfo: MatrixRustSDK.VideoInfo,
-                   caption: String?,
-                   requestHandle: @MainActor (SendAttachmentJoinHandleProtocol) -> Void) async -> Result<Void, TimelineControllerError> {
-        switch await activeTimeline.sendVideo(url: url,
-                                              thumbnailURL: thumbnailURL,
-                                              videoInfo: videoInfo,
-                                              caption: caption,
-                                              requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
-        case .success:
-            callbacks.send(.messageSentOrEdited)
-            return .success(())
-        case .failure(let error):
-            return .failure(error)
-        }
+        
+        return result
     }
     
     func sendLocation(body: String,
@@ -442,24 +392,19 @@ class TimelineController: TimelineControllerProtocol {
     func sendVoiceMessage(url: URL,
                           audioInfo: MatrixRustSDK.AudioInfo,
                           waveform: [Float],
+                          inReplyToEventID: String?,
                           requestHandle: @MainActor (SendAttachmentJoinHandleProtocol) -> Void) async -> Result<Void, TimelineControllerError> {
         switch await activeTimeline.sendVoiceMessage(url: url,
                                                      audioInfo: audioInfo,
-                                                     waveform: waveform, requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
+                                                     waveform: waveform,
+                                                     inReplyToEventID: inReplyToEventID,
+                                                     requestHandle: requestHandle).mapError(TimelineControllerError.timelineProxyError) {
         case .success:
             callbacks.send(.messageSentOrEdited)
             return .success(())
         case .failure(let error):
             return .failure(error)
         }
-    }
-    
-    func sendGallery(itemInfos: [GalleryItemInfo],
-                     caption: String?,
-                     inReplyToEventID: String?) async -> Result<Void, TimelineControllerError> {
-        await activeTimeline.sendGallery(itemInfos: itemInfos,
-                                         caption: caption,
-                                         inReplyToEventID: inReplyToEventID).mapError(TimelineControllerError.timelineProxyError)
     }
     
     // MARK: - Polls
@@ -490,6 +435,7 @@ class TimelineController: TimelineControllerProtocol {
     
     /// The cancellable used to update the timeline items.
     private var updateTimelineItemsCancellable: AnyCancellable?
+    private var fullyReadEventIDCancellable: AnyCancellable?
     /// The controller is switching the `activeTimelineItemProvider`.
     private var isSwitchingTimelines = false
     
@@ -498,11 +444,18 @@ class TimelineController: TimelineControllerProtocol {
     private func configureActiveTimelineItemProvider() {
         updateTimelineItemsCancellable = nil
         
+        fullyReadEventIDCancellable = activeTimeline.fullyReadEventIDPublisher
+            .prepend(activeTimeline.fullyReadEventID)
+            .removeDuplicates()
+            .sink { [weak self] eventID in
+                self?.callbacks.send(.fullyReadEventID(eventID))
+            }
+        
         isSwitchingTimelines = true
         
         // Inform the world that the initial items are loading from the store
         paginationState = TimelinePaginationState(backward: .paginating, forward: .paginating)
-        callbacks.send(.isLive(activeTimelineItemProvider.kind == .live))
+        callbacks.send(.isLive(activeTimelineItemProvider.kind == liveTimelineItemProvider.kind))
         
         let contentSizeChangePublisher = NotificationCenter.default.publisher(for: UIContentSizeCategory.didChangeNotification)
         let timelineUpdates = activeTimelineItemProvider.updatePublisher.merge(with: contentSizeChangePublisher.compactMap { [weak self] _ in
@@ -564,12 +517,17 @@ class TimelineController: TimelineControllerProtocol {
             
             return newTimelineItems
         }.value
+<<<<<<< HEAD
 
         // Check if we need to add anything to the top of the timeline.
+=======
+        
+        // Kept while idle too, so the indicator doesn't flash between pages until the start of the timeline.
+>>>>>>> release/26.12.0
         switch paginationState.backward {
-        case .paginating:
+        case .idle, .paginating:
             newTimelineItems.insert(PaginationIndicatorRoomTimelineItem(position: .start), at: 0)
-        case .idle, .endReached:
+        case .endReached:
             break
         }
         

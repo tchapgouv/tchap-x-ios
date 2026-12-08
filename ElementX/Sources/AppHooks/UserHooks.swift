@@ -13,9 +13,12 @@ nonisolated struct UserHooks: Sendable {
     let roomMemberDetailsScreenHook: RoomMemberDetailsScreenHookProtocol
     let userProfileScreenHook: UserProfileScreenHookProtocol
     let recoveryKeyScreenHook: RecoveryKeyScreenHookProtocol
+    let startChatScreenHook: StartChatScreenHookProtocol
     let createRoomScreenHook: CreateRoomScreenHookProtocol
+    let inviteUsersScreenHook: InviteUsersScreenHookProtocol
     let securityAndPrivacyScreenHook: SecurityAndPrivacyScreenHookProtocol
     let oAuthAccountSettingsPresenterHook: OAuthAccountSettingsPresenterHookProtocol
+    let bugReportHook: BugReportHookProtocol
     let developerOptionsScreenHook: DeveloperOptionsScreenHookProtocol
     
     init(roomScreenHook: RoomScreenHookProtocol = DefaultRoomScreenHook(),
@@ -23,18 +26,24 @@ nonisolated struct UserHooks: Sendable {
          roomMemberDetailsScreenHook: RoomMemberDetailsScreenHookProtocol = DefaultRoomMemberDetailsScreenHook(),
          userProfileScreenHook: UserProfileScreenHookProtocol = DefaultUserProfileScreenHook(),
          recoveryKeyScreenHook: RecoveryKeyScreenHookProtocol = DefaultRecoveryKeyScreenHook(),
+         startChatScreenHook: StartChatScreenHookProtocol = DefaultStartChatScreenHook(),
          createRoomScreenHook: CreateRoomScreenHookProtocol = DefaultCreateRoomScreenHook(),
+         inviteUsersScreenHook: InviteUsersScreenHookProtocol = DefaultInviteUsersScreenHook(),
          securityAndPrivacyScreenHook: SecurityAndPrivacyScreenHookProtocol = DefaultSecurityAndPrivacyScreenHook(),
          oAuthAccountSettingsPresenterHook: OAuthAccountSettingsPresenterHookProtocol = DefaultOAuthAccountSettingsPresenterHook(),
+         bugReportHook: BugReportHookProtocol = DefaultBugReportHook(),
          developerOptionsScreenHook: DeveloperOptionsScreenHookProtocol = DefaultDeveloperOptionsScreenHook()) {
         self.roomScreenHook = roomScreenHook
         self.roomDetailsScreenHook = roomDetailsScreenHook
         self.roomMemberDetailsScreenHook = roomMemberDetailsScreenHook
         self.userProfileScreenHook = userProfileScreenHook
         self.recoveryKeyScreenHook = recoveryKeyScreenHook
+        self.startChatScreenHook = startChatScreenHook
         self.createRoomScreenHook = createRoomScreenHook
+        self.inviteUsersScreenHook = inviteUsersScreenHook
         self.securityAndPrivacyScreenHook = securityAndPrivacyScreenHook
         self.oAuthAccountSettingsPresenterHook = oAuthAccountSettingsPresenterHook
+        self.bugReportHook = bugReportHook
         self.developerOptionsScreenHook = developerOptionsScreenHook
     }
 }

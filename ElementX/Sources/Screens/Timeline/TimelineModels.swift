@@ -33,7 +33,6 @@ enum TimelineViewModelAction {
     case viewInRoomTimeline(eventID: String, threadRootEventID: String?)
     case displayRoom(roomID: String, via: [String])
     case displayMediaDetails(item: EventBasedMessageTimelineItemProtocol)
-    case presentCallScreen(isVoiceCall: Bool)
 }
 
 enum TimelineViewPollAction {
@@ -56,6 +55,7 @@ enum TimelineViewAction {
     case galleryItemTapped(GalleryItemID)
     case itemSendInfoTapped(itemID: TimelineItemIdentifier)
     case toggleReaction(key: String, itemID: TimelineItemIdentifier)
+    case playReactionEffect(origin: CGPoint?)
     case sendReadReceiptIfNeeded(TimelineItemIdentifier)
     case paginateBackwards
     case paginateForwards
@@ -165,7 +165,16 @@ struct TimelineViewState: BindableState {
     
     var stoppedLiveLocationIDs: Set<TimelineItemIdentifier> = []
     
+    var pendingReactionEffect: PendingReactionEffect?
+    var particleEffect: ParticleEffect?
+    
     var bindings: TimelineViewStateBindings
+    
+    struct PendingReactionEffect: Equatable {
+        let itemID: TimelineItemIdentifier
+        let key: String
+        let type: ParticleEmitterType
+    }
 }
 
 struct TimelineViewStateBindings {
@@ -327,9 +336,9 @@ struct TimelineState {
     /// Recomputed by ``recomputeReadMarkerUniqueID()`` whenever ``itemsDictionary`` changes.
     private(set) var readMarkerUniqueID: TimelineItemIdentifier.UniqueID?
     
-    /// The user's `m.fully_read` event ID, pushed from `RoomInfo`. Used as a fallback
-    /// signal when ``readMarkerUniqueID`` is nil because the marker event isn't paginated
-    /// into the loaded timeline window.
+    /// The active timeline's ``TimelineProxyProtocol/fullyReadEventID``. Used as a fallback signal
+    /// when ``readMarkerUniqueID`` is nil because the marker event isn't paginated into the loaded
+    /// timeline window.
     var fullyReadEventID: String?
     
     /// Recomputes ``readMarkerUniqueID`` from ``itemsDictionary``. Call after assigning a new

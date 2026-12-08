@@ -147,6 +147,7 @@ class MockScreen: Identifiable {
             navigationStackCoordinator.setRootCoordinator(coordinator)
             return navigationStackCoordinator
         case .authenticationFlow, .provisionedAuthenticationFlow, .singleProviderAuthenticationFlow, .multipleProvidersAuthenticationFlow:
+            let navigationStackCoordinator = NavigationStackCoordinator()
             let appSettings: AppSettings! = appSettings
             
             if id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
@@ -176,12 +177,12 @@ class MockScreen: Identifiable {
                                      accountProvisioningHost: appSettings.accountProvisioningHost,
                                      bugReportApplicationID: appSettings.bugReportApplicationID,
                                      analyticsTermsURL: appSettings.analyticsTermsURL,
-                                     mapTilerConfiguration: AppSettings.bundledMapTilerConfiguration)
+                                     bundledMapTilerConfiguration: appSettings.bundledMapTilerConfiguration)
             }
             
             let flowCoordinator = AuthenticationFlowCoordinator(authenticationService: AuthenticationService.mock,
+                                                                navigationStackCoordinator: navigationStackCoordinator,
                                                                 bugReportService: BugReportServiceMock(.init()),
-                                                                navigationRootCoordinator: navigationRootCoordinator,
                                                                 appMediator: AppMediatorMock(.init()),
                                                                 appSettings: appSettings,
                                                                 appHooks: AppHooks(),
@@ -193,7 +194,7 @@ class MockScreen: Identifiable {
                 flowCoordinator.handleAppRoute(.accountProvisioningLink(.init(accountProvider: "example.com", loginHint: nil)), animated: false)
             }
             
-            return nil
+            return navigationStackCoordinator
         case .appLockFlow, .appLockFlowDisabled:
             // The tested coordinator is setup below in the alternate window.
             // Here we just return a blank screen to snapshot as the unlocked app.
@@ -285,8 +286,9 @@ class MockScreen: Identifiable {
             let navigationStackCoordinator = NavigationStackCoordinator()
             let clientProxy = ClientProxyMock(.init(userID: "@mock:client.com", roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms)))))
             let userSession = UserSessionMock(.init(clientProxy: clientProxy))
-            let coordinator = BugReportScreenCoordinator(parameters: .init(bugReportService: BugReportServiceMock(.init()),
-                                                                           userSession: userSession,
+            let coordinator = BugReportScreenCoordinator(parameters: .init(flow: .userSession(userSession),
+                                                                           bugReportService: BugReportServiceMock(.init()),
+                                                                           bugReportHook: DefaultBugReportHook(),
                                                                            userIndicatorController: nil,
                                                                            screenshot: nil,
                                                                            isModallyPresented: true))
@@ -301,7 +303,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -320,7 +321,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -339,7 +339,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -357,7 +356,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -381,7 +379,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -405,7 +402,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()), timelineControllerFactory: TimelineControllerFactoryMock(.init()), userIndicatorController: UserIndicatorControllerMock())
@@ -428,7 +424,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -453,7 +448,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -477,7 +471,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -497,7 +490,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -530,7 +522,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -550,7 +541,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -570,7 +560,6 @@ class MockScreen: Identifiable {
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
                                                              linkMetadataProvider: LinkMetadataProvider(),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
-                                                             ongoingCallRoomIDPublisher: .init(.init(nil)),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
                                                              composerDraftService: ComposerDraftServiceMock(.init()),
@@ -629,7 +618,6 @@ class MockScreen: Identifiable {
                                                              flowParameters: CommonFlowParameters(userSession: userSession,
                                                                                                   availableSessionsPublisher: .init([.init(userSession: userSession)]),
                                                                                                   bugReportService: BugReportServiceMock(.init()),
-                                                                                                  elementCallService: ElementCallServiceMock(.init()),
                                                                                                   timelineControllerFactory: timelineControllerFactory,
                                                                                                   emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
                                                                                                   linkMetadataProvider: LinkMetadataProvider(),
@@ -639,6 +627,119 @@ class MockScreen: Identifiable {
                                                                                                   stateMachineFactory: StateMachineFactory()))
             
             flowCoordinator.start()
+            
+            retainedState.append(flowCoordinator)
+            
+            return nil
+        case .rootFlow, .rootFlowSignedIn, .rootFlowShare, .rootFlowShareMedia, .rootFlowRemoteLogout, .rootFlowSessionVerification:
+            let userID = "@mock:client.com"
+            let userSettings = appSettings.userSettings(for: userID)
+            userSettings.account.hasRunIdentityConfirmationOnboarding = true
+            userSettings.app.hasRunNotificationPermissionsOnboarding = true
+            userSettings.app.analyticsConsentState = .optedOut
+            userSettings.app.multiAccountEnabled = true
+            userSettings.app.hasSeenMultiAccountAnnouncement = true
+            
+            let clientProxy = ClientProxyMock(.init(userID: userID,
+                                                    deviceID: "MOCKCLIENT",
+                                                    roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms)))))
+            clientProxy.alternateRoomSummaryProvider = RoomSummaryProviderMock(.init(state: .loaded(.mockRooms)))
+            // Presents a room's call straight away, as the manager does without a native call stack.
+            let callManagerActions = PassthroughSubject<ElementCallManagerAction, Never>()
+            let elementCallManager = ElementCallManagerMock(.init(actionsPublisher: callManagerActions.eraseToAnyPublisher()))
+            let elementCallService = ElementCallServiceMock(.init(userID: userID))
+            elementCallService.requestCallRoomProxyIsVoiceCallClosure = { roomProxy, isVoiceCall in
+                callManagerActions.send(.callScreen(.present(userID: userID, kind: .webView(.init(roomProxy: roomProxy, isVoiceCall: isVoiceCall)))))
+            }
+            
+            let userSession = UserSessionMock(.init(clientProxy: clientProxy, userSettings: userSettings, elementCallService: elementCallService))
+            
+            let bobUserID = "@bob:client.com"
+            let bobUserSettings = appSettings.userSettings(for: bobUserID)
+            bobUserSettings.account.hasRunIdentityConfirmationOnboarding = true
+            let bobClientProxy = ClientProxyMock(.init(userID: bobUserID,
+                                                       deviceID: "MOCKCLIENT",
+                                                       displayName: "Bob",
+                                                       roomSummaryProvider: RoomSummaryProviderMock(.init(state: .loaded(.mockRooms)))))
+            bobClientProxy.sessionVerificationController = SessionVerificationControllerProxyMock.configureMock()
+            let bobUserSession = UserSessionMock(.init(clientProxy: bobClientProxy, userSettings: bobUserSettings))
+            
+            let userSessionManagerCallbacks = PassthroughSubject<UserSessionManagerCallback, Never>()
+            let userSessionManager = UserSessionManagerMock(.init(callbacksPublisher: userSessionManagerCallbacks.eraseToAnyPublisher()))
+            // Keeps the accounts in order with the first one active, as the real manager does.
+            @MainActor func setSessions(_ sessions: [UserSessionProtocol]) {
+                userSessionManager.activeSession = sessions.first
+                userSessionManager.sessionsPublisher = .init(sessions)
+                userSessionManager.userIDs = sessions.map(\.clientProxy.userID)
+            }
+            @MainActor func sessions(excluding userID: String) -> [UserSessionProtocol] {
+                userSessionManager.sessionsPublisher.value.filter { $0.clientProxy.userID != userID }
+            }
+            
+            setSessions(id == .rootFlow ? [] : [userSession, bobUserSession])
+            userSessionManager.sessionForClosure = { userID in
+                userSessionManager.sessionsPublisher.value.first { $0.clientProxy.userID == userID }
+            }
+            userSessionManager.selectAccountUserIDClosure = { userID in
+                guard let selectedSession = userSessionManager.session(for: userID) else { return }
+                setSessions([selectedSession] + sessions(excluding: userID))
+                userSessionManagerCallbacks.send(.didSelectAccount(userID: userID))
+            }
+            userSessionManager.logoutUserIDClosure = { @MainActor userID in
+                setSessions(sessions(excluding: userID))
+                userSessionManagerCallbacks.send(.didRemoveAccount(userID: userID, error: nil))
+            }
+            // The signed in session is a bare mock, use the populated one instead.
+            userSessionManager.addNewSessionClosure = { _ in
+                setSessions([userSession] + sessions(excluding: userID))
+            }
+            
+            // Charlie requests to verify Bob when the UI tests signal it.
+            let charlieRequestDetails = SessionVerificationRequestDetails(senderProfile: UserProfile(userID: "@charlie:client.com", displayName: "Charlie"),
+                                                                          flowID: "flow-id",
+                                                                          deviceID: "CHARLIEDEVICE",
+                                                                          deviceDisplayName: "Charlie's iPhone",
+                                                                          firstSeenDate: .now)
+            let signalledRequest = id == .rootFlowSessionVerification ? SessionVerificationRequest(userSession: bobUserSession, kind: .fromOtherUser(charlieRequestDetails)) : nil
+            
+            let appMediator = AppMediatorMock(.init())
+            appMediator.windowManager = windowManager
+            
+            let flowCoordinator = RootFlowCoordinator(navigationRootCoordinator: navigationRootCoordinator,
+                                                      userSessionManager: userSessionManager,
+                                                      elementCallManager: elementCallManager,
+                                                      sessionVerificationManager: SessionVerificationManagerMock(.init(signalledRequest: signalledRequest)),
+                                                      appLockService: AppLockService(keychainController: KeychainControllerMock(),
+                                                                                     appSettings: appSettings),
+                                                      bugReportService: BugReportServiceMock(.init()),
+                                                      appMediator: appMediator,
+                                                      appSettings: appSettings,
+                                                      appHooks: AppHooks(),
+                                                      analyticsService: analytics,
+                                                      userIndicatorController: UserIndicatorControllerMock(),
+                                                      targetContext: .mock,
+                                                      authenticationServiceFactory: AuthenticationServiceFactoryMock(.init()))
+            
+            flowCoordinator.handleAppRoute(id == .rootFlow ? .authentication : .roomList, animated: false)
+            
+            if id == .rootFlowShare {
+                flowCoordinator.handleAppRoute(.share(.text(roomID: nil, text: "Shared from another app")), animated: false)
+            } else if id == .rootFlowShareMedia, let imageURL = Bundle.main.url(forResource: "preview_image", withExtension: "jpg") {
+                flowCoordinator.handleAppRoute(.share(.mediaFiles(roomID: nil, mediaFiles: [.init(url: imageURL, suggestedName: nil)])), animated: false)
+            } else if id == .rootFlowSessionVerification {
+                // The test signals to show the verification on top of the settings screen.
+                flowCoordinator.handleAppRoute(.settings, animated: false)
+            } else if id == .rootFlowRemoteLogout {
+                // Simulate a remote logout of both accounts.
+                Task { @MainActor in
+                    for session in userSessionManager.sessionsPublisher.value {
+                        let userID = session.clientProxy.userID
+                        let details = await UserSessionDetails(remoteLogoutClientProxy: session.clientProxy)
+                        setSessions(sessions(excluding: userID))
+                        userSessionManagerCallbacks.send(.didRemoveAccount(userID: userID, error: .remoteLogout(details)))
+                    }
+                }
+            }
             
             retainedState.append(flowCoordinator)
             
@@ -665,10 +766,14 @@ class MockScreen: Identifiable {
             return navigationStackCoordinator
         case .startChatFlow:
             let clientProxy = ClientProxyMock(.init(userID: "@mock:client.com"))
+<<<<<<< HEAD
             // Tchap: handle `isEncrypted` createRoom and `isAccessViaLinkEnabled` parameters.
 //            clientProxy.createRoomNameTopicAccessTypeIsRoomEncryptedIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue =
             clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue =
                 .success("!new-room:client.com")
+=======
+            clientProxy.createRoomReturnValue = .success("!new-room:client.com")
+>>>>>>> release/26.12.0
             clientProxy.roomForIdentifierClosure = { roomID in .joined(JoinedRoomProxyMock(.init(id: roomID, members: []))) }
             let userSession = UserSessionMock(.init(clientProxy: clientProxy))
             
@@ -682,7 +787,6 @@ class MockScreen: Identifiable {
                                                            flowParameters: CommonFlowParameters(userSession: userSession,
                                                                                                 availableSessionsPublisher: .init([.init(userSession: userSession)]),
                                                                                                 bugReportService: BugReportServiceMock(.init()),
-                                                                                                elementCallService: ElementCallServiceMock(.init()),
                                                                                                 timelineControllerFactory: TimelineControllerFactoryMock(.init()),
                                                                                                 emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
                                                                                                 linkMetadataProvider: LinkMetadataProvider(),
@@ -732,7 +836,7 @@ class MockScreen: Identifiable {
             coordinator.start()
             
             return navigationStackCoordinator
-        case .encryptionReset:
+        case .encryptionReset, .encryptionResetNoOptions:
             let recoveryState: SecureBackupRecoveryState = id == .encryptionSettings ? .enabled : .incomplete
             let clientProxy = ClientProxyMock(.init(userID: "@mock:client.com", recoveryState: recoveryState))
             let userSession = UserSessionMock(.init(clientProxy: clientProxy))
@@ -745,7 +849,8 @@ class MockScreen: Identifiable {
                                                                                appMediator: AppMediatorMock(.init()),
                                                                                userIndicatorController: userIndicatorController,
                                                                                navigationStackCoordinator: navigationStackCoordinator,
-                                                                               windowManger: windowManager))
+                                                                               windowManger: windowManager,
+                                                                               mode: id == .encryptionResetNoOptions ? .noOptionsWithEncryptedRooms : .hasConfirmationOptions))
             
             retainedState.append(coordinator)
             coordinator.start()
@@ -779,7 +884,6 @@ class MockScreen: Identifiable {
                                                                flowParameters: CommonFlowParameters(userSession: userSession,
                                                                                                     availableSessionsPublisher: .init([.init(userSession: userSession)]),
                                                                                                     bugReportService: BugReportServiceMock(.init()),
-                                                                                                    elementCallService: ElementCallServiceMock(.init()),
                                                                                                     timelineControllerFactory: TimelineControllerFactoryMock(.init()),
                                                                                                     emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
                                                                                                     linkMetadataProvider: LinkMetadataProvider(),
@@ -834,7 +938,6 @@ class MockScreen: Identifiable {
                                                           flowParameters: CommonFlowParameters(userSession: userSession,
                                                                                                availableSessionsPublisher: .init([.init(userSession: userSession)]),
                                                                                                bugReportService: BugReportServiceMock(.init()),
-                                                                                               elementCallService: ElementCallServiceMock(.init()),
                                                                                                timelineControllerFactory: TimelineControllerFactoryMock(.init(timelineController: timelineController)),
                                                                                                emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
                                                                                                linkMetadataProvider: LinkMetadataProvider(),

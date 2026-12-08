@@ -76,7 +76,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
                   accountProvisioningHost: String,
                   bugReportApplicationID: String,
                   analyticsTermsURL: URL?,
-                  mapTilerConfiguration: MapTilerConfiguration) {
+                  bundledMapTilerConfiguration: MapTilerConfiguration) {
         self.accountProviders = accountProviders
         self.allowOtherAccountProviders = allowOtherAccountProviders
         self.hideBrandChrome = hideBrandChrome
@@ -97,7 +97,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
         self.accountProvisioningHost = accountProvisioningHost
         self.bugReportApplicationID = bugReportApplicationID
         self.analyticsTermsURL = analyticsTermsURL
-        self.mapTilerConfiguration = RemotePreference(mapTilerConfiguration)
+        self.bundledMapTilerConfiguration = bundledMapTilerConfiguration
     }
     
     // MARK: - Application
@@ -108,6 +108,12 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference
     var lastVersionLaunched: String?
     
+    /// Whether a user session has ever been set up on this device. Deliberately not cleared on
+    /// logout: it stops the Classic app migration prompt from reappearing when an Element X
+    /// user is signed out unexpectedly (invalidated token, corrupted storage, etc).
+    @UserPreference(defaultValue: false)
+    var hasSignedInBefore: Bool
+    
     /// Defaults to `true` for new users, and we use a migration to set it to `false` for existing users.
     @UserPreference(defaultValue: true)
     var hasSeenNewSoundBanner: Bool
@@ -116,6 +122,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: true)
     var hasSeenMultiAccountAnnouncement: Bool
     
+<<<<<<< HEAD
     // The initial set of account providers shown to the user in the authentication flow.
     //
     // Account provider is the friendly term for the server name. It should not contain an `https` prefix and should
@@ -158,6 +165,16 @@ final nonisolated class AppSettings: @unchecked Sendable {
     #elseif IS_TCHAP_UNIT_TESTS
     private(set) var accountProviders = ["agent.dinum.tchap.gouv.fr"]
     #else
+=======
+    /// Whether Settings lists the other accounts, rather than only showing their avatars.
+    @UserPreference(defaultValue: true)
+    var hasExpandedAccountPicker: Bool
+    
+    /// The initial set of account providers shown to the user in the authentication flow.
+    ///
+    /// Account provider is the friendly term for the server name. It should not contain an `https` prefix and should
+    /// match the last part of the user ID. For example `example.com` and not `https://matrix.example.com`.
+>>>>>>> release/26.12.0
     private(set) var accountProviders: [AccountProvider] = [.managed(serverName: "matrix.org", baseURL: "https://matrix-client.matrix.org")]
     #endif
     /// Whether or not the user is allowed to manually enter their own account provider or must select from one of `defaultAccountProviders`.
@@ -331,11 +348,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     }
     
     @UserPreference(defaultValue: false)
-    var hideQuietNotificationAlerts: Bool
-    
-    /// Tag describing which set of device specific rules a pusher executes.
-    @UserPreference
-    var pusherProfileTag: String?
+    var hasRunNotificationPermissionsOnboarding: Bool
     
     /// The device's last boot time as recorded by the NSE.
     @UserPreference
@@ -355,7 +368,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     
     // MARK: - Bug report
     
-    let bugReportRageshakeURL: RemotePreference<RageshakeConfiguration> = .init(Secrets.rageshakeURL.map { .url(URL(string: $0)!) } ?? .disabled) // swiftlint:disable:this force_unwrapping
+    let bundledBugReportRageshakeConfiguration: RageshakeConfiguration = Secrets.rageshakeURL.map { .url(URL(string: $0)!) } ?? .disabled // swiftlint:disable:this force_unwrapping
     let bugReportSentryURL: URL? = Secrets.sentryDSN.map { URL(string: $0)! } // swiftlint:disable:this force_unwrapping
     let bugReportSentryRustURL: URL? = Secrets.sentryRustDSN.map { URL(string: $0)! } // swiftlint:disable:this force_unwrapping
 
@@ -370,6 +383,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     private(set) var bugReportApplicationID = "tchap-x-production-ios"
     #else
     private(set) var bugReportApplicationID = "element-x-ios"
+<<<<<<< HEAD
     #endif
     /// The maximum size of the upload request. Default value is just below CloudFlare's max request size.
     let bugReportMaxUploadSize = 10 * 1024 * 1024
@@ -386,6 +400,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
     /// Whether the server forbids the use of E2EE: new rooms are created unencrypted and
     /// enabling encryption on existing rooms is not offered.
     let forceDisableE2EE: RemotePreference<Bool> = .init(false)
+=======
+>>>>>>> release/26.12.0
     
     // MARK: - Analytics
     
@@ -406,9 +422,12 @@ final nonisolated class AppSettings: @unchecked Sendable {
     }
     
     /// Whether the user has opted in to send analytics.
+    ///
+    /// **Note:** Opt-in is app-wide, not per-session.
     @UserPreference(defaultValue: AnalyticsConsentState.unknown)
     var analyticsConsentState: AnalyticsConsentState
     
+<<<<<<< HEAD
     /// Whether a user session has ever been set up on this device. Deliberately not cleared on
     /// logout: it stops the Classic app migration prompt from reappearing when an Element X
     /// user is signed out unexpectedly (invalidated token, corrupted storage, etc).
@@ -427,6 +446,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: [FrequentlyUsedEmoji]())
     var frequentlyUsedSystemEmojis: [FrequentlyUsedEmoji]
     
+=======
+>>>>>>> release/26.12.0
     // MARK: - Live Location
     
     @UserPreference(defaultValue: 10)
@@ -435,10 +456,15 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var liveLocationDisclaimerDisplayed: Bool
     
+<<<<<<< HEAD
     // :tchap: Set roomListNotificationCountEnabled option to true by default
 //    @UserPreference(defaultValue: false)
     @UserPreference(defaultValue: true) // :tchap:end:
     var roomListNotificationCountEnabled: Bool
+=======
+    @UserPreference(defaultValue: false)
+    var hasRequestedLocationAlwaysLocationAuthorization: Bool
+>>>>>>> release/26.12.0
     
     // MARK: - Room Screen
     
@@ -450,6 +476,9 @@ final nonisolated class AppSettings: @unchecked Sendable {
     
     @UserPreference(defaultValue: AudioPlaybackSpeed.default)
     var voiceMessagePlaybackSpeed: AudioPlaybackSpeed
+    
+    @UserPreference(defaultValue: [FrequentlyUsedEmoji]())
+    var frequentlyUsedSystemEmojis: [FrequentlyUsedEmoji]
     
     /// Whether or not to show a warning on the media caption composer so the user knows
     /// that captions might not be visible to users who are using other Matrix clients.
@@ -478,6 +507,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     // MARK: - Maps
     
     /// The locally-bundled MapTiler configuration.
+<<<<<<< HEAD
     // Tchap: customize map tiler url for Tchap.
     #if IS_TCHAP_DEVELOPMENT || IS_TCHAP_PREPROD || IS_TCHAP_PRODUCTION
     private enum TchapMapProvider: String {
@@ -498,10 +528,18 @@ final nonisolated class AppSettings: @unchecked Sendable {
     
     /// The MapTiler configuration used to build map URLs, which defaults to the bundled one.
     private(set) var mapTilerConfiguration = RemotePreference(AppSettings.bundledMapTilerConfiguration)
+=======
+    private(set) var bundledMapTilerConfiguration = MapTilerConfiguration(baseURL: "https://api.maptiler.com/maps",
+                                                                          apiKey: Secrets.mapLibreAPIKey,
+                                                                          lightStyleID: "9bc819c8-e627-474a-a348-ec144fe3d810",
+                                                                          darkStyleID: "dea61faf-292b-4774-9660-58fcef89a7f3")
+>>>>>>> release/26.12.0
     
     // MARK: - Feature Flags
     
-    /// Others
+    @UserPreference(defaultValue: AppBuildType.current != .release)
+    var developerOptionsEnabled: Bool
+    
     @UserPreference(defaultValue: false)
     var fuzzyRoomListSearchEnabled: Bool
     
@@ -510,6 +548,10 @@ final nonisolated class AppSettings: @unchecked Sendable {
     
     @UserPreference(defaultValue: false)
     var mentionsFilterEnabled: Bool
+    
+    /// Puts the invites filter first while there are invites and hides it when there are none.
+    @UserPreference(defaultValue: false)
+    var prominentInvitesFilterEnabled: Bool
     
     /// Configuration to enable only signed device isolation mode for  crypto. In this mode only devices signed by their owner will be considered in e2ee rooms.
     @UserPreference(defaultValue: false)
@@ -537,7 +579,7 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var galleryEnabled: Bool
     
-    @UserPreference(defaultValue: false)
+    @UserPreference(defaultValue: AppBuildType.current != .release)
     var jumpToReadMarkerEnabled: Bool
     
     @UserPreference(defaultValue: false)
@@ -546,8 +588,8 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(key: "clientPausingAndResumingEnabledV2", defaultValue: false, volatile: true)
     var clientPausingAndResumingEnabled: Bool
     
-    @UserPreference(defaultValue: AppBuildType.current != .release)
-    var developerOptionsEnabled: Bool
+    @UserPreference(defaultValue: false)
+    var hideQuietNotificationAlerts: Bool
     
     /// Runs calls through the native matrix-rust-rtc stack instead of the Element Call web view.
     @UserPreference(defaultValue: false)
@@ -556,16 +598,19 @@ final nonisolated class AppSettings: @unchecked Sendable {
     @UserPreference(defaultValue: false)
     var multiAccountEnabled: Bool
     
-    /// Lets the add account flow start once `multiAccountEnabled` shows its entry points. Not a user preference, so testers
-    /// can't add a second account while signing out of one isn't safe yet. Only set it to `true` locally, for development.
-    let addAccountFlowEnabled = false
+    /// Lets it snow on top of the whole app.
+    @UserPreference(defaultValue: false)
+    var snowEnabled: Bool
     
     init(store: UserDefaultsProtocol) {
         self.store = store
     }
     
     func userSettings(for userID: String) -> UserSettings {
-        UserSettings(appSettings: self, accountSettings: .init(userID: userID, store: store))
+        UserSettings(appSettings: self, accountSettings: .init(userID: userID,
+                                                               store: store,
+                                                               bundledMapTilerConfiguration: bundledMapTilerConfiguration,
+                                                               bundledBugReportRageshakeConfiguration: bundledBugReportRageshakeConfiguration))
     }
     
     static func volatile() -> AppSettings {

@@ -20,6 +20,7 @@ import Testing
 @MainActor
 struct SettingsScreenViewModelTests {
     private var clientProxy: ClientProxyMock!
+    private var userIndicatorController: UserIndicatorControllerMock!
     private var viewModel: SettingsScreenViewModelProtocol!
     private var context: SettingsScreenViewModelType.Context {
         viewModel.context
@@ -27,7 +28,7 @@ struct SettingsScreenViewModelTests {
     
     // MARK: - User status
     
-    @Test
+    @Test("Picking a status, entering a custom one and cancelling update the status row")
     mutating func statusPickerFlow() {
         // Given a screen where no status has been set.
         setupViewModel()
@@ -60,7 +61,7 @@ struct SettingsScreenViewModelTests {
         #expect(context.viewState.userStatusRowMode == .pickStatusButton)
     }
     
-    @Test
+    @Test("Setting and clearing a status call the matching endpoints")
     mutating func persistingStatus() async throws {
         // Given a screen where no status has been set or removed yet.
         setupViewModel()
@@ -97,7 +98,7 @@ struct SettingsScreenViewModelTests {
         #expect(clientProxy.setUserStatusCallsCount == 1)
     }
     
-    @Test
+    @Test("Clearing a call status calls only the clear endpoint")
     mutating func clearCallStatus() async throws {
         // Given a screen where the user has a call status set.
         let callStatus = UserStatus.mockCall
@@ -120,7 +121,7 @@ struct SettingsScreenViewModelTests {
         #expect(!clientProxy.setUserStatusCalled)
     }
     
-    @Test
+    @Test("An existing status is shown in the status row")
     mutating func showsExistingStatus() throws {
         // Given a screen where the user has a status set.
         let status = UserStatus.mockHoliday
@@ -131,7 +132,7 @@ struct SettingsScreenViewModelTests {
         #expect(context.viewState.userStatusRowMode == .showingStatus(displayedStatus))
     }
     
-    @Test
+    @Test("Selecting a custom status emoji shows it, and cancelling resets it to the default")
     mutating func selectingCustomStatusEmoji() async throws {
         // Given a custom status field showing the default emoji.
         setupViewModel()
@@ -152,7 +153,7 @@ struct SettingsScreenViewModelTests {
         #expect(context.viewState.userStatusRowMode == .customStatusInput(emoji: "😄"))
     }
     
-    @Test
+    @Test("Reporting a bug sends the report bug action")
     mutating func reportBug() async throws {
         setupViewModel()
         
@@ -161,7 +162,7 @@ struct SettingsScreenViewModelTests {
         try await deferred.fulfill()
     }
     
-    @Test
+    @Test("Opening analytics sends the analytics action")
     mutating func analytics() async throws {
         setupViewModel()
         
@@ -170,33 +171,38 @@ struct SettingsScreenViewModelTests {
         try await deferred.fulfill()
     }
     
-    @Test
-    mutating func logout() async throws {
+    @Test("Logging out sends the logout action with whether there is another verified device", arguments: [true, false])
+    mutating func logout(hasOtherVerifiedDevice: Bool) async throws {
         setupViewModel()
+        clientProxy.hasDevicesToVerifyAgainstReturnValue = .success(hasOtherVerifiedDevice)
         
         let deferred = deferFulfillment(viewModel.actions) { $0.isLogout }
         context.send(viewAction: .logout)
+        guard case let .logout(receivedValue) = try await deferred.fulfill() else {
+            Issue.record("Expected a logout action.")
+            return
+        }
+        
+        #expect(receivedValue == hasOtherVerifiedDevice)
+        #expect(userIndicatorController.retractIndicatorWithIdCallsCount == 1)
+    }
+    
+    @Test("Failing to check for other devices shows an error instead of logging out")
+    mutating func logoutFailure() async throws {
+        setupViewModel()
+        clientProxy.hasDevicesToVerifyAgainstReturnValue = .failure(.sdkError(ClientProxyMockError.generic))
+        
+        let deferred = deferFailure(viewModel.actions, timeout: .seconds(1)) { $0.isLogout }
+        context.send(viewAction: .logout)
         try await deferred.fulfill()
+        
+        #expect(userIndicatorController.submitIndicatorDelayReceivedInvocations.last?.indicator.title == L10n.errorUnknown)
+        #expect(userIndicatorController.retractIndicatorWithIdCallsCount == 1)
     }
     
     // MARK: - Add account
     
-    @Test
-    mutating func addAccountButtonFollowsTheFeatureFlag() async throws {
-        let userSettings = UserSettings.mock()
-        setupViewModel(userSettings: userSettings)
-        #expect(!context.viewState.showAddAccountButton)
-        
-        var deferred = deferFulfillment(context.observe(\.viewState.showAddAccountButton)) { $0 }
-        userSettings.app.multiAccountEnabled = true
-        try await deferred.fulfill()
-        
-        deferred = deferFulfillment(context.observe(\.viewState.showAddAccountButton)) { !$0 }
-        userSettings.app.multiAccountEnabled = false
-        try await deferred.fulfill()
-    }
-    
-    @Test
+    @Test("Adding an account sends the add account action")
     mutating func addAccount() async throws {
         setupViewModel()
         
@@ -205,14 +211,62 @@ struct SettingsScreenViewModelTests {
         try await deferred.fulfill()
     }
     
+    // MARK: - Switch accounts
+    
+    @Test("Without other accounts, the switch accounts section and its add account row show only while multi-account is enabled")
+    mutating func switchAccountsSection() async throws {
+        let userSettings = UserSettings.mock()
+        setupViewModel(userSettings: userSettings)
+        #expect(!context.viewState.showSwitchAccountsSection)
+        #expect(!context.viewState.showAddAccountRow)
+        
+        var deferred = deferFulfillment(context.observe(\.viewState.showAddAccountRow)) { $0 }
+        userSettings.app.multiAccountEnabled = true
+        try await deferred.fulfill()
+        #expect(context.viewState.showSwitchAccountsSection)
+        
+        deferred = deferFulfillment(context.observe(\.viewState.showAddAccountRow)) { !$0 }
+        userSettings.app.multiAccountEnabled = false
+        try await deferred.fulfill()
+        #expect(!context.viewState.showSwitchAccountsSection)
+    }
+    
+    @Test("With other accounts, the switch accounts section shows even while multi-account is disabled, but without the add account row")
+    mutating func switchAccountsSectionWithOtherAccounts() {
+        setupViewModel(availableSessionsPublisher: .init(makeSessionDetails(userIDs: ["@me:matrix.org", "@bob:matrix.org"])))
+        
+        #expect(context.viewState.showSwitchAccountsSection)
+        #expect(!context.viewState.showAddAccountRow)
+    }
+    
+    @Test("The other accounts are every account but this one, most recently used first, kept up to date")
+    mutating func otherAccounts() async throws {
+        let sessionDetails = CurrentValueSubject<[UserSessionDetails], Never>(makeSessionDetails(userIDs: ["@me:matrix.org", "@bob:matrix.org", "@alice:matrix.org"]))
+        setupViewModel(availableSessionsPublisher: sessionDetails.asCurrentValuePublisher())
+        #expect(context.viewState.otherAccounts.map(\.userID) == ["@bob:matrix.org", "@alice:matrix.org"])
+        
+        // E.g. Bob signed out.
+        let deferred = deferFulfillment(context.observe(\.viewState.otherAccounts.count)) { $0 == 1 }
+        sessionDetails.send(makeSessionDetails(userIDs: ["@me:matrix.org", "@alice:matrix.org"]))
+        try await deferred.fulfill()
+        #expect(context.viewState.otherAccounts.map(\.userID) == ["@alice:matrix.org"])
+    }
+    
     // MARK: - Helpers
     
-    private mutating func setupViewModel(status: UserStatus = .init(), userSettings: UserSettings = .mock()) {
-        clientProxy = ClientProxyMock(.init(userID: "", status: status))
+    private func makeSessionDetails(userIDs: [String]) -> [UserSessionDetails] {
+        userIDs.map { UserSessionDetails(userProfile: .init(userID: $0), unreadCount: 0, mediaProvider: MediaProviderMock(.init())) }
+    }
+    
+    private mutating func setupViewModel(status: UserStatus = .init(),
+                                         userSettings: UserSettings = .mock(),
+                                         availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never> = .init([])) {
+        clientProxy = ClientProxyMock(.init(userID: "@me:matrix.org", status: status))
+        userIndicatorController = UserIndicatorControllerMock()
         viewModel = SettingsScreenViewModel(userSession: UserSessionMock(.init(clientProxy: clientProxy, userSettings: userSettings)),
-                                            isBugReportServiceEnabled: true,
+                                            availableSessionsPublisher: availableSessionsPublisher,
                                             isInSecondaryWindow: false,
-                                            userIndicatorController: UserIndicatorControllerMock())
+                                            userIndicatorController: userIndicatorController)
     }
     
     /// Shows the emoji picker and selects the provided emoji through its continuation.
@@ -225,7 +279,7 @@ struct SettingsScreenViewModelTests {
         }
         
         let emojiUpdated = deferFulfillment(context.observe(\.viewState.bindings.customStatusEmoji)) { $0 == Character(emoji) }
-        continuation.yield(emoji)
+        continuation.yield(.emoji(emoji))
         try await emojiUpdated.fulfill()
     }
 }

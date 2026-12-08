@@ -14,7 +14,7 @@ struct DeveloperOptionsScreen: View {
     
     @Bindable var context: DeveloperOptionsScreenViewModel.Context
     
-    @State private var showConfetti = false
+    @State private var confetti: ParticleEffect?
     @State private var elementCallURLOverrideString: String
     
     init(context: DeveloperOptionsScreenViewModel.Context) {
@@ -76,9 +76,19 @@ struct DeveloperOptionsScreen: View {
                 Toggle(isOn: $context.mentionsFilterEnabled) {
                     Text("Mentions filter")
                 }
+                
+                Toggle(isOn: $context.prominentInvitesFilterEnabled) {
+                    Text("Prominent invites filter")
+                    Text("Puts the filter first while there are invites and hides it when there are none.")
+                }
             }
             
             Section("Room") {
+                Toggle(isOn: $context.viewSourceEnabled) {
+                    Text("View source")
+                    Text("Adds an option to view the event source in the message menu.")
+                }
+                
                 Toggle(isOn: $context.linkPreviewsEnabled) {
                     Text("Link previews")
                     Text("Follows the timeline media visibility settings.")
@@ -157,13 +167,16 @@ struct DeveloperOptionsScreen: View {
             }
             
             Section {
-                Button {
-                    showConfetti = true
-                } label: {
-                    Text("🥳")
-                        .frame(maxWidth: .infinity)
-                        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 } // Fix separator alignment
+                Toggle(isOn: $context.snowEnabled) {
+                    Text("Let it snow")
                 }
+                
+                Text("🥳")
+                    .frame(maxWidth: .infinity)
+                    .alignmentGuide(.listRowSeparatorLeading) { _ in 0 } // Fix separator alignment
+                    .contentShape(.rect)
+                    .accessibilityAddTraits(.isButton)
+                    .onTapGesture(coordinateSpace: .global) { confetti = .confetti(from: $0) }
             }
             
             if context.viewState.isSignedIn {
@@ -177,25 +190,12 @@ struct DeveloperOptionsScreen: View {
                 }
             }
         }
-        .overlay(effectsView)
+        .particleEffect(confetti)
+        // This screen is presented over the app's own snow, which it would otherwise hide.
+        .particleEffect(context.snowEnabled ? .snow : nil)
         .navigationTitle(L10n.commonDeveloperOptions)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
-    }
-    
-    @ViewBuilder
-    private var effectsView: some View {
-        if showConfetti {
-            EffectsView(effect: .confetti)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-                .task { await removeConfettiAfterDelay() }
-        }
-    }
-    
-    private func removeConfettiAfterDelay() async {
-        try? await Task.sleep(for: .seconds(4))
-        showConfetti = false
     }
     
     @ToolbarContentBuilder

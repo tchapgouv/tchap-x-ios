@@ -102,9 +102,8 @@ struct InviteUsersScreen: View {
         }
     }
     
-    @ScaledMetric private var selectedUserCellWidth: CGFloat = 80
-    
     private var selectedUsersSection: some View {
+<<<<<<< HEAD
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(alignment: .top, spacing: 16) { // Tchap: align items at top
                 ForEach(context.viewState.selectedUsers, id: \.id) { user in
@@ -120,6 +119,12 @@ struct InviteUsersScreen: View {
             .scrollTargetLayout()
         }
         .scrollPosition(id: $context.selectedUsersPosition, anchor: .trailing)
+=======
+        SelectedItemsCarousel(users: context.viewState.selectedUsers,
+                              mediaProvider: context.mediaProvider,
+                              isRemovable: { !context.viewState.isInviteeMandatory($0) },
+                              removeAction: deselect)
+>>>>>>> release/26.12.0
     }
     
     @ToolbarContentBuilder

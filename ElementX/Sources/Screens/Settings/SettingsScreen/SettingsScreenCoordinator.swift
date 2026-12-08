@@ -11,7 +11,7 @@ import SwiftUI
 
 struct SettingsScreenCoordinatorParameters {
     let userSession: UserSessionProtocol
-    let isBugReportServiceEnabled: Bool
+    let availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never>
     let isInSecondaryWindow: Bool
     let userIndicatorController: UserIndicatorControllerProtocol
 }
@@ -23,6 +23,7 @@ enum SettingsScreenCoordinatorAction {
     case userStatusEmojiPicker(EmojiPickerScreenContinuation)
     
     case addAccount
+    case switchAccount(userID: String)
     
     case manageAccount(url: URL)
     case linkNewDevice
@@ -32,7 +33,7 @@ enum SettingsScreenCoordinatorAction {
     case bugReport
     case clearCache // :tchap: Clear cache item
     
-    case logout
+    case logout(hasOtherVerifiedDevice: Bool)
     case deactivateAccount
     
     case mediaUploadQuality
@@ -59,7 +60,7 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
     
     init(parameters: SettingsScreenCoordinatorParameters) {
         viewModel = SettingsScreenViewModel(userSession: parameters.userSession,
-                                            isBugReportServiceEnabled: parameters.isBugReportServiceEnabled,
+                                            availableSessionsPublisher: parameters.availableSessionsPublisher,
                                             isInSecondaryWindow: parameters.isInSecondaryWindow,
                                             userIndicatorController: parameters.userIndicatorController)
         
@@ -78,6 +79,8 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
                     
                 case .addAccount:
                     actionsSubject.send(.addAccount)
+                case .switchAccount(let userID):
+                    actionsSubject.send(.switchAccount(userID: userID))
                     
                 case let .manageAccount(url):
                     actionsSubject.send(.manageAccount(url: url))
@@ -95,8 +98,8 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
                 case .clearCache:
                     actionsSubject.send(.clearCache) // :tchap:end:
                     
-                case .logout:
-                    actionsSubject.send(.logout)
+                case .logout(let hasOtherVerifiedDevice):
+                    actionsSubject.send(.logout(hasOtherVerifiedDevice: hasOtherVerifiedDevice))
                 case .deactivateAccount:
                     actionsSubject.send(.deactivateAccount)
                     

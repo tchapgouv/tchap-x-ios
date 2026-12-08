@@ -10,7 +10,7 @@ import Combine
 import Foundation
 
 enum UserSessionCallback {
-    case didReceiveAuthError(isSoftLogout: Bool)
+    case didReceiveAuthError
 }
 
 struct SessionSecurityState: Equatable {
@@ -30,6 +30,7 @@ protocol UserSessionProtocol: Sendable {
     /// Scans media content, `nil` when no content scanner is configured for the server.
     var contentScannerService: ContentScannerServiceProtocol? { get }
     var notificationService: NotificationServiceProtocol { get }
+    var elementCallService: ElementCallServiceProtocol { get }
     
     var sessionSecurityStatePublisher: CurrentValuePublisher<SessionSecurityState, Never> { get }
     

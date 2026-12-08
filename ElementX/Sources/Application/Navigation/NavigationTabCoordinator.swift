@@ -206,76 +206,12 @@ import SwiftUI
         }
     }
     
-    // MARK: - Overlay
-    
-    fileprivate var overlayModule: NavigationModule? {
-        didSet {
-            if let oldValue {
-                logPresentationChange("Remove overlay", oldValue)
-                oldValue.tearDown()
-            }
-            
-            if let overlayModule {
-                logPresentationChange("Set overlay", overlayModule)
-                overlayModule.coordinator?.start()
-            }
-        }
-    }
-    
-    /// The currently displayed overlay coordinator
-    var overlayCoordinator: (any CoordinatorProtocol)? {
-        overlayModule?.coordinator
-    }
-    
-    enum OverlayPresentationMode { case fullScreen, minimized }
-    fileprivate var overlayPresentationMode: OverlayPresentationMode = .minimized
-    
-    /// Present an overlay on top of the tab view
-    /// - Parameters:
-    ///   - coordinator: the coordinator to display
-    ///   - presentationMode: how the coordinator should be presented
-    ///   - animated: whether the transition should be animated
-    ///   - dismissalCallback: called when the overlay has been dismissed, programatically or otherwise
-    func setOverlayCoordinator(_ coordinator: (any CoordinatorProtocol)?,
-                               presentationMode: OverlayPresentationMode = .fullScreen,
-                               animated: Bool = true,
-                               dismissalCallback: (() -> Void)? = nil) {
-        guard let coordinator else {
-            overlayModule = nil
-            return
-        }
-        
-        if overlayModule?.coordinator === coordinator {
-            fatalError("Cannot use the same coordinator more than once")
-        }
-        
-        var transaction = Transaction()
-        transaction.disablesAnimations = !animated
-        
-        withTransaction(transaction) {
-            overlayPresentationMode = presentationMode
-            overlayModule = NavigationModule(coordinator, dismissalCallback: dismissalCallback)
-        }
-    }
-    
-    /// Updates the presentation of the overlay coordinator.
-    /// - Parameters:
-    ///   - mode: The type of presentation to use.
-    ///   - animated: whether the transition should be animated
-    func setOverlayPresentationMode(_ mode: OverlayPresentationMode, animated: Bool = true) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = !animated
-        
-        withTransaction(transaction) {
-            overlayPresentationMode = mode
-        }
-    }
-    
     // MARK: - CoordinatorProtocol
     
-    /// No idea if this is particuarly needed for the TabView but we do this for the NavigationStackCoordinator and NavigationSplitCoordinator so it
-    /// doesn't seem to harm to also do it here.
     func stop() {
+        sheetModule?.tearDown()
+        fullScreenCoverModule?.tearDown()
+        
         tabModules.forEach { $0.module.tearDown() }
     }
     
@@ -318,9 +254,12 @@ private struct NavigationTabCoordinatorView<Tag: Hashable>: View {
     @State private var window: UIWindow?
     @State private var isFullScreen = true
     @State private var railBackgroundColor: Color = .compound.bgCanvasDefault
+    /// Whether the device is foldable, so we can keep the default tab bar on iPhone Duo.
+    @State private var isFoldable = false
     
     var body: some View {
         tabView
+            .onGeometryChange(for: Bool.self) { !$0.backportReservedRegionsDivision(includeInactive: true).isEmpty } action: { isFoldable = $0 }
             .environment(\.tabViewHorizontalSizeClass, horizontalSizeClass)
             .sheet(item: $navigationTabCoordinator.sheetModule) { module in
                 module.coordinator?.toPresentable()
@@ -330,23 +269,11 @@ private struct NavigationTabCoordinatorView<Tag: Hashable>: View {
                 module.coordinator?.toPresentable()
                     .id(module.id)
             }
-            .accessibilityHidden(navigationTabCoordinator.overlayModule?.coordinator != nil && navigationTabCoordinator.overlayPresentationMode == .fullScreen)
-            .overlay {
-                Group {
-                    if let coordinator = navigationTabCoordinator.overlayModule?.coordinator {
-                        coordinator.toPresentable()
-                            .opacity(navigationTabCoordinator.overlayPresentationMode == .minimized ? 0 : 1)
-                            .transition(.opacity)
-                    }
-                }
-                .animation(.elementDefault, value: navigationTabCoordinator.overlayPresentationMode)
-                .animation(.elementDefault, value: navigationTabCoordinator.overlayModule)
-            }
     }
     
     @ViewBuilder
     var tabView: some View {
-        if horizontalSizeClass == .regular, #available(iOS 26, *) {
+        if horizontalSizeClass == .regular, !isFoldable, #available(iOS 26, *) {
             tabRailLayout
         } else {
             tabViewLayout

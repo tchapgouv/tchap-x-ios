@@ -22,7 +22,10 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
         actionsSubject.eraseToAnyPublisher()
     }
     
-    init(userSession: UserSessionProtocol, isBugReportServiceEnabled: Bool, isInSecondaryWindow: Bool, userIndicatorController: UserIndicatorControllerProtocol) {
+    init(userSession: UserSessionProtocol,
+         availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never>,
+         isInSecondaryWindow: Bool,
+         userIndicatorController: UserIndicatorControllerProtocol) {
         userSettings = userSession.userSettings
         clientProxy = userSession.clientProxy
         self.userIndicatorController = userIndicatorController
@@ -30,11 +33,11 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
         super.init(initialViewState: .init(deviceID: userSession.clientProxy.deviceID,
                                            userProfile: userSession.clientProxy.userProfilePublisher.value,
                                            showLinkNewDeviceButton: userSettings.app.linkNewDeviceEnabled,
-                                           showAddAccountButton: userSettings.app.multiAccountEnabled,
+                                           showAddAccountRow: userSettings.app.multiAccountEnabled,
                                            showAccountDeactivation: userSession.clientProxy.canDeactivateAccount,
                                            showDeveloperOptions: userSettings.app.developerOptionsEnabled,
                                            showAnalyticsSettings: userSettings.app.canPromptForAnalytics,
-                                           isBugReportServiceEnabled: isBugReportServiceEnabled,
+                                           isBugReportServiceEnabled: userSettings.account.bugReportRageshakeConfiguration.publisher.value.isEnabled,
                                            navigationBarVisibility: isInSecondaryWindow ? .hidden : .automatic,
                                            bindings: .init(userSettings: userSettings),
                                            tchapFaqURL: userSettings.app.tchapFaqURL),
@@ -49,7 +52,13 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
             .store(in: &cancellables)
         
         userSettings.app.multiAccountEnabledPublisher
-            .weakAssign(to: \.state.showAddAccountButton, on: self)
+            .weakAssign(to: \.state.showAddAccountRow, on: self)
+            .store(in: &cancellables)
+        
+        let userID = userSession.clientProxy.userID
+        availableSessionsPublisher
+            .map { $0.filter { $0.userID != userID } }
+            .weakAssign(to: \.state.otherAccounts, on: self)
             .store(in: &cancellables)
         
         userSession.clientProxy.userProfilePublisher
@@ -112,6 +121,8 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
             
         case .addAccount:
             actionsSubject.send(.addAccount)
+        case .switchAccount(let userID):
+            actionsSubject.send(.switchAccount(userID: userID))
             
         case let .manageAccount(url):
             actionsSubject.send(.manageAccount(url: url))
@@ -130,7 +141,7 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
             showClearCacheConfirmation() // :tchap:end:
             
         case .logout:
-            actionsSubject.send(.logout)
+            Task { await logout() }
         case .deactivateAccount:
             actionsSubject.send(.deactivateAccount)
             
@@ -169,11 +180,11 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
 
     private var pickCustomEmojiCancellable: AnyCancellable?
     private func pickCustomEmoji() {
-        let (stream, continuation) = AsyncStream<String>.makeStream()
+        let (stream, continuation) = AsyncStream<EmojiPickerItem>.makeStream()
         actionsSubject.send(.userStatusEmojiPicker(continuation))
         
         pickCustomEmojiCancellable = Task { [weak self] in
-            for await emoji in stream {
+            for await case let .emoji(emoji) in stream {
                 self?.state.bindings.customStatusEmoji = Character(emoji)
             }
         }
@@ -205,7 +216,23 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
         }
     }
     
+    private func logout() async {
+        showLoadingIndicator(delay: .milliseconds(200))
+        defer { hideLoadingIndicator() }
+        
+        guard case let .success(hasOtherVerifiedDevice) = await clientProxy.hasDevicesToVerifyAgainst() else {
+            userIndicatorController.submitIndicator(.init(title: L10n.errorUnknown))
+            return
+        }
+        
+        actionsSubject.send(.logout(hasOtherVerifiedDevice: hasOtherVerifiedDevice))
+    }
+    
     // MARK: - Indicators
+    
+    private static var loadingIndicatorID: String {
+        "\(Self.self)-Loading"
+    }
     
     private static var savingIndicatorID: String {
         "\(Self.self)-Saving"
@@ -213,6 +240,18 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
     
     private static var failureIndicatorID: String {
         "\(Self.self)-Failure"
+    }
+    
+    private func showLoadingIndicator(delay: Duration? = nil) {
+        userIndicatorController.submitIndicator(UserIndicator(id: Self.loadingIndicatorID,
+                                                              type: .modal,
+                                                              title: L10n.commonLoading,
+                                                              persistent: true),
+                                                delay: delay)
+    }
+    
+    private func hideLoadingIndicator() {
+        userIndicatorController.retractIndicatorWithId(Self.loadingIndicatorID)
     }
     
     private func showSavingIndicator() {

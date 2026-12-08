@@ -21,6 +21,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         static let focusTimelineToastIndicatorID = "RoomScreenFocusTimelineToastIndicator"
         static let toastErrorID = "RoomScreenToastError"
         static let selectionLimitIndicatorID = "RoomScreenSelectionLimitIndicator"
+        static let particleEffectDuration = Duration.seconds(5)
+        static let pendingReactionEffectTimeout = Duration.seconds(2)
     }
     
     private let roomProxy: JoinedRoomProxyProtocol
@@ -46,6 +48,11 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     
     private var paginateBackwardsTask: Task<Void, Never>?
     private var paginateForwardsTask: Task<Void, Never>?
+    @CancellableTask private var particleEffectTask: Task<Void, Never>?
+    
+    private let reactionEffectsStartDate = Date()
+    private var playedReactionEffects: Set<ReactionSender> = []
+    @CancellableTask private var pendingReactionEffectTask: Task<Void, Never>?
     
     init(roomProxy: JoinedRoomProxyProtocol,
          focussedEventID: String? = nil,
@@ -105,7 +112,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                                                        pinnedEventIDs: roomProxy.infoPublisher.value.pinnedEventIDs,
                                                        emojiProvider: emojiProvider,
                                                        linkMetadataProvider: hideTimelineMedia ? nil : linkMetadataProvider,
-                                                       mapTilerConfiguration: userSettings.app.mapTilerConfiguration.publisher.value,
+                                                       mapTilerConfiguration: userSettings.account.mapTilerConfiguration.publisher.value,
                                                        bindings: .init(reactionsCollapsed: [:])),
                    mediaProvider: userSession.mediaProvider,
                    contentScannerService: userSession.contentScannerService)
@@ -139,6 +146,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         }
         
         state.timelineState.paginationState = timelineController.paginationState
+        state.timelineState.fullyReadEventID = timelineController.fullyReadEventID
         buildTimelineViews(timelineItems: timelineController.timelineItems)
         
         updateRoomInfo(roomProxy.infoPublisher.value)
@@ -165,12 +173,9 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             handleItemSendInfoTapped(itemID: itemID)
         case .toggleReaction(let emoji, let itemID):
             emojiProvider.markEmojiAsFrequentlyUsed(emoji)
-            
-            guard case let .event(_, eventOrTransactionID) = itemID else {
-                fatalError()
-            }
-            
-            Task { await timelineController.toggleReaction(emoji, to: eventOrTransactionID) }
+            Task { await timelineInteractionHandler.toggleReaction(emoji, on: itemID) }
+        case .playReactionEffect(let origin):
+            playReactionEffect(at: origin)
         case .sendReadReceiptIfNeeded(let lastVisibleItemID):
             Task { await sendReadReceiptIfNeeded(for: lastVisibleItemID) }
         case .paginateBackwards:
@@ -188,9 +193,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             Task {
                 _ = await roomProxy.markAsRead(receiptType: .fullyRead)
                 // Clear locally so the jump-to-unread button hides without waiting
-                // for the SDK to push a refreshed RoomInfo. Doing this after the
-                // await means any stale RoomInfo update racing the mark-as-read
-                // call has already landed and can't overwrite this clear.
+                // for the timeline to publish the new marker once it syncs back.
                 state.timelineState.fullyReadEventID = nil
             }
         case .displayTimelineItemMenu(let itemID):
@@ -245,7 +248,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             let serverNames = roomProxy.knownServerNames(maxCount: 50) // Limit to the same number used by ClientProxy.resolveRoomAlias(_:)
             actionsSubject.send(.displayRoom(roomID: predecessorID, via: Array(serverNames)))
         case .joinActiveCall(let isVoiceCall):
-            actionsSubject.send(.presentCallScreen(isVoiceCall: isVoiceCall))
+            userSession.elementCallService.requestCall(roomProxy: roomProxy, isVoiceCall: isVoiceCall)
         }
     }
     
@@ -424,8 +427,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
             Task { await timelineInteractionHandler.cancelRecordingVoiceMessage() }
         case .deleteRecording:
             Task { await timelineInteractionHandler.deleteCurrentVoiceMessage() }
-        case .send:
-            Task { await timelineInteractionHandler.sendCurrentVoiceMessage() }
+        case .send(let inReplyToEventID):
+            Task { await timelineInteractionHandler.sendCurrentVoiceMessage(inReplyToEventID: inReplyToEventID) }
         case .startPlayback:
             Task { await timelineInteractionHandler.startPlayingRecordedVoiceMessage() }
         case .pausePlayback:
@@ -451,10 +454,9 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     private func updateRoomInfo(_ roomInfo: RoomInfoProxyProtocol) {
         state.pinnedEventIDs = roomInfo.pinnedEventIDs
         state.isDM = roomInfo.isDM
-        state.timelineState.fullyReadEventID = roomInfo.fullyReadEventID
         
         if let powerLevels = roomInfo.powerLevels {
-            state.canCurrentUserSendMessage = powerLevels.canOwnUser(sendMessage: .roomMessage)
+            state.canCurrentUserSendMessage = powerLevels.canOwnUserSendMessage(isEncrypted: roomInfo.isEncrypted)
             state.canCurrentUserRedactOthers = powerLevels.canOwnUserRedactOther()
             state.canCurrentUserRedactSelf = powerLevels.canOwnUserRedactOwn()
             state.canCurrentUserPin = powerLevels.canOwnUserPinOrUnpin()
@@ -473,6 +475,7 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                 case .updatedTimelineItems(let updatedItems, let isSwitchingTimelines):
                     buildTimelineViews(timelineItems: updatedItems, isSwitchingTimelines: isSwitchingTimelines)
                     reconcileSelection(with: updatedItems, isSwitchingTimelines: isSwitchingTimelines)
+                    prepareIncomingReactionEffects(in: updatedItems)
                     
                     if !updatedItems.isEmpty {
                         analyticsService.signpost.finishTransaction(.openRoom)
@@ -492,6 +495,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                     }
                 case .messageSentOrEdited:
                     actionsSubject.send(.composer(action: .clear))
+                case .fullyReadEventID(let eventID):
+                    state.timelineState.fullyReadEventID = eventID
                 }
             }
             .store(in: &cancellables)
@@ -530,6 +535,8 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
                     displayErrorToast(title)
                 case .displayEmojiPicker(let selectedEmojis, let continuation):
                     actionsSubject.send(.displayEmojiPicker(selectedEmojis: selectedEmojis, continuation: continuation))
+                case .willAddReaction(let key, let itemID):
+                    prepareReactionEffect(for: key, on: itemID)
                 case .displayMessageForwarding(let itemID):
                     Task { await self.forwardMessage(itemID: itemID) }
                 case .displayEditPollForm(let eventID, let poll):
@@ -699,11 +706,17 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
         // (RoomFlowCoordinator.handleChildEventRoute lines 223-258): pre-fetch the
         // event first to prime the SDK's event cache, then focus on it via the
         // same focusOnEvent path permalinks use.
-        guard let fullyReadEventID = state.timelineState.fullyReadEventID else { return }
+        guard let markerEventID = state.timelineState.fullyReadEventID else { return }
         
-        switch await roomProxy.loadOrFetchEventDetails(for: fullyReadEventID) {
+        switch await roomProxy.loadOrFetchEventDetails(for: markerEventID) {
         case .success:
-            await focusOnEvent(eventID: fullyReadEventID)
+            await focusOnEvent(eventID: markerEventID)
+            
+            // The marker may point to an event that isn't rendered (e.g. a reaction), so scroll
+            // to the closest visible event before it in the focused timeline instead.
+            if let closestVisibleEventID = timelineController.fullyReadEventID, closestVisibleEventID != markerEventID {
+                state.timelineState.focussedEvent = .init(eventID: closestVisibleEventID, appearance: .immediate)
+            }
         case .failure:
             displayErrorToast(L10n.errorMessageNotFound)
         }
@@ -1191,6 +1204,75 @@ extension TimelineViewModel {
     private func forwardMessage(itemID: TimelineItemIdentifier) async {
         guard let forwardingPayload = await makeForwardingPayload(for: [itemID]) else { return }
         actionsSubject.send(.displayMessageForwarding(forwardingPayload: forwardingPayload))
+    }
+}
+
+// MARK: - Reaction effects
+
+private extension TimelineViewModel {
+    // Keys without variation selectors, see `reactionEffectType(for:)`.
+    static let reactionEffects: [String: ParticleEmitterType] = [
+        "🎉": .confetti, "🎊": .confetti, "🥳": .confetti,
+        "❤": .hearts(colors: [.systemRed, .systemPink]), "❣": .hearts(colors: [.systemRed, .systemPink]), "♥": .hearts(colors: [.systemRed, .systemPink]),
+        "🩷": .hearts(colors: [.systemPink]), "💖": .hearts(colors: [.systemPink]), "💗": .hearts(colors: [.systemPink]), "💓": .hearts(colors: [.systemPink]),
+        "💞": .hearts(colors: [.systemPink]), "💕": .hearts(colors: [.systemPink]), "💘": .hearts(colors: [.systemPink]), "💝": .hearts(colors: [.systemPink]),
+        "🧡": .hearts(colors: [.systemOrange]), "💛": .hearts(colors: [.systemYellow]), "💚": .hearts(colors: [.systemGreen]),
+        "💙": .hearts(colors: [.systemBlue]), "🩵": .hearts(colors: [.systemCyan]), "💜": .hearts(colors: [.systemPurple]),
+        "🤎": .hearts(colors: [.brown]), "🩶": .hearts(colors: [.systemGray]),
+        // Paired with a contrasting shade so that they still show on a background of the same colour.
+        "🖤": .hearts(colors: [.black, .darkGray]), "🤍": .hearts(colors: [.white, .lightGray]),
+        "❄": .snowfall, "🌧": .rainfall, "⛈": .rainfall, "🌦": .rainfall, "☔": .rainfall,
+        "🔥": .fire,
+        "✨": .sparkles, "❇": .sparkles, "🌟": .sparkles, "🎆": .fireworks, "🎇": .fireworks, "🧨": .fireworks
+    ]
+    
+    func prepareIncomingReactionEffects(in timelineItems: [RoomTimelineItemProtocol]) {
+        for case let item as EventBasedTimelineItemProtocol in timelineItems {
+            for reaction in item.properties.reactions where reactionEffectType(for: reaction.key) != nil {
+                for sender in reaction.senders where sender.id != roomProxy.ownUserID && sender.timestamp > reactionEffectsStartDate {
+                    if playedReactionEffects.insert(sender).inserted {
+                        prepareReactionEffect(for: reaction.key, on: item.id)
+                    }
+                }
+            }
+        }
+    }
+    
+    func prepareReactionEffect(for key: String, on itemID: TimelineItemIdentifier) {
+        guard !UIAccessibility.isReduceMotionEnabled,
+              !ProcessInfo.processInfo.isLowPowerModeEnabled,
+              let type = reactionEffectType(for: key) else {
+            return
+        }
+        
+        state.pendingReactionEffect = .init(itemID: itemID, key: key, type: type)
+        
+        // Otherwise a reaction that never shows up on screen (failed to send, scrolled away)
+        // would play its effect whenever its pill is next displayed.
+        pendingReactionEffectTask = Task {
+            guard await (try? Task.sleep(for: Constants.pendingReactionEffectTimeout)) != nil else { return }
+            state.pendingReactionEffect = nil
+        }
+    }
+    
+    // Clients disagree on emoji variation selectors (`❤` vs `❤️`), so they're ignored when matching.
+    func reactionEffectType(for key: String) -> ParticleEmitterType? {
+        Self.reactionEffects[key.replacingOccurrences(of: "\u{FE0F}", with: "")]
+    }
+    
+    func playReactionEffect(at origin: CGPoint?) {
+        guard let pendingReactionEffect = state.pendingReactionEffect else { return }
+        state.pendingReactionEffect = nil
+        
+        guard let origin else { return }
+        
+        state.particleEffect = ParticleEffect(type: pendingReactionEffect.type, origin: origin)
+        
+        // Cleared so that a rebuilt timeline doesn't play it again. A newer effect cancels this one.
+        particleEffectTask = Task {
+            guard await (try? Task.sleep(for: Constants.particleEffectDuration)) != nil else { return }
+            state.particleEffect = nil
+        }
     }
 }
 

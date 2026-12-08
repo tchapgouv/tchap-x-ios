@@ -11,6 +11,12 @@ import MatrixRustSDK
 
 /// A wrapper around `ClientBuilder` to allow for mocked clients to be injected into tests.
 nonisolated struct ClientFactory: ClientFactoryProtocol {
+    private let clientBuilderFactory: ClientBuilderFactoryProtocol
+    
+    init(clientBuilderFactory: ClientBuilderFactoryProtocol = ClientBuilderFactory()) {
+        self.clientBuilderFactory = clientBuilderFactory
+    }
+    
     // MARK: Authentication
     
     #if IS_MAIN_APP
@@ -115,14 +121,19 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                                  requestTimeout: UInt64? = 30000,
                                  maxRequestRetryTime: UInt64? = nil,
                                  threadsEnabled: Bool) -> ClientBuilder {
-        var builder = ClientBuilder()
+        var builder = clientBuilderFactory.makeBuilder()
             .crossProcessLockConfig(crossProcessLockConfig: .multiProcess(holderName: InfoPlistReader.main.bundleIdentifier))
             .setSessionDelegate(sessionDelegate: sessionDelegate)
+<<<<<<< HEAD
             .userAgent(userAgent: UserAgentBuilder.makeASCIIUserAgent())
             // :tchap: Disable thread subscriptions (MSC4308)
             // The server response is missing the 'unsubscribed' field which causes infinite retry loops
 //            .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: threadsEnabled)
             .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: false) // :tchap:end
+=======
+            .httpSettings(settings: .init(proxy: httpProxy, userAgent: UserAgentBuilder.makeASCIIUserAgent()))
+            .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: threadsEnabled)
+>>>>>>> release/26.12.0
             .requestConfig(config: .init(retryLimit: 3, // Must be non-zero for the SDK to retry API calls when rate-limited.
                                          timeout: requestTimeout,
                                          maxConcurrentRequests: nil,
@@ -130,7 +141,7 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
             .dmRoomDefinition(dmRoomDefinition: .twoMembers)
         
         if discoverSlidingSync {
-            builder = builder.slidingSyncVersionBuilder(versionBuilder: .discoverNative)
+            builder = builder.slidingSyncVersionBuilder(versionBuilder: .discoverUnstable)
         }
         
         if setupEncryption {
@@ -154,6 +165,7 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                 .decryptionSettings(decryptionSettings: .init(senderDeviceTrustRequirement: .untrusted))
         }
         
+<<<<<<< HEAD
         if let httpProxy {
             builder = builder.proxy(url: httpProxy)
         }
@@ -165,19 +177,23 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                 .addRootCertificates(certificates: derCertificates)
         } // :tchap:end:
 
+=======
+>>>>>>> release/26.12.0
         return builder
     }
     
     private func build(_ builder: ClientBuilder,
                        for mode: BuildMode,
                        appHooks: AppHooks) async throws -> ClientProtocol {
-        let client: ClientProtocol = try await appHooks.clientFactoryHook.configure(builder, toRestore: mode.session).build()
+        var client: ClientProtocol = try await appHooks.clientFactoryHook.configure(builder, toRestore: mode.session).build()
         
         switch mode {
         case .authentication:
+            // The hook is run in the authentication service.
             break
         case .restoration(let session, let roomLoadSettings):
             try await client.restoreSessionWith(session: session, roomLoadSettings: roomLoadSettings)
+            client = await appHooks.clientFactoryHook.updateRestoredClient(client)
         case .classicAppAccount:
             break
         }

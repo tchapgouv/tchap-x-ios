@@ -17,6 +17,7 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
     private let roomType: InviteUsersScreenRoomType
     private let userDiscoveryService: UserDiscoveryServiceProtocol
     private let userIndicatorController: UserIndicatorControllerProtocol
+    private let screenHook: InviteUsersScreenHookProtocol
     
     private var suggestedUsers = [UserProfile]()
     
@@ -34,6 +35,7 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
         self.roomType = roomType
         self.userDiscoveryService = userDiscoveryService
         self.userIndicatorController = userIndicatorController
+        screenHook = userSession.userHooks.inviteUsersScreenHook
         
         let mandatoryInvitees: [UserProfile] = if case .draft(let invitees) = roomType {
             invitees
@@ -123,7 +125,6 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
             state.selectedUsers.removeAll { $0.id == user.id }
         } else {
             state.selectedUsers.append(user)
-            withElementAnimation(.easeInOut) { state.bindings.selectedUsersPosition = user.id }
             Task {
                 let identityUnknown = if case .success(let identity) = await self.clientProxy.userIdentity(for: user.id, fallBackToServer: false) {
                     identity == nil
@@ -144,6 +145,7 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
         Task {
             defer { hideLoadingIndicator() }
             
+<<<<<<< HEAD
             switch await clientProxy.createRoom(name: nil,
                                                 topic: nil,
                                                 accessType: .private,
@@ -153,6 +155,16 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
                                                 aliasLocalPart: nil,
                                                 // :tchap: access via link specific param
                                                 isAccessViaLinkEnabled: false) {
+=======
+            let parameters = CreateRoomParameters.room(name: nil,
+                                                       topic: nil,
+                                                       accessType: .private,
+                                                       userIDs: mandatoryUserIDs,
+                                                       avatarURL: nil,
+                                                       aliasLocalPart: nil)
+            
+            switch await clientProxy.createRoom(screenHook.update(parameters)) {
+>>>>>>> release/26.12.0
             case .success(let roomID):
                 actionsSubject.send(.openRoom(roomID: roomID))
             case .failure:

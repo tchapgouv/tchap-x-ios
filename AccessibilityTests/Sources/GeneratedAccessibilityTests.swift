@@ -1,4 +1,4 @@
-// Generated using Sourcery 2.3.0 — https://github.com/krzysztofzablocki/Sourcery
+// Generated using Sourcery 2.4.1 — https://github.com/krzysztofzablocki/Sourcery
 // DO NOT EDIT
 
 // swiftlint:disable all
@@ -6,6 +6,10 @@
 
 
 extension AccessibilityTests {
+
+    func testAccountInfoCardView() async throws {
+        try await performAccessibilityAudit(named: "AccountInfoCardView_Previews")
+    }
 
     func testActiveCallTimelineItemView() async throws {
         try await performAccessibilityAudit(named: "ActiveCallTimelineItemView_Previews")
@@ -235,16 +239,16 @@ extension AccessibilityTests {
         try await performAccessibilityAudit(named: "ImageMediaEventsTimelineView_Previews")
     }
 
+    func testImagePackScreen() async throws {
+        try await performAccessibilityAudit(named: "ImagePackScreen_Previews")
+    }
+
     func testImageRoomTimelineView() async throws {
         try await performAccessibilityAudit(named: "ImageRoomTimelineView_Previews")
     }
 
     func testInviteUsersConfirmationSheetView() async throws {
         try await performAccessibilityAudit(named: "InviteUsersConfirmationSheetView_Previews")
-    }
-
-    func testInviteUsersScreenSelectedItem() async throws {
-        try await performAccessibilityAudit(named: "InviteUsersScreenSelectedItem_Previews")
     }
 
     func testInviteUsersScreen() async throws {
@@ -515,6 +519,10 @@ extension AccessibilityTests {
         try await performAccessibilityAudit(named: "RedactedRoomTimelineView_Previews")
     }
 
+    func testRemoteLogoutScreen() async throws {
+        try await performAccessibilityAudit(named: "RemoteLogoutScreen_Previews")
+    }
+
     func testReportContentScreen() async throws {
         try await performAccessibilityAudit(named: "ReportContentScreen_Previews")
     }
@@ -543,10 +551,6 @@ extension AccessibilityTests {
         try await performAccessibilityAudit(named: "RoomChangeRolesScreenRow_Previews")
     }
 
-    func testRoomChangeRolesScreenSelectedItem() async throws {
-        try await performAccessibilityAudit(named: "RoomChangeRolesScreenSelectedItem_Previews")
-    }
-
     func testRoomChangeRolesScreen() async throws {
         try await performAccessibilityAudit(named: "RoomChangeRolesScreen_Previews")
     }
@@ -569,6 +573,10 @@ extension AccessibilityTests {
 
     func testRoomHeaderView() async throws {
         try await performAccessibilityAudit(named: "RoomHeaderView_Previews")
+    }
+
+    func testRoomImagePacksScreen() async throws {
+        try await performAccessibilityAudit(named: "RoomImagePacksScreen_Previews")
     }
 
     func testRoomInviterLabel() async throws {
@@ -643,6 +651,14 @@ extension AccessibilityTests {
         try await performAccessibilityAudit(named: "ScanStateMediaEventsTimelineViews_Previews")
     }
 
+    func testSearchScreenHistoryLimitSheet() async throws {
+        try await performAccessibilityAudit(named: "SearchScreenHistoryLimitSheet_Previews")
+    }
+
+    func testSearchScreenMessagesNoResultsView() async throws {
+        try await performAccessibilityAudit(named: "SearchScreenMessagesNoResultsView_Previews")
+    }
+
     func testSearchScreen() async throws {
         try await performAccessibilityAudit(named: "SearchScreen_Previews")
     }
@@ -665,6 +681,10 @@ extension AccessibilityTests {
 
     func testSecurityAndPrivacyScreen() async throws {
         try await performAccessibilityAudit(named: "SecurityAndPrivacyScreen_Previews")
+    }
+
+    func testSelectedItemsCarousel() async throws {
+        try await performAccessibilityAudit(named: "SelectedItemsCarousel_Previews")
     }
 
     func testSendInviteConfirmationView() async throws {
@@ -705,14 +725,6 @@ extension AccessibilityTests {
 
     func testShimmerOverlay() async throws {
         try await performAccessibilityAudit(named: "ShimmerOverlay_Previews")
-    }
-
-    func testSoftLogoutScreen() async throws {
-        try await performAccessibilityAudit(named: "SoftLogoutScreen_Previews")
-    }
-
-    func testSpaceAddRoomsScreenSelectedItem() async throws {
-        try await performAccessibilityAudit(named: "SpaceAddRoomsScreenSelectedItem_Previews")
     }
 
     func testSpaceAddRoomsScreen() async throws {

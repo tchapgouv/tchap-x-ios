@@ -34,10 +34,17 @@ struct SearchScreenViewState: BindableState {
     var breadcrumbs = [SearchScreenBreadcrumb]()
     var isLoadingRooms = false
     var isLoadingMessages = false
+    /// The query each mode last searched, so switching modes only re-searches when the query changed.
+    var searchedQueries: [SearchScreenMode: String] = [:]
     var bindings: SearchScreenViewStateBindings
     
     var isSearching: Bool {
         !bindings.searchQuery.isEmpty
+    }
+    
+    /// Whether the current search mode is yet to search the query, e.g. right after switching modes.
+    var isSearchPending: Bool {
+        isSearching && searchedQueries[bindings.searchMode] != bindings.searchQuery
     }
 }
 

@@ -14,6 +14,7 @@ struct SecurityAndPrivacyScreen: View {
     
     var body: some View {
         Form {
+<<<<<<< HEAD
             // TCHAP: Disable room security and privacy options
 //            if context.viewState.canEditJoinRule {
 //                roomAccessSection
@@ -38,6 +39,26 @@ struct SecurityAndPrivacyScreen: View {
 //            }
             if !context.viewState.isSpace {
                 if context.viewState.canEditHistoryVisibility {
+=======
+            if context.viewState.permissions.canEditJoinRule {
+                roomAccessSection
+            }
+            
+            if context.desiredSettings.accessType.isAddressRequired, context.viewState.permissions.canEditAddress {
+                visibilitySection
+                if let canonicalAlias = context.viewState.canonicalAlias {
+                    addressSection(canonicalAlias: canonicalAlias)
+                } else {
+                    addAddressSection
+                }
+            }
+            
+            if !context.viewState.isSpace {
+                if context.viewState.permissions.canEnableEncryption {
+                    encryptionSection
+                }
+                if context.viewState.permissions.canEditHistoryVisibility {
+>>>>>>> release/26.12.0
                     historySection
                 }
             }
