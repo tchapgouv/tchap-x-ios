@@ -12,11 +12,8 @@
 @testable import TchapX_Production
 #else
 @testable import ElementX
-<<<<<<< HEAD
 #endif
-=======
 import SwiftUI
->>>>>>> release/26.12.0
 import Testing
 
 struct AttributedStringTests {

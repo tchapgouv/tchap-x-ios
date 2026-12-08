@@ -517,13 +517,8 @@ class TimelineController: TimelineControllerProtocol {
             
             return newTimelineItems
         }.value
-<<<<<<< HEAD
-
-        // Check if we need to add anything to the top of the timeline.
-=======
         
         // Kept while idle too, so the indicator doesn't flash between pages until the start of the timeline.
->>>>>>> release/26.12.0
         switch paginationState.backward {
         case .idle, .paginating:
             newTimelineItems.insert(PaginationIndicatorRoomTimelineItem(position: .start), at: 0)

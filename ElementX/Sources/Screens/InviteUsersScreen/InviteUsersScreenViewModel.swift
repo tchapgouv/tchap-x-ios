@@ -145,26 +145,15 @@ class InviteUsersScreenViewModel: InviteUsersScreenViewModelType, InviteUsersScr
         Task {
             defer { hideLoadingIndicator() }
             
-<<<<<<< HEAD
-            switch await clientProxy.createRoom(name: nil,
-                                                topic: nil,
-                                                accessType: .private,
-                                                isSpace: false,
-                                                userIDs: mandatoryUserIDs,
-                                                avatarURL: nil,
-                                                aliasLocalPart: nil,
-                                                // :tchap: access via link specific param
-                                                isAccessViaLinkEnabled: false) {
-=======
             let parameters = CreateRoomParameters.room(name: nil,
                                                        topic: nil,
                                                        accessType: .private,
                                                        userIDs: mandatoryUserIDs,
                                                        avatarURL: nil,
-                                                       aliasLocalPart: nil)
+                                                       aliasLocalPart: nil,
+                                                       isAccessViaLinkEnabled: false) // :tchap: Access via link specific param
             
             switch await clientProxy.createRoom(screenHook.update(parameters)) {
->>>>>>> release/26.12.0
             case .success(let roomID):
                 actionsSubject.send(.openRoom(roomID: roomID))
             case .failure:

@@ -76,14 +76,12 @@ struct SettingsScreenViewState: BindableState {
         }
     }
     
-<<<<<<< HEAD
-    // Tchap: FAQ URL
-    let tchapFaqURL: URL
-=======
     var showSwitchAccountsSection: Bool {
         showAddAccountRow || !otherAccounts.isEmpty
     }
->>>>>>> release/26.12.0
+    
+    // Tchap: FAQ URL
+    let tchapFaqURL: URL
 }
 
 struct SettingsScreenViewStateBindings {

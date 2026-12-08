@@ -453,13 +453,8 @@ final class SecurityAndPrivacyScreenViewModelTests {
     
     private func setupViewModel(joinedParentSpaces: [SpaceServiceRoom],
                                 topLevelSpaces: [SpaceServiceRoom] = [],
-<<<<<<< HEAD
                                 // Tchap: tchap target
-                                joinRule: TchapX_Production.JoinRule,
-                                forceDisableE2EE: Bool = false) {
-=======
-                                joinRule: ElementX.JoinRule) {
->>>>>>> release/26.12.0
+                                joinRule: TchapX_Production.JoinRule) {
         let userSettings = UserSettings.mock()
         userSettings.app.knockingEnabled = true
         roomProxy = JoinedRoomProxyMock(.init(isEncrypted: false,

@@ -28,7 +28,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         NSTextAttachment.registerViewProviderClass(PillAttachmentViewProvider.self, forFileType: InfoPlistReader.main.pillsUTType)
-<<<<<<< HEAD
+        NSTextAttachment.registerViewProviderClass(EmoticonAttachmentViewProvider.self, forFileType: InfoPlistReader.main.emoticonsUTType)
         
         // Tchap: embed Marianne fonts
         CompoundDesignTokensResources.registerFonts()
@@ -36,9 +36,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // Tchap: set appearance from Compound Design Tokens
         UINavigationBarAppearance.setNavigationBarAppearance()
         
-=======
-        NSTextAttachment.registerViewProviderClass(EmoticonAttachmentViewProvider.self, forFileType: InfoPlistReader.main.emoticonsUTType)
->>>>>>> release/26.12.0
         return true
     }
     

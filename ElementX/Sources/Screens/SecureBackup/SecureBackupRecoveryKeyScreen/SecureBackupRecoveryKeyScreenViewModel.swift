@@ -81,12 +81,6 @@ class SecureBackupRecoveryKeyScreenViewModel: SecureBackupRecoveryKeyScreenViewM
                                                  self?.activateKey()
                                              },
                                              secondaryButton: .init(title: L10n.actionCancel, role: .cancel, action: nil))
-<<<<<<< HEAD
-        case .logout: // Tchap: add logout in recoveryKeyScreen
-            actionsSubject.send(.logout)
-        case .identityConfirmation: // Tchap: open other verification methods
-            actionsSubject.send(.identityConfirmation)
-=======
         case .complete:
             actionsSubject.send(.complete)
         case .checkedKeyChanged:
@@ -95,6 +89,10 @@ class SecureBackupRecoveryKeyScreenViewModel: SecureBackupRecoveryKeyScreenViewM
             state.keyValidity = .unchecked
         case .submitCheckedKey:
             checkKey()
+        case .logout: // Tchap: add logout in recoveryKeyScreen
+            actionsSubject.send(.logout)
+        case .identityConfirmation: // Tchap: open other verification methods
+            actionsSubject.send(.identityConfirmation)
         }
     }
     
@@ -133,7 +131,6 @@ class SecureBackupRecoveryKeyScreenViewModel: SecureBackupRecoveryKeyScreenViewM
             }
             
             hideLoadingIndicator()
->>>>>>> release/26.12.0
         }
     }
     

@@ -72,20 +72,11 @@
 "a11y_voice_message_stop_recording" = "Arrêter l'enregistrement";
 "a11y.encryption_details" = "Détails du chiffrement";
 "a11y.move_the_map_to_my_location" = "Déplacer la carte vers ma position";
-<<<<<<< HEAD
-"a11y.other_user_avatar" = "Avatar de l'autre membre"; // Tchap
-=======
->>>>>>> release/26.12.0
 "a11y.room_avatar" = "Avatar du salon";
 "a11y.sent_by_sender_at_date" = "Envoyé par %1$@ à %2$@";
 "a11y.thread_in_room" = "Discussion dans %1$@";
 "a11y.threads_in_room" = "Discussions dans %1$@";
-<<<<<<< HEAD
 "a11y.user_avatar" = "Avatar du membre"; // Tchap
-"a11y.your_avatar" = "Votre avatar";
-=======
-"a11y.user_avatar" = "Avatar de l'utilisateur";
->>>>>>> release/26.12.0
 "action_accept" = "Accepter";
 "action_add_caption" = "Ajouter une légende";
 "action_add_existing_rooms" = "Ajouter des salons existants";
@@ -151,10 +142,6 @@
 "action_leave_space" = "Quitter l’espace";
 "action_load_more" = "Voir plus";
 "action_manage_account_and_devices" = "Gérer le compte et les appareils";
-<<<<<<< HEAD
-"action_manage_devices" = "Gérez les appareils"; // Tchap
-=======
->>>>>>> release/26.12.0
 "action_manage_rooms" = "Gérer les salons";
 "action_mark_as_read" = "Marquer comme lu";
 "action_message" = "Message";
@@ -218,13 +205,8 @@
 "action_yes_try_again" = "Oui, réessayez";
 "banner_new_sound_message" = "Le son des notifications a été modifié: plus clair, plus court et moins perturbateur.";
 "banner_new_sound_title" = "Nous avons rafraîchi les sons";
-<<<<<<< HEAD
 "banner_set_up_recovery_content" = "Vos discussions sont automatiquement sauvegardées. Pour restaurer l’historique de vos messages en cas de perte d’accès à tous vos appareils, vous aurez besoin de votre code de vérification."; // Tchap
-"banner_set_up_recovery_submit" = "Obtenir un code de vérification"; // Tchap
-=======
-"banner_set_up_recovery_content" = "Vos discussions sont automatiquement sauvegardées grâce à un chiffrement de bout en bout. Pour restaurer cette sauvegarde et conserver votre identité numérique en cas de perte d'accès à tous vos appareils, vous aurez besoin de votre clé de récupération.";
-"banner_set_up_recovery_submit" = "Créer une clé de récupération";
->>>>>>> release/26.12.0
+"banner_set_up_recovery_submit" = "Créer un code de vérification"; // Tchap
 "banner_set_up_recovery_title" = "Sauvegarder vos discussions";
 "banner_swipe_avatar_content" = "Faites glisser votre avatar vers le haut ou vers le bas pour passer d'un compte à l'autre sans passer par les paramètres.";
 "banner_swipe_avatar_title" = "Faites glisser votre avatar pour changer de compte";
@@ -243,12 +225,7 @@
 "common_appearance" = "Apparence";
 "common_audio" = "Audio";
 "common_beta" = "Bêta";
-<<<<<<< HEAD
 "common_blocked_users" = "Membres bloqués"; // Tchap
-"common_bubbles" = "Bulles";
-=======
-"common_blocked_users" = "Utilisateurs bloqués";
->>>>>>> release/26.12.0
 "common_call_declined" = "Appel rejeté";
 "common_call_in_progress" = "Appel en cours";
 "common_call_started" = "Appel démarré";
@@ -752,13 +729,8 @@
 "screen_chat_backup_recovery_action_change_description" = "Vos discussions sont automatiquement sauvegardées. Pour restaurer l’historique de vos messages en cas de perte d’accès à tous vos appareils, vous aurez besoin de votre code de vérification."; // Tchap
 "screen_chat_backup_recovery_action_confirm" = "Utiliser le code de vérification"; // Tchap
 "screen_chat_backup_recovery_action_confirm_description" = "Le stockage de vos clés est actuellement désynchronisé.";
-<<<<<<< HEAD
-"screen_chat_backup_recovery_action_setup" = "Obtenir un code de vérification"; // Tchap
+"screen_chat_backup_recovery_action_setup" = "Créer un code de vérification"; // Tchap
 "screen_chat_backup_recovery_action_setup_description" = "Vos discussions sont automatiquement sauvegardées. Pour restaurer l’historique de vos messages en cas de perte d’accès à tous vos appareils, vous aurez besoin de votre code de vérification."; // Tchap
-=======
-"screen_chat_backup_recovery_action_setup" = "Créer une clé de récupération";
-"screen_chat_backup_recovery_action_setup_description" = "Vos discussions sont automatiquement sauvegardées grâce à un chiffrement de bout en bout. Pour restaurer cette sauvegarde et conserver votre identité numérique en cas de perte d'accès à tous vos appareils, vous aurez besoin de votre clé de récupération.";
->>>>>>> release/26.12.0
 "screen_create_account_title" = "Créer un compte";
 "screen_create_new_recovery_key_list_item_1" = "Ouvrez %1$@ sur un ordinateur";
 "screen_create_new_recovery_key_list_item_2" = "Connectez-vous à nouveau à votre compte";
@@ -869,15 +841,9 @@
 "screen_encryption_reset_bullet_2" = "Vous perdrez tout l'historique des discussions chiffrées stockées uniquement sur le serveur.";
 "screen_encryption_reset_bullet_3" = "Les autres utilisateurs verront que votre identité numérique a été réinitialisée.";
 "screen_encryption_reset_bullet_4" = "Tous les appareils sur lesquels vous êtes connecté devront être vérifiés à nouveau.";
-<<<<<<< HEAD
 "screen_encryption_reset_footer" = "Ne réinitialisez votre identité que si vous n'avez plus accès à aucun autre appareil et que vous avez perdu votre code de vérification."; // Tchap
 "screen_encryption_reset_no_chats_message" = "Il semble que vous n'ayez pas encore de conversations. Si c'est bien le cas, vous pouvez procéder en toute sécurité à la réinitialisation de votre identité numérique.";
 "screen_encryption_reset_no_options_subtitle" = "Vous n’avez accès à aucun autre appareil vérifié ni à un code de vérification ; vous devrez donc réinitialiser votre identité numérique pour continuer à utiliser l’application."; // Tchap
-=======
-"screen_encryption_reset_footer" = "Ne réinitialisez votre identité numérique que si vous n'avez plus accès à aucun autre appareil et que vous avez perdu votre clé de récupération.";
-"screen_encryption_reset_no_chats_message" = "Il semble que vous n'ayez pas encore de conversations chiffrées. Si c'est bien le cas, vous pouvez procéder en toute sécurité à la réinitialisation de votre identité numérique.";
-"screen_encryption_reset_no_options_subtitle" = "Vous n’avez accès à aucun autre appareil vérifié ni à une clé de récupération ; vous devrez donc réinitialiser votre identité numérique pour continuer à utiliser l’application.";
->>>>>>> release/26.12.0
 "screen_encryption_reset_no_options_title" = "Vous devez réinitialiser votre identité numérique";
 "screen_encryption_reset_subtitle" = "Si vous n’avez accès à aucun autre appareil vérifié et que vous ne possédez pas votre code de récupération, vous devrez réinitialiser votre identité numérique pour continuer à utiliser l’application."; // Tchap
 "screen_encryption_reset_title" = "Vous ne pouvez pas confirmer ? Vous devez réinitialiser votre identité numérique.";
@@ -885,10 +851,6 @@
 "screen_home_tab_search" = "Recherche";
 "screen_home_tab_spaces" = "Espaces";
 "screen_identity_confirmation_cannot_confirm" = "Confirmation impossible ?";
-<<<<<<< HEAD
-"screen_identity_confirmation_create_new_recovery_key" = "Créer un nouveau code de vérification"; // Tchap
-=======
->>>>>>> release/26.12.0
 "screen_identity_confirmation_sign_out" = "Se déconnecter";
 "screen_identity_confirmation_subtitle" = "Choisissez une méthode pour vérifier votre appareil et accéder à votre compte Tchap."; //Tchap
 "screen_identity_confirmation_title" = "Confirmez votre identité numérique";
@@ -897,10 +859,6 @@
 "screen_identity_confirmed_subtitle" = "Vous pouvez désormais lire ou envoyer des messages en toute sécurité, et tout membre avec qui vous discutez peut également faire confiance à cet appareil."; // Tchap
 "screen_identity_confirmed_title" = "Appareil vérifié"; // Tchap
 "screen_identity_use_another_device" = "Utiliser une autre session";
-<<<<<<< HEAD
-"screen_identity_waiting_on_other_device" = "En attente d’un autre appareil…"; // Tchap
-=======
->>>>>>> release/26.12.0
 "screen_image_edition_a11y_flip_image_horizontally" = "Retourner l'image horizontalement";
 "screen_image_edition_a11y_flip_image_horizontally_state_flipped" = "Retournée horizontalement";
 "screen_image_edition_a11y_flip_image_horizontally_state_original" = "Originale";
@@ -1178,12 +1136,7 @@
 "screen_onboarding_sign_up" = "Créer un compte";
 "screen_onboarding_welcome_back" = "Connexion existante détectée"; // Tchap
 "screen_onboarding_welcome_message" = "Bienvenue dans l’application %1$@ la plus rapide de tous les temps. Boosté pour plus de rapidité et de simplicité.";
-<<<<<<< HEAD
-"screen_onboarding_welcome_subtitle" = "Bienvenue sur %1$@. Boosté, pour plus de rapidité et de simplicité.";
 "screen_onboarding_welcome_title" = "Bienvenue sur le nouveau Tchap"; // Tchap
-=======
-"screen_onboarding_welcome_title" = "Soyez dans votre Element";
->>>>>>> release/26.12.0
 "screen_pinned_timeline_empty_state_description" = "Cliquez (clic long) sur un message et choisissez « %1$@ » pour qu‘il apparaisse ici.";
 "screen_pinned_timeline_empty_state_headline" = "Épinglez les messages importants pour leur donner plus de visibilité";
 "screen_pinned_timeline_screen_title_empty" = "Messages épinglés";
@@ -1238,18 +1191,12 @@
 "screen_recovery_key_change_description" = "Obtenez une nouveau code de vérification dans le cas où vous avez oublié l’ancien. Après le changement, l’ancien code ne sera plus utilisable."; // Tchap
 "screen_recovery_key_change_generate_key" = "Générer un nouveau code"; // Tchap
 "screen_recovery_key_change_generate_key_description" = "Ne partagez cela avec personne !";
-<<<<<<< HEAD
 "screen_recovery_key_change_success" = "Code de vérification modifé"; // Tchap
 "screen_recovery_key_change_title" = "Changer le code de vérification ?"; // Tchap
-"screen_recovery_key_confirm_create_new_recovery_key" = "Créer une nouveau code de vérification"; // Tchap
-=======
-"screen_recovery_key_change_success" = "Clé de récupération modifée";
-"screen_recovery_key_change_title" = "Changer la clé de récupération ?";
-"screen_recovery_key_check_key_title" = "Saisir la clé de récupération";
-"screen_recovery_key_check_subtitle" = "Saisissez la clé de récupération que vous avez enregistrée pour vérifier qu'elle est correcte et active.";
-"screen_recovery_key_check_success_title" = "Votre clé de récupération est active.";
-"screen_recovery_key_check_title" = "Vérifiez votre clé de récupération";
->>>>>>> release/26.12.0
+"screen_recovery_key_check_key_title" = "Saisir le code de vérification"; // Tchap
+"screen_recovery_key_check_subtitle" = "Saisissez le code de vérification que vous avez enregistré pour vérifier qu'il est correct et actif."; // Tchap
+"screen_recovery_key_check_success_title" = "Votre code de vérification est actif."; // Tchap
+"screen_recovery_key_check_title" = "Vérifiez votre code de vérification"; // Tchap
 "screen_recovery_key_confirm_description" = "Assurez vous que personne d'autre ne regarde votre écran !";
 "screen_recovery_key_confirm_error_content" = "Veuillez réessayer pour confirmer l'accès à votre stockage de clés.";
 "screen_recovery_key_confirm_key_description" = "Si vous avez une clé de sécurité ou une phrase de sécurité, cela fonctionnera également.";
@@ -1269,12 +1216,8 @@
 "screen_recovery_key_setup_generate_key" = "Générer le code de vérification"; // Tchap
 "screen_recovery_key_setup_generate_key_description" = "Ne partagez cela avec personne !";
 "screen_recovery_key_setup_success" = "Sauvegarde mise en place avec succès";
-<<<<<<< HEAD
-"screen_recovery_key_setup_title" = "Obtenir un code de vérification"; // Tchap
-=======
-"screen_recovery_key_setup_title" = "Créer une clé de récupération";
-"screen_recovery_key_success_title" = "Votre nouvelle clé de récupération est maintenant active.";
->>>>>>> release/26.12.0
+"screen_recovery_key_setup_title" = "Créer un code de vérification"; // Tchap
+"screen_recovery_key_success_title" = "Votre nouveau code de vérification est maintenant actif."; // Tchap
 "screen_report_content_block_user" = "Bloquer l’utilisateur";
 "screen_report_content_block_user_hint" = "Cochez si vous souhaitez masquer tous les messages actuels et futurs de cet utilisateur.";
 "screen_report_content_explanation" = "Ce message sera signalé à l’administrateur de votre serveur d’accueil. Il ne pourra lire aucun message chiffré.";
@@ -1390,12 +1333,7 @@
 "screen_room_encrypted_history_banner" = "L’historique des messages n’est actuellement pas disponible dans ce salon";
 "screen_room_encrypted_history_banner_unverified" = "L’historique de la discussion n’est pas disponible. Vérifiez  cet appareil pour accéder à l’historique."; // Tchap
 "screen_room_error_failed_processing_media" = "Échec du traitement des médias à télécharger, veuillez réessayer.";
-<<<<<<< HEAD
 "screen_room_error_failed_retrieving_user_details" = "Impossible de récupérer les détails de ce membre"; // Tchap
-"screen_room_event_pill" = "Message dans %1$@";
-=======
-"screen_room_error_failed_retrieving_user_details" = "Impossible de récupérer les détails de l’utilisateur";
->>>>>>> release/26.12.0
 "screen_room_grouped_state_events_expand" = "Développer";
 "screen_room_grouped_state_events_reduce" = "Réduire";
 "screen_room_image_packs_title" = "Emoji and stickers";
@@ -1587,13 +1525,6 @@
 "screen_session_verification_device_verified" = "Session vérifiée";
 "screen_session_verification_enter_recovery_key" = "Utiliser le code de vérification"; // Tchap
 "screen_session_verification_failed_subtitle" = "Soit la demande a expiré, soit elle a été refusée, soit les éléments à comparer ne correspondaient pas.";
-<<<<<<< HEAD
-"screen_session_verification_open_existing_session_subtitle" = "Prouvez qu’il s’agit bien de vous pour accéder à l’historique de vos messages chiffrés.";
-"screen_session_verification_open_existing_session_title" = "Ouvrir l'application sur un appareil vérifié"; // Tchap
-"screen_session_verification_positive_button_canceled" = "Réessayer la vérification";
-"screen_session_verification_positive_button_initial" = "Je suis prêt.e";
-=======
->>>>>>> release/26.12.0
 "screen_session_verification_positive_button_verifying_ongoing" = "En attente de correspondance…";
 "screen_session_verification_ready_subtitle" = "Comparer un groupe unique d’émojis.";
 "screen_session_verification_request_details_timestamp" = "Connecté";
@@ -1606,26 +1537,14 @@
 "screen_session_verification_they_match" = "Ils correspondent";
 "screen_session_verification_use_another_device_subtitle" = "Assurez-vous que l'application est ouverte sur un autre appareil avant de commencer la vérification.";
 "screen_session_verification_use_another_device_title" = "Ouvrez l'application sur un autre appareil vérifié";
-<<<<<<< HEAD
 "screen_session_verification_user_initiator_subtitle" = "Pour plus de sécurité, vérifiez ce membre en comparant des émojis sur vos appareils. Pour ce faire, utilisez un moyen de communication fiable."; // Tchap
 "screen_session_verification_user_initiator_title" = "Vérifier ce membre ?"; // Tchap
 "screen_session_verification_user_requesting_verification" = "Membre demandant une vérification:"; // Tchap
 "screen_session_verification_user_responder_subtitle" = "Pour plus de sécurité, cet autre membre souhaite vérifier votre identité. Des émojis à comparer vous seront présentés."; // Tchap
-"screen_session_verification_waiting_another_device_subtitle" = "Vous devriez voir une alerte sur l'autre appareil. Démarrez la vérification à partir de là dès maintenant.";
-=======
-"screen_session_verification_user_initiator_subtitle" = "Pour plus de sécurité, vérifiez cet utilisateur en comparant des émojis sur vos appareils. Pour ce faire, utilisez un moyen de communication fiable.";
-"screen_session_verification_user_initiator_title" = "Vérifier cet utilisateur ?";
-"screen_session_verification_user_requesting_verification" = "Utilisateur demandant une vérification:";
-"screen_session_verification_user_responder_subtitle" = "Pour plus de sécurité, cet autre utilisateur souhaite vérifier votre identité numérique. Des émojis à comparer vous seront présentés.";
->>>>>>> release/26.12.0
 "screen_session_verification_waiting_another_device_title" = "Démarrer la vérification sur l’autre appareil";
 "screen_session_verification_waiting_other_device_title" = "Démarrer la vérification sur l’autre appareil";
 "screen_session_verification_waiting_other_user_title" = "En attente de l'autre membre"; // Tchap
 "screen_session_verification_waiting_subtitle" = "Une fois acceptée, vous pourrez poursuivre la vérification.";
-<<<<<<< HEAD
-"screen_session_verification_waiting_to_accept_subtitle" = "Pour continuer, acceptez la demande de lancement de la procédure de vérification sur votre autre appareil."; // Tchap
-=======
->>>>>>> release/26.12.0
 "screen_session_verification_waiting_to_accept_title" = "En attente d’acceptation de la demande";
 "screen_settings_add_account" = "Ajouter un compte";
 "screen_settings_message_text_size_adjust_size" = "Ajuster la taille";
@@ -1671,14 +1590,9 @@
 "screen_signout_recovery_disabled_title" = "Vous êtes sur le point de perdre l'accès à vos conversations chiffrées.";
 "screen_signout_save_recovery_key_action_check" = "Vérifiez votre clé de récupération";
 "screen_signout_save_recovery_key_action_continue" = "Continuez la suppression de cet appareil";
-<<<<<<< HEAD
+"screen_signout_save_recovery_key_action_generate" = "Créer un nouveau code de vérification"; // Tchap
 "screen_signout_save_recovery_key_subtitle" = "Il s'agit de votre seul appareil. Si vous le supprimez, vous aurez besoin d'un code de vérification pour confirmer votre identité numérique et restaurer vos conversations chiffrées lors de votre prochaine connexion."; // Tchap
 "screen_signout_save_recovery_key_title" = "Assurez-vous d'avoir accès à votre code de vérification avant de supprimer cet appareil."; // Tchap
-=======
-"screen_signout_save_recovery_key_action_generate" = "Créer une nouvelle clé de récupération";
-"screen_signout_save_recovery_key_subtitle" = "Il s'agit de votre seul appareil. Si vous le supprimer, vous aurez besoin d'une clé de récupération pour confirmer votre identité numérique et restaurer vos conversations chiffrées lors de votre prochaine connexion.";
-"screen_signout_save_recovery_key_title" = "Assurez-vous d'avoir accès à votre clé de récupération avant de supprimer cet appareil.";
->>>>>>> release/26.12.0
 "screen_space_add_room_action" = "Salon";
 "screen_space_add_rooms_room_access_description" = "Ajouter un salon ne changera pas l'accès au salon. Pour modifier l'accès, aller dans les paramètres du salon puis dans Sécurité & confidentialité.";
 "screen_space_empty_state_title" = "Aucun salon dans cet espace"; // Tchap
@@ -1710,11 +1624,6 @@
 "screen_timeline_sample_recipient" = "Camille";
 "screen_timeline_sample_sender" = "Lucas";
 "screen_view_location_title" = "Position";
-<<<<<<< HEAD
-"session_verification_banner_message" = "Il semblerait que vous utilisiez un nouvel appareil. Vérifiez cet appareil avec un autre de vos appareils pour accéder à vos messages chiffrés."; // Tchap
-"session_verification_banner_title" = "Vérifier que c’est bien vous";
-=======
->>>>>>> release/26.12.0
 "settings_rageshake" = "Rageshake";
 "settings_rageshake_detection_threshold" = "Seuil de détection";
 "settings_version_number" = "Version : %1$@ ( %2$@ )";

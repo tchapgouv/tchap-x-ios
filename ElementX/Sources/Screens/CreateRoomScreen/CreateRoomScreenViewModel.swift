@@ -271,18 +271,7 @@ class CreateRoomScreenViewModel: CreateRoomScreenViewModelType, CreateRoomScreen
         } else {
             avatarURL = nil
         }
-        
-<<<<<<< HEAD
-        switch await userSession.clientProxy.createRoom(name: state.roomName,
-                                                        topic: state.bindings.roomTopic.isBlank ? nil : state.bindings.roomTopic,
-                                                        accessType: state.roomAccessType,
-                                                        isSpace: state.isSpace,
-                                                        userIDs: [], // The invite users screen is shown next so we don't need to invite anyone right now.
-                                                        avatarURL: avatarURL,
-                                                        aliasLocalPart: state.roomAccessType.isVisibilityPrivate ? nil : state.aliasLocalPart,
-                                                        // Tchap: Activate link access
-                                                        isAccessViaLinkEnabled: state.bindings.isAccessViaLinkEnabled) {
-=======
+
         let topic = state.bindings.roomTopic.isBlank ? nil : state.bindings.roomTopic
         let aliasLocalPart = state.roomAccessType.isVisibilityPrivate ? nil : state.aliasLocalPart
         
@@ -292,17 +281,20 @@ class CreateRoomScreenViewModel: CreateRoomScreenViewModelType, CreateRoomScreen
                    topic: topic,
                    accessType: state.roomAccessType,
                    avatarURL: avatarURL,
-                   aliasLocalPart: aliasLocalPart)
+                   aliasLocalPart: aliasLocalPart,
+                   // Tchap: Activate link access
+                   isAccessViaLinkEnabled: state.bindings.isAccessViaLinkEnabled)
         } else {
             .room(name: state.roomName,
                   topic: topic,
                   accessType: state.roomAccessType,
                   avatarURL: avatarURL,
-                  aliasLocalPart: aliasLocalPart)
+                  aliasLocalPart: aliasLocalPart,
+                  // Tchap: Activate link access
+                  isAccessViaLinkEnabled: state.bindings.isAccessViaLinkEnabled)
         }
         
         switch await userSession.clientProxy.createRoom(userSession.userHooks.createRoomScreenHook.update(parameters)) {
->>>>>>> release/26.12.0
         case .success(let roomID):
             guard case let .joined(roomProxy) = await userSession.clientProxy.roomForIdentifier(roomID) else {
                 state.bindings.alertInfo = AlertInfo(id: .failedCreatingRoom,

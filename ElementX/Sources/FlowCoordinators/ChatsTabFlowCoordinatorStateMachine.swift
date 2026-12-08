@@ -196,15 +196,6 @@ class ChatsTabFlowCoordinatorStateMachine {
             case (.userProfileScreen, .dismissedUserProfileScreen):
                 return .roomList(detailState: nil)
                 
-<<<<<<< HEAD
-            case (.roomList, .showShareExtensionRoomList(let sharePayload)):
-                return .shareExtensionRoomList(sharePayload: sharePayload)
-
-            case (.shareExtensionRoomList, .dismissedShareExtensionRoomList):
-                return .roomList(detailState: nil)
-                
-=======
->>>>>>> release/26.12.0
             case (.roomList(let detailState), .presentReportRoomScreen):
                 return .reportRoomScreen(detailState: detailState)
             case (.reportRoomScreen(let detailState), .dismissedReportRoomScreen):

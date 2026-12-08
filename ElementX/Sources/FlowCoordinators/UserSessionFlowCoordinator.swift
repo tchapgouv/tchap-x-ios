@@ -50,15 +50,11 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
     private let searchTabDetails: NavigationTabCoordinator<HomeTab>.TabDetails?
     
     private var settingsFlowCoordinator: SettingsFlowCoordinator?
-<<<<<<< HEAD
+    private var secureBackupLogoutFlowCoordinator: SecureBackupLogoutFlowCoordinator?  
 
     // Tchap: expired account
     private var accountExpiredScreenCoordinator: AccountExpiredScreenCoordinator?
 
-=======
-    private var secureBackupLogoutFlowCoordinator: SecureBackupLogoutFlowCoordinator?
-    
->>>>>>> release/26.12.0
     enum State: StateType {
         /// The state machine hasn't started.
         case initial

@@ -13,11 +13,8 @@ import Combine
 @testable import TchapX_Production
 #else
 @testable import ElementX
-<<<<<<< HEAD
 #endif
-=======
 import Foundation
->>>>>>> release/26.12.0
 import MatrixRustSDK
 import Testing
 

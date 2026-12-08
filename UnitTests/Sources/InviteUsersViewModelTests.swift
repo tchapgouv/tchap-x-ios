@@ -171,13 +171,7 @@ final class InviteUsersScreenViewModelTests {
         
         clientProxy = ClientProxyMock(.init(userID: "@mock:client.com"))
         let newRoomID = "!newroom:example.com"
-<<<<<<< HEAD
-        // :tchap: tchap create room
-        //  clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue = .success(newRoomID)
-        clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue = .success(newRoomID)
-=======
         clientProxy.createRoomReturnValue = .success(newRoomID)
->>>>>>> release/26.12.0
         
         viewModel = InviteUsersScreenViewModel(userSession: UserSessionMock(.init(clientProxy: clientProxy)),
                                                roomType: .draft(mandatoryInvitees: [.mockAlice]),
@@ -225,18 +219,6 @@ final class InviteUsersScreenViewModelTests {
         
         try await deferredAction.fulfill()
         
-<<<<<<< HEAD
-        // :tchap: create room with access link
-//        let args = try #require(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartReceivedArguments)
-        let args = try #require(clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReceivedArguments)
-        #expect(args.name == nil)
-        #expect(args.topic == nil)
-        #expect(args.accessType == .private)
-        #expect(args.isSpace == false)
-        #expect(args.userIDs == [UserProfile.mockAlice.id, UserProfile.mockBob.id])
-        #expect(args.avatarURL == nil)
-        #expect(args.aliasLocalPart == nil)
-=======
         let parameters = try #require(clientProxy.createRoomReceivedParameters)
         #expect(parameters.name == nil)
         #expect(parameters.topic == nil)
@@ -246,7 +228,6 @@ final class InviteUsersScreenViewModelTests {
         #expect(parameters.userIDs == [UserProfile.mockAlice.id, UserProfile.mockBob.id])
         #expect(parameters.avatarURL == nil)
         #expect(parameters.aliasLocalPart == nil)
->>>>>>> release/26.12.0
     }
     
     // MARK: - Helpers

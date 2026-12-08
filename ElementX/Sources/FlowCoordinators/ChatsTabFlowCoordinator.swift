@@ -259,20 +259,6 @@ class ChatsTabFlowCoordinator: FlowCoordinatorProtocol {
             case (.transferOwnershipScreen, .dismissedTransferOwnershipScreen, .roomList):
                 break
                 
-<<<<<<< HEAD
-            case (.roomList(let roomListSelectedRoomID), .showShareExtensionRoomList, .shareExtensionRoomList(let sharePayload)):
-                Task {
-                    if roomListSelectedRoomID != nil {
-                        self.clearRoute(animated: animated)
-                        try? await Task.sleep(for: .seconds(1.5))
-                    }
-                    
-                    self.presentRoomSelectionScreen(sharePayload: sharePayload, animated: animated)
-                }
-            case (.shareExtensionRoomList, .dismissedShareExtensionRoomList, .roomList):
-                dismissRoomSelectionScreen()
-=======
->>>>>>> release/26.12.0
             default:
                 fatalError("Unknown transition: \(context)")
             }

@@ -124,16 +124,11 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
         var builder = clientBuilderFactory.makeBuilder()
             .crossProcessLockConfig(crossProcessLockConfig: .multiProcess(holderName: InfoPlistReader.main.bundleIdentifier))
             .setSessionDelegate(sessionDelegate: sessionDelegate)
-<<<<<<< HEAD
-            .userAgent(userAgent: UserAgentBuilder.makeASCIIUserAgent())
+            .httpSettings(settings: .init(proxy: httpProxy, userAgent: UserAgentBuilder.makeASCIIUserAgent()))
             // :tchap: Disable thread subscriptions (MSC4308)
             // The server response is missing the 'unsubscribed' field which causes infinite retry loops
 //            .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: threadsEnabled)
             .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: false) // :tchap:end
-=======
-            .httpSettings(settings: .init(proxy: httpProxy, userAgent: UserAgentBuilder.makeASCIIUserAgent()))
-            .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: threadsEnabled)
->>>>>>> release/26.12.0
             .requestConfig(config: .init(retryLimit: 3, // Must be non-zero for the SDK to retry API calls when rate-limited.
                                          timeout: requestTimeout,
                                          maxConcurrentRequests: nil,
@@ -165,11 +160,6 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                 .decryptionSettings(decryptionSettings: .init(senderDeviceTrustRequirement: .untrusted))
         }
         
-<<<<<<< HEAD
-        if let httpProxy {
-            builder = builder.proxy(url: httpProxy)
-        }
-
         // :tchap: certificate pinning
         if let derCertificates = ClientFactory.certificatePinningDERCertificates() {
             builder = builder
@@ -177,8 +167,6 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                 .addRootCertificates(certificates: derCertificates)
         } // :tchap:end:
 
-=======
->>>>>>> release/26.12.0
         return builder
     }
     

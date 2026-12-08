@@ -77,30 +77,7 @@ struct AuthenticationStartScreen: View {
                     .padding(.horizontal, 8)
             default:
                 Spacer()
-                
-<<<<<<< HEAD
-                AuthenticationStartLogo(hideBrandChrome: context.viewState.hideBrandChrome,
-                                        isOnGradient: !context.viewState.hideBrandChrome)
-            }
-            
-            Spacer()
-            
-            if !context.viewState.hideBrandChrome {
-                VStack(spacing: 8) {
-                    // Tchap: Change Title on Start screen
-                    //                Text(L10n.screenOnboardingWelcomeTitle)
-                    Text(TchapL10n.screenOnboardingWelcomeTitle(InfoPlistReader.main.bundleDisplayName))
-                        .font(.compound.headingLGBold)
-                        .foregroundColor(.compound.textPrimary)
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                    // Tchap: Change message on Start screen
-                    //                Text(L10n.screenOnboardingWelcomeMessage(InfoPlistReader.main.productionAppName))
-                    Text(TchapL10n.screenOnboardingWelcomeMessage)
-                        .font(.compound.bodyLG)
-                        .foregroundColor(.compound.textPrimary)
-                        .multilineTextAlignment(.center)
-=======
+
                 if verticalSizeClass == .regular {
                     Spacer()
                     
@@ -112,19 +89,22 @@ struct AuthenticationStartScreen: View {
                 
                 if !context.viewState.hideBrandChrome {
                     VStack(spacing: 8) {
-                        Text(L10n.screenOnboardingWelcomeTitle)
+                        //:tchap: Change Title on Start screen
+//                        Text(L10n.screenOnboardingWelcomeTitle)
+                        Text(TchapL10n.screenOnboardingWelcomeTitle(InfoPlistReader.main.bundleDisplayName)) // :tchap:end:
                             .font(.compound.headingLGBold)
                             .foregroundColor(.compound.textPrimary)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text(L10n.screenOnboardingWelcomeMessage(InfoPlistReader.main.productionAppName))
+                        // :tchap: Change message on Start screen
+//                        Text(L10n.screenOnboardingWelcomeMessage(InfoPlistReader.main.productionAppName))
+                        Text(TchapL10n.screenOnboardingWelcomeMessage) // :tchap:
                             .font(.compound.bodyLG)
                             .foregroundColor(.compound.textPrimary)
                             .multilineTextAlignment(.center)
                     }
                     .padding()
                     .fixedSize(horizontal: false, vertical: true)
->>>>>>> release/26.12.0
                 }
             }
             

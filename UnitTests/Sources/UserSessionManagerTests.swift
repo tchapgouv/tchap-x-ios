@@ -5,15 +5,12 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
-<<<<<<< HEAD
+import Combine
 // Tchap: specify target for unit tests
 // @testable import ElementX
 #if IS_TCHAP_UNIT_TESTS
 @testable import TchapX_Production
 #else
-=======
-import Combine
->>>>>>> release/26.12.0
 @testable import ElementX
 #endif
 import Testing

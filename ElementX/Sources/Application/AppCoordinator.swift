@@ -608,85 +608,10 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
             return
         }
         
-<<<<<<< HEAD
-        Task {
-            // Delete the pusher and stop the live location shares while the session can still reach the server.
-            await userSession.notificationService.tearDown()
-            await userSession.liveLocationService.stopAllLiveLocations()
-            
-            // First log out from the server
-            await userSession.clientProxy.logout()
-            
-            // Regardless of the result, clear user data
-            userSessionManager.remove(userID: userSession.clientProxy.userID)
-            tearDownUserSession()
-            
-            // Signed in accounts that aren't live yet still count.
-            if userSessionManager.userIDs.isEmpty {
-                notificationManager.reset()
-            }
-            
-            userSession.userSettings.account.reset()
-            appHooks.remoteSettingsHook.reset(appSettings)
-            // :tchap: disable BugReportService baseURL after user is logged out.
-            appSettings.bugReportRageshakeURL.applyRemoteValue(.disabled) // :tchap:end:
-
-            // Reset analytics
-            analyticsService.optOut()
-            analyticsService.resetConsentState()
-            
-            stateMachine.processEvent(.completedSigningOut)
-            
-            hideLoadingIndicator()
-        }
-    }
-    
-    private func tearDownUserSession() {
-        userIndicatorController.retractAllIndicators()
-        
-        userSessionFlowCoordinator = nil
-    }
-    
-    private func presentSplashScreen(isSoftLogout: Bool = false, disableAppLock: Bool = false) {
-        navigationRootCoordinator.setRootCoordinator(SplashScreenCoordinator())
-        
-        if isSoftLogout {
-            startAuthenticationSoftLogout()
-        } else {
-            startAuthentication()
-        }
-        
-        if disableAppLock {
-            Task {
-                // Ensure the navigation stack has settled.
-                try? await Task.sleep(for: .milliseconds(500))
-                appLockFlowCoordinator.appLockService.disable()
-                windowManager.switchToMain()
-            }
-        }
-    }
-    
-    /// Points the app-wide services at the active account's session.
-    private func configureActiveSession() {
-        guard let userSession else {
-            fatalError("User session not setup")
-        }
-        
-        // TODO: Calls only follow the active account, ElementCallService must change to hold every account's session.
-        elementCallService.setUserSession(userSession)
-
-        // :tchap: set up Bug Report service after user is logged because baseUrl is dependant on user's HomeServer.
-        if let homeServerBaseURL = URL(string: userSession.clientProxy.homeserver) {
-            appSettings.bugReportRageshakeURL.applyRemoteValue(.url(homeServerBaseURL.appendingPathComponent("bugreports").appendingPathComponent("submit")))
-        }
-
-        Task {
-            await resumeClientServices()
-        }
-=======
         appLockFlowCoordinator.appLockService.disable()
         windowManager.switchToMain()
->>>>>>> release/26.12.0
+            // TODO :tchap: disable BugReportService baseURL after user is logged out.
+            //appSettings.bugReportRageshakeURL.applyRemoteValue(.disabled) // :tchap:end:
     }
     
     private func configureNotificationManager() {

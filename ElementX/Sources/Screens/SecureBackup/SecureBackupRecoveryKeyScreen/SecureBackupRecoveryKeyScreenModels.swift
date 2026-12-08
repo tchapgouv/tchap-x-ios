@@ -10,13 +10,9 @@ import Compound
 import SwiftUI
 
 enum SecureBackupRecoveryKeyScreenViewModelAction {
-<<<<<<< HEAD
-    case done(mode: SecureBackupRecoveryKeyScreenViewMode)
-    case cancel
+    case complete
     case logout // Tchap: add logout in recoveryKeyScreen
     case identityConfirmation // Tchap: open other verification methods
-=======
-    case complete
 }
 
 /// Where the screen is being shown, which decides what its final button says.
@@ -24,7 +20,6 @@ enum SecureBackupRecoveryKeyScreenPresentationContext {
     case standard
     /// The screen is part of removing the device, after which the removal carries on.
     case deviceRemoval
->>>>>>> release/26.12.0
 }
 
 enum SecureBackupRecoveryKeyScreenViewMode {

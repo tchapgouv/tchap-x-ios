@@ -766,14 +766,7 @@ class MockScreen: Identifiable {
             return navigationStackCoordinator
         case .startChatFlow:
             let clientProxy = ClientProxyMock(.init(userID: "@mock:client.com"))
-<<<<<<< HEAD
-            // Tchap: handle `isEncrypted` createRoom and `isAccessViaLinkEnabled` parameters.
-//            clientProxy.createRoomNameTopicAccessTypeIsRoomEncryptedIsSpaceUserIDsAvatarURLAliasLocalPartReturnValue =
-            clientProxy.createRoomNameTopicAccessTypeIsSpaceUserIDsAvatarURLAliasLocalPartIsAccessViaLinkEnabledReturnValue =
-                .success("!new-room:client.com")
-=======
             clientProxy.createRoomReturnValue = .success("!new-room:client.com")
->>>>>>> release/26.12.0
             clientProxy.roomForIdentifierClosure = { roomID in .joined(JoinedRoomProxyMock(.init(id: roomID, members: []))) }
             let userSession = UserSessionMock(.init(clientProxy: clientProxy))
             

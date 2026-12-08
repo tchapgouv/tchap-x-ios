@@ -226,21 +226,7 @@ protocol ClientProxyProtocol: AnyObject {
 
     func directRoomForUserID(_ userID: String) -> Result<String?, ClientProxyError>
     
-<<<<<<< HEAD
-    func createDirectRoom(with userID: String, expectedRoomName: String?) async -> Result<String, ClientProxyError>
-    
-    func createRoom(name: String?,
-                    topic: String?,
-                    accessType: CreateRoomAccessType,
-                    isSpace: Bool,
-                    userIDs: [String],
-                    avatarURL: URL?,
-                    aliasLocalPart: String?,
-                    // Tchap: Activate link access
-                    isAccessViaLinkEnabled: Bool) async -> Result<String, ClientProxyError>
-=======
     func createRoom(_ parameters: CreateRoomParameters) async -> Result<String, ClientProxyError>
->>>>>>> release/26.12.0
     
     func joinRoom(_ roomID: String, via: [String]) async -> Result<Void, ClientProxyError>
     

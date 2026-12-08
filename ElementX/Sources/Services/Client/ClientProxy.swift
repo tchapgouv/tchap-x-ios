@@ -83,80 +83,6 @@ class ClientProxy: ClientProxyProtocol {
     
     let eventStringBuilder: RoomEventStringBuilder
     
-<<<<<<< HEAD
-    private static var roomCreationPowerLevelOverrides: PowerLevels {
-        .init(usersDefault: nil,
-              eventsDefault: nil,
-              stateDefault: nil,
-              ban: nil,
-              kick: nil,
-              redact: nil,
-              // Tchap: Room creation failed with `invite` property set to 0.
-              // If we set it to nil, room creation succeed.
-              // Tchap X Android v0.6.0 (based on the same rebase) doesn't use this `invite` property.
-              // TODO: check with Tchap Backend why ot  returns a 400 error:
-              //
-              // 2026-03-10T16:05:28.199157Z DEBUG matrix_sdk::http_client: Error while sending request:
-              // Api(Server(ClientApi(Error { status_code: 400, body: Standard(StandardErrorBody
-              // { kind: Unknown, message: "Invalid power levels content override" }) }))) |
-              // crates/matrix-sdk/src/http_client/mod.rs:218 | spans: root > send{request_id="REQ-134"
-              // method=POST uri="https://matrix.dev01.tchap.incubateur.net/_matrix/client/v3/createRoom"
-              // request_size="623B" status=400 response_size="71B"
-              //
-//              invite: Int32(0),
-              invite: nil,
-              notifications: nil,
-              users: [:],
-              events: [
-                  "m.call.member": Int32(0),
-                  "org.matrix.msc3401.call.member": Int32(0)
-              ])
-    }
-    
-    private static var knockingRoomCreationPowerLevelOverrides: PowerLevels {
-        .init(usersDefault: nil,
-              eventsDefault: nil,
-              stateDefault: nil,
-              ban: nil,
-              kick: nil,
-              redact: nil,
-              invite: Int32(50),
-              notifications: nil,
-              users: [:],
-              events: [
-                  "m.call.member": Int32(0),
-                  "org.matrix.msc3401.call.member": Int32(0)
-              ])
-    }
-    
-    private static var standardSpaceCreationPowerLevelOverrides: PowerLevels {
-        .init(usersDefault: nil,
-              eventsDefault: Int32(100),
-              stateDefault: nil,
-              ban: nil,
-              kick: nil,
-              redact: nil,
-              invite: Int32(50),
-              notifications: nil,
-              users: [:],
-              events: [:])
-    }
-    
-    private static var publicSpaceCreationPowerLevelOverrides: PowerLevels {
-        .init(usersDefault: nil,
-              eventsDefault: Int32(100),
-              stateDefault: nil,
-              ban: nil,
-              kick: nil,
-              redact: nil,
-              invite: Int32(0),
-              notifications: nil,
-              users: [:],
-              events: [:])
-    }
-    
-=======
->>>>>>> release/26.12.0
     private var loadCachedAvatarURLTask: Task<Void, Never>?
     private let userProfileSubject: CurrentValueSubject<UserProfile, Never>
     var userProfilePublisher: CurrentValuePublisher<UserProfile, Never> {
@@ -552,7 +478,6 @@ class ClientProxy: ClientProxyProtocol {
         }
     }
     
-<<<<<<< HEAD
     // Tchap: invite by email
     private func tchapInviteFlags(userID: String) -> (needInviteByEmail: Bool, needInviteByEmailForExternal: Bool) {
         switch MatrixIdFromString(userID).userType {
@@ -563,20 +488,8 @@ class ClientProxy: ClientProxyProtocol {
         }
     }
 
-    func createDirectRoom(with userID: String, expectedRoomName: String?) async -> Result<String, ClientProxyError> {
+    func createRoom(_ parameters: CreateRoomParameters) async -> Result<String, ClientProxyError> {
         do {
-            let parameters = CreateRoomParameters(name: nil,
-                                                  topic: nil,
-                                                  isEncrypted: !userSettings.app.forceDisableE2EE.publisher.value,
-                                                  isDirect: true,
-                                                  visibility: .private,
-                                                  isRoomFederated: nil, // Tchap: BWI-specific Rust side
-                                                  preset: .trustedPrivateChat,
-                                                  invite: [userID],
-                                                  avatar: nil,
-                                                  powerLevelContentOverride: Self.roomCreationPowerLevelOverrides,
-                                                  historyVisibilityOverride: .invited)
-
             // Tchap: invite by email
             let tchapInvite = tchapInviteFlags(userID: userID)
 
@@ -587,97 +500,17 @@ class ClientProxy: ClientProxyProtocol {
                                                      isTchapInvite: tchapInvite.needInviteByEmail,
                                                      isTchapInviteExternal: tchapInvite.needInviteByEmailForExternal)
 
-=======
-    func createRoom(_ parameters: CreateRoomParameters) async -> Result<String, ClientProxyError> {
-        do {
-            let roomID = try await client.createRoom(request: parameters.rustValue)
-            
->>>>>>> release/26.12.0
             await waitForRoomToSync(roomID: roomID)
             
             return .success(roomID)
         } catch {
-<<<<<<< HEAD
-            MXLog.error("Failed creating direct room for userID: \(userID) with error: \(error)")
-            return .failure(.sdkError(error))
-        }
-    }
-    
-    func createRoom(name: String?,
-                    topic: String?,
-                    accessType: CreateRoomAccessType,
-                    isSpace: Bool,
-                    userIDs: [String],
-                    avatarURL: URL?,
-                    aliasLocalPart: String?,
-                    // Tchap: Activate link access
-                    isAccessViaLinkEnabled: Bool) async -> Result<String, ClientProxyError> {
-        do {
-            let powerLevelContentOverride = if isSpace {
-                // TODO: Tchap: space managment
-                // Tchap: ignore `federated` associated value for space for the moment.
-//                if accessType == .public {
-                if case .public = accessType {
-                    Self.publicSpaceCreationPowerLevelOverrides
-                } else {
-                    Self.standardSpaceCreationPowerLevelOverrides
-                }
-=======
             if parameters.isDirect {
                 MXLog.error("Failed creating direct room for userID: \(parameters.userIDs.joined(separator: ", ")) with error: \(error)")
             } else if parameters.isSpace {
                 MXLog.error("Failed creating space with error: \(error)")
->>>>>>> release/26.12.0
             } else {
                 MXLog.error("Failed creating room with error: \(error)")
             }
-<<<<<<< HEAD
-            
-            let parameters = CreateRoomParameters(name: name,
-                                                  topic: topic,
-                                                  isEncrypted: !userSettings.app.forceDisableE2EE.publisher.value && accessType.isEncrypted,
-                                                  isDirect: false,
-                                                  visibility: accessType.visibility,
-                                                  isRoomFederated: accessType.isFederated, // Tchap: BWI-specific Rust side
-                                                  preset: accessType.preset,
-                                                  invite: userIDs,
-                                                  avatar: avatarURL?.absoluteString,
-                                                  powerLevelContentOverride: powerLevelContentOverride,
-                                                  joinRuleOverride: accessType.joinRuleOverride?.rustValue,
-                                                  historyVisibilityOverride: accessType.historyVisibilityOverride,
-                                                  // This is an FFI naming mistake, what is required is the `aliasLocalPart` not the whole alias
-                                                  canonicalAlias: aliasLocalPart,
-                                                  isSpace: isSpace)
-            // Tchap: change `createRoom` call with:
-            //   - `isTchapInvite` and `isTchapInviteExternal` because of Tchap `invite by email` feature
-            //
-            // `isTchapInvite` and `isTchapInviteExternal` are set to false because invitations will be resolved
-            // on next step when choosing room initial members.
-            //
-            // let roomID = try await client.createRoom(request: parameters)
-            let roomID = try await client.createRoom(request: parameters,
-                                                     isTchapInvite: false,
-                                                     isTchapInviteExternal: false)
-
-            await waitForRoomToSync(roomID: roomID)
-
-            // TCHAP : Room access link feature - Update JoinRule to Public after creation
-            do {
-                if isAccessViaLinkEnabled,
-                   let room = try client.getRoom(roomId: roomID),
-                   try await room.roomInfo().visiblity != .public {
-                    try await room.updateJoinRules(newRule: .public)
-                }
-            } catch {
-                MXLog.error("Failed activation room access via link with error: \(error)")
-                return .failure(.failedActivatingRoomAccessViaLink)
-            }
-
-            return .success(roomID)
-        } catch {
-            MXLog.error("Failed creating room with error: \(error)")
-=======
->>>>>>> release/26.12.0
             return .failure(.sdkError(error))
         }
     }
@@ -1814,71 +1647,3 @@ private extension ClientProxyPresence {
         }
     }
 }
-<<<<<<< HEAD
-
-private extension CreateRoomAccessType {
-    var isEncrypted: Bool {
-        switch self {
-        case .public:
-            false
-        // Tchap: handle private unencrypted room type
-        case .privateUnencrypted:
-            false
-        default:
-            true
-        }
-    }
-    
-    var visibility: RoomVisibility {
-        isVisibilityPrivate ? .private : .public
-    }
-    
-    var preset: RoomPreset {
-        isVisibilityPrivate ? .privateChat : .publicChat
-    }
-    
-    var historyVisibilityOverride: RoomHistoryVisibility? {
-        isVisibilityPrivate ? .invited : nil
-    }
-    
-    var joinRuleOverride: JoinRule? {
-        switch self {
-        case .askToJoin:
-            .knock
-        case .spaceMembers(let spaceID):
-            .restricted(rules: [.roomMembership(roomID: spaceID)])
-        case .askToJoinWithSpaceMembers(let spaceID):
-            .knockRestricted(rules: [.roomMembership(roomID: spaceID)])
-        case .private, .public:
-            nil
-        // Tchap: handle private unencrypted room type
-        case .privateUnencrypted:
-            nil
-        }
-    }
-    
-    // Tchap: handle `.public`(federated) parameter
-    var isFederated: Bool {
-        switch self {
-        case .askToJoin, .private, .privateUnencrypted:
-            true
-        case .public(let federated):
-            federated
-        case .spaceMembers(let spaceID), .askToJoinWithSpaceMembers(let spaceID):
-            // Tchap: return false (Space members not federatd) for the moment.
-            // TOOD: check the meaning of federation for Space membership.
-            false
-        }
-    }
-    
-    var isAskToJoin: Bool {
-        switch self {
-        case .askToJoin, .askToJoinWithSpaceMembers:
-            true
-        default:
-            false
-        }
-    }
-}
-=======
->>>>>>> release/26.12.0

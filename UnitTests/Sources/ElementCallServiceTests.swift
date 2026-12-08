@@ -14,13 +14,9 @@ import ElementCall
 @testable import TchapX_Production
 #else
 @testable import ElementX
-<<<<<<< HEAD
 #endif
-import PushKit
-=======
 import MatrixRustSDK
 import MatrixRustSDKMocks
->>>>>>> release/26.12.0
 import Testing
 
 final class ElementCallServiceTests {
