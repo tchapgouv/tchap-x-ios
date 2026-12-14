@@ -89,14 +89,13 @@ extension View {
 
 // MARK: iOS 27.1
 
-// TODO: Tchap: install xcode 27.2
 extension GeometryProxy {
     /// The frames of any `ReservedRegion.division`s within the geometry.
     nonisolated func backportReservedRegionsDivision(includeInactive: Bool) -> [CGRect] {
-//        if #available(iOS 27.1, *) {
-//            reservedRegions(kind: .division, options: includeInactive ? .includeInactive : []).map(\.frame)
-//        } else {
-        []
-//        }
+        if #available(iOS 27.1, *) {
+            reservedRegions(kind: .division, options: includeInactive ? .includeInactive : []).map(\.frame)
+        } else {
+            []
+        }
     }
 }
