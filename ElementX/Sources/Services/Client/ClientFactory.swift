@@ -121,10 +121,18 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                                  requestTimeout: UInt64? = 30000,
                                  maxRequestRetryTime: UInt64? = nil,
                                  threadsEnabled: Bool) -> ClientBuilder {
+        // :tchap: certificate pinning
+        let rootCertificates = ClientFactory.certificatePinningHTTPCertificates()
+        // :tchap:end:
         var builder = clientBuilderFactory.makeBuilder()
             .crossProcessLockConfig(crossProcessLockConfig: .multiProcess(holderName: InfoPlistReader.main.bundleIdentifier))
             .setSessionDelegate(sessionDelegate: sessionDelegate)
-            .httpSettings(settings: .init(proxy: httpProxy, userAgent: UserAgentBuilder.makeASCIIUserAgent()))
+            // :tchap: certificate pinning
+//            .httpSettings(settings: .init(proxy: httpProxy, userAgent: UserAgentBuilder.makeASCIIUserAgent()))
+            .httpSettings(settings: .init(proxy: httpProxy,
+                                          userAgent: UserAgentBuilder.makeASCIIUserAgent(),
+                                          additionalRootCertificates: rootCertificates,
+                                          disableBuiltInRootCertificates: rootCertificates != nil)) // :tchap:end:
             // :tchap: Disable thread subscriptions (MSC4308)
             // The server response is missing the 'unsubscribed' field which causes infinite retry loops
 //            .threadsEnabled(enabled: threadsEnabled, threadSubscriptions: threadsEnabled)
@@ -159,13 +167,6 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
                 .roomKeyRecipientStrategy(strategy: .errorOnVerifiedUserProblem)
                 .decryptionSettings(decryptionSettings: .init(senderDeviceTrustRequirement: .untrusted))
         }
-        
-        // :tchap: certificate pinning
-        if let derCertificates = ClientFactory.certificatePinningDERCertificates() {
-            builder = builder
-                .disableBuiltInRootCertificates()
-                .addRootCertificates(certificates: derCertificates)
-        } // :tchap:end:
 
         return builder
     }
@@ -198,6 +199,18 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
             switch self {
             case .authentication, .classicAppAccount: nil
             case .restoration(let session, _): session
+            }
+        }
+    }
+
+    // :tchap: Certificate pinning
+    /// The pinned certificates wrapped for the SDK's `HttpSettings`, or `nil` when pinning is disabled.
+    static func certificatePinningHTTPCertificates() -> [HttpCertificate]? {
+        certificatePinningDERCertificates()?.enumerated().map { index, der in
+            do {
+                return try HttpCertificate.fromBytes(bytes: der)
+            } catch {
+                preconditionFailure("Invalid certificate pinning configuration: certificate \(index) rejected by the SDK: \(error)")
             }
         }
     }
@@ -240,5 +253,5 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
         //    let certificateData = SecCertificateCreateWithData(nil, derCertificates as CFData)
         // Then, if necessary to get the public key:
         //    let publicKey = SecCertificateCopyKey(certificateData)
-    }
+    } // :tchap:end:
 }
