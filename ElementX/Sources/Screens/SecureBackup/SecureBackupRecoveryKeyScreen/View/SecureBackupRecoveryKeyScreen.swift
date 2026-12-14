@@ -168,8 +168,9 @@ struct SecureBackupRecoveryKeyScreen: View {
                     context.send(viewAction: .cancel)
                 }
             }
-            // Tchap: add logout in recoveryKeyScreen
-        } else {
+            // :tchap: add logout in recoveryKeyScreen, not while removing the device
+            // } else {
+        } else if context.viewState.presentationContext != .deviceRemoval { // :tchap:end:
             ToolbarItem(placement: .destructiveAction) {
                 Button(L10n.actionSignout) {
                     context.send(viewAction: .logout)

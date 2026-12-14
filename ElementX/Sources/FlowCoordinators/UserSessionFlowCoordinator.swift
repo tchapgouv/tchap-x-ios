@@ -50,7 +50,7 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
     private let searchTabDetails: NavigationTabCoordinator<HomeTab>.TabDetails?
     
     private var settingsFlowCoordinator: SettingsFlowCoordinator?
-    private var secureBackupLogoutFlowCoordinator: SecureBackupLogoutFlowCoordinator?  
+    private var secureBackupLogoutFlowCoordinator: SecureBackupLogoutFlowCoordinator?
 
     // Tchap: expired account
     private var accountExpiredScreenCoordinator: AccountExpiredScreenCoordinator?

@@ -1978,7 +1978,7 @@ internal nonisolated enum L10n {
   internal static var screenEncryptionResetBullet4: String { return L10n.tr("Localizable", "screen_encryption_reset_bullet_4") }
   /// Only reset your identity if you don’t have access to another signed-in device and you’ve lost your verification code.
   internal static var screenEncryptionResetFooter: String { return L10n.tr("Localizable", "screen_encryption_reset_footer") }
-  /// It looks like you don’t have any encrypted chats yet. If this is correct, you can safely proceed with resetting your digital identity.
+  /// It looks like you don’t have any chats yet. If this is correct, you can safely proceed with resetting your digital identity
   internal static var screenEncryptionResetNoChatsMessage: String { return L10n.tr("Localizable", "screen_encryption_reset_no_chats_message") }
   /// You don’t have access to any other verified devices or a recovery key, so you’ll need to reset your digital identity to continue using the app.
   internal static var screenEncryptionResetNoOptionsSubtitle: String { return L10n.tr("Localizable", "screen_encryption_reset_no_options_subtitle") }
@@ -2648,7 +2648,7 @@ internal nonisolated enum L10n {
   internal static func screenOnboardingWelcomeMessage(_ p1: Any) -> String {
     return L10n.tr("Localizable", "screen_onboarding_welcome_message", String(describing: p1))
   }
-  /// Be in your element
+  /// Welcome to the new Tchap
   internal static var screenOnboardingWelcomeTitle: String { return L10n.tr("Localizable", "screen_onboarding_welcome_title") }
   /// Press on a message and choose “%1$@” to include here.
   internal static func screenPinnedTimelineEmptyStateDescription(_ p1: Any) -> String {
@@ -2784,13 +2784,13 @@ internal nonisolated enum L10n {
   internal static var screenRecoveryKeyChangeSuccess: String { return L10n.tr("Localizable", "screen_recovery_key_change_success") }
   /// Change verification code?
   internal static var screenRecoveryKeyChangeTitle: String { return L10n.tr("Localizable", "screen_recovery_key_change_title") }
-  /// Enter recovery key
+  /// Enter verification code
   internal static var screenRecoveryKeyCheckKeyTitle: String { return L10n.tr("Localizable", "screen_recovery_key_check_key_title") }
-  /// Enter the recovery key you’ve saved to make sure that it’s correct and active.
+  /// Enter the verification code you’ve saved to make sure that it’s correct and active.
   internal static var screenRecoveryKeyCheckSubtitle: String { return L10n.tr("Localizable", "screen_recovery_key_check_subtitle") }
-  /// Your recovery key is active
+  /// Your verification code is active
   internal static var screenRecoveryKeyCheckSuccessTitle: String { return L10n.tr("Localizable", "screen_recovery_key_check_success_title") }
-  /// Check your recovery key
+  /// Check your verification code
   internal static var screenRecoveryKeyCheckTitle: String { return L10n.tr("Localizable", "screen_recovery_key_check_title") }
   /// Make sure nobody can see this screen!
   internal static var screenRecoveryKeyConfirmDescription: String { return L10n.tr("Localizable", "screen_recovery_key_confirm_description") }

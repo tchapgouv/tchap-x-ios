@@ -130,6 +130,9 @@ targetTemplates:
         - UTTypeConformsTo: [public.text]
           UTTypeDescription: Mention Pills
           UTTypeIdentifier: $(PILLS_UT_TYPE_IDENTIFIER)
+        - UTTypeConformsTo: [public.data]
+          UTTypeDescription: Custom Emoticons
+          UTTypeIdentifier: $(EMOTICONS_UT_TYPE_IDENTIFIER)
         CFBundleDocumentTypes:
         - CFBundleTypeName: Mention Pills
           CFBundleTypeRole: Viewer
@@ -162,6 +165,7 @@ targetTemplates:
       SWIFT_OBJC_BRIDGING_HEADER: ElementX/SupportingFiles/ElementX-Bridging-Header.h
       SWIFT_OBJC_INTERFACE_HEADER_NAME: GeneratedInterface-Swift.h
       PILLS_UT_TYPE_IDENTIFIER: $(BASE_BUNDLE_IDENTIFIER).pills
+      EMOTICONS_UT_TYPE_IDENTIFIER: $(BASE_BUNDLE_IDENTIFIER).emoticons
       SWIFT_VERSION: 6
       SWIFT_APPROACHABLE_CONCURRENCY: YES
       SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
@@ -240,9 +244,7 @@ targetTemplates:
     - package: SwiftState
     - package: GZIP
     - package: Sentry
-      products: 
-        - Sentry
-        - SentrySwiftUI
+      product: Sentry-Static
     - package: Version
     - package: Emojibase
     - package: WysiwygComposer

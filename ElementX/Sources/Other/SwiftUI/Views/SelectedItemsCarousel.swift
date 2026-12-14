@@ -23,6 +23,7 @@ struct SelectedItemsCarousel: View {
         let avatar: Avatar
         /// Removes the item from the selection, or `nil` when the item can't be removed.
         let removeAction: (() -> Void)?
+        var tchapUserType: TchapUserType? // :tchap: badge the user as external or invited by email
     }
     
     private let items: [Item]
@@ -37,9 +38,13 @@ struct SelectedItemsCarousel: View {
          removeAction: @escaping (UserProfile) -> Void) {
         let items = users.map { user in
             Item(id: user.id,
-                 title: user.displayName ?? user.id,
+                 // :tchap: compute the display name from the user ID when missing
+                 // title: user.displayName ?? user.id,
+                 title: user.displayName ?? MatrixIdFromString(user.id).userDisplayName?.displayName ?? user.id,
                  avatar: .user(url: user.avatarURL, name: user.displayName, contentID: user.id),
-                 removeAction: isRemovable(user) ? { removeAction(user) } : nil)
+                 // removeAction: isRemovable(user) ? { removeAction(user) } : nil)
+                 removeAction: isRemovable(user) ? { removeAction(user) } : nil,
+                 tchapUserType: MatrixIdFromString(user.id).userType) // :tchap:end:
         }
         self.init(items: items, mediaProvider: mediaProvider)
     }
@@ -86,7 +91,9 @@ struct SelectedItemsCarousel: View {
     
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
+            // :tchap: badges make some items taller
+            // HStack(spacing: 16) {
+            HStack(alignment: .top, spacing: 16) { // :tchap:end:
                 ForEach(items) { item in
                     SelectedItemsCarouselCell(item: item, mediaProvider: mediaProvider)
                         .frame(width: cellWidth)
@@ -121,10 +128,12 @@ private struct SelectedItemsCarouselCell: View {
             avatar
                 .accessibilityHidden(true)
             
-            Text(item.title)
-                .font(.compound.bodySM)
-                .foregroundStyle(.compound.textSecondary)
-                .lineLimit(1)
+            // :tchap: user type badge
+            // Text(item.title)
+            //     .font(.compound.bodySM)
+            //     .foregroundStyle(.compound.textSecondary)
+            //     .lineLimit(1)
+            title // :tchap:end:
         }
         .accessibilityElement(children: .combine)
         .accessibilityActions {
@@ -134,6 +143,26 @@ private struct SelectedItemsCarouselCell: View {
         }
     }
     
+    // :tchap: badge the user as external or invited by email
+    @ViewBuilder
+    private var title: some View {
+        let text = Text(item.title)
+            .font(.compound.bodySM)
+            .foregroundStyle(.compound.textSecondary)
+            .lineLimit(1)
+
+        switch item.tchapUserType {
+        case .external(needInviteByEmail: false):
+            text.tchapExternalLabelView()
+        case .external(needInviteByEmail: true), .agent(needInviteByEmail: true):
+            text.tchapInivteByEmailLabelView()
+        case .agent(needInviteByEmail: false), nil:
+            text
+        }
+    }
+
+    // :tchap:end:
+
     @ViewBuilder
     private var avatar: some View {
         if let removeAction = item.removeAction {

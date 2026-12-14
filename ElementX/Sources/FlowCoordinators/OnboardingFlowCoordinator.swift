@@ -348,7 +348,7 @@ class OnboardingFlowCoordinator: FlowCoordinatorProtocol {
             .sink { action in
                 switch action {
                 case .logout: // Tchap: add logout in recoveryKeyScreen
-                    self.actionsSubject.send(.logoutConfirmed)
+                    self.actionsSubject.send(.logoutWithoutConfirmation)
                 case .identityConfirmation: // Tchap: open other verification methods
                     self.presentIdentityConfirmationScreen()
                 case .complete:

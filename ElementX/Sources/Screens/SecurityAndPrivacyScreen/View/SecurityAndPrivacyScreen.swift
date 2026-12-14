@@ -15,18 +15,18 @@ struct SecurityAndPrivacyScreen: View {
     var body: some View {
         Form {
             // TCHAP: Disable room security and privacy options
-            //if context.viewState.permissions.canEditJoinRule {
+            // if context.viewState.permissions.canEditJoinRule {
             //    roomAccessSection
-            //}
+            // }
             
-            //if context.desiredSettings.accessType.isAddressRequired, context.viewState.permissions.canEditAddress {
+            // if context.desiredSettings.accessType.isAddressRequired, context.viewState.permissions.canEditAddress {
             //    visibilitySection
             //    if let canonicalAlias = context.viewState.canonicalAlias {
             //        addressSection(canonicalAlias: canonicalAlias)
             //    } else {
             //        addAddressSection
             //    }
-           // }
+            // }
             
             if !context.viewState.isSpace {
                 if context.viewState.permissions.canEnableEncryption {

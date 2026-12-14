@@ -89,7 +89,7 @@ struct AuthenticationStartScreen: View {
                 
                 if !context.viewState.hideBrandChrome {
                     VStack(spacing: 8) {
-                        //:tchap: Change Title on Start screen
+                        // :tchap: Change Title on Start screen
 //                        Text(L10n.screenOnboardingWelcomeTitle)
                         Text(TchapL10n.screenOnboardingWelcomeTitle(InfoPlistReader.main.bundleDisplayName)) // :tchap:end:
                             .font(.compound.headingLGBold)

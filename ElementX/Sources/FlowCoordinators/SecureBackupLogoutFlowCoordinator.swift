@@ -158,6 +158,8 @@ class SecureBackupLogoutFlowCoordinator: FlowCoordinatorProtocol {
                     // Yield first, popping the screen finishes the continuation and would drop the value.
                     continuation.yield()
                     self?.navigationStackCoordinator.popToRoot(animated: true)
+                case .logout, .identityConfirmation: // :tchap: onboarding-only actions, not offered while removing the device
+                    break
                 }
             }
             .store(in: &cancellables)
