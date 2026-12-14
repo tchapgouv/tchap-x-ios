@@ -610,8 +610,6 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         
         appLockFlowCoordinator.appLockService.disable()
         windowManager.switchToMain()
-            // TODO :tchap: disable BugReportService baseURL after user is logged out.
-            //appSettings.bugReportRageshakeURL.applyRemoteValue(.disabled) // :tchap:end:
     }
     
     private func configureNotificationManager() {

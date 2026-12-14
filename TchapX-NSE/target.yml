@@ -145,6 +145,7 @@ targetTemplates:
     - path: ../TchapX/main/Sources/Other/TchapClientFactoryHook.swift
     - path: ../TchapX/main/Sources/Other/TchapFeatureFlag.swift
     - path: ../TchapX/main/Sources/Other/TchapPermalinks.swift
+    - path: ../TchapX/main/Sources/Other/TchapUserSessionHook.swift
 #--------------------------------------------------------------------------------
 targets:
 #--------------------------------------------------------------------------------

@@ -56,5 +56,6 @@ nonisolated struct TchapClientFactoryHook: ClientFactoryHookProtocol {
 extension AppHooks {
     func setUp() {
         registerClientFactoryHook(TchapClientFactoryHook())
+        registerUserSessionHook(TchapUserSessionHook())
     }
 }
