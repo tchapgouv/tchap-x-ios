@@ -16,6 +16,7 @@ struct CreateRoomParameters: Equatable {
     var isEncrypted: Bool
     var isDirect: Bool
     var visibility: RoomVisibility
+    var isRoomFederated: Bool? // :tchap: Federation - BWI-specific Rust side
     var preset: RoomPreset
     var userIDs: [String]
     var avatarURL: URL?
@@ -24,13 +25,15 @@ struct CreateRoomParameters: Equatable {
     var historyVisibilityOverride: RoomHistoryVisibility?
     var aliasLocalPart: String?
     var isSpace: Bool
-    
+    var isAccessViaLinkEnabled = false // :tchap: Access via link - applied after creation, not sent to the SDK.
+
     var rustValue: MatrixRustSDK.CreateRoomParameters {
         .init(name: name,
               topic: topic,
               isEncrypted: isEncrypted,
               isDirect: isDirect,
               visibility: visibility,
+              isRoomFederated: isRoomFederated, // :tchap: Federation
               preset: preset,
               invite: userIDs,
               avatar: avatarURL?.absoluteString,
@@ -50,6 +53,7 @@ extension CreateRoomParameters {
                              isEncrypted: true,
                              isDirect: true,
                              visibility: .private,
+                             isRoomFederated: nil, // :tchap: Federation
                              preset: .trustedPrivateChat,
                              userIDs: [userID],
                              avatarURL: nil,
@@ -65,12 +69,16 @@ extension CreateRoomParameters {
                      accessType: CreateRoomAccessType,
                      userIDs: [String] = [],
                      avatarURL: URL?,
-                     aliasLocalPart: String?) -> CreateRoomParameters {
+                     // :tchap: Access via link
+                     // aliasLocalPart: String?) -> CreateRoomParameters {
+                     aliasLocalPart: String?,
+                     isAccessViaLinkEnabled: Bool = false) -> CreateRoomParameters { // :tchap:end:
         CreateRoomParameters(name: name,
                              topic: topic,
                              isEncrypted: accessType.isEncrypted,
                              isDirect: false,
                              visibility: accessType.visibility,
+                             isRoomFederated: accessType.isFederated, // :tchap: Federation
                              preset: accessType.preset,
                              userIDs: userIDs,
                              avatarURL: avatarURL,
@@ -78,27 +86,39 @@ extension CreateRoomParameters {
                              joinRuleOverride: accessType.joinRuleOverride,
                              historyVisibilityOverride: accessType.historyVisibilityOverride,
                              aliasLocalPart: aliasLocalPart,
-                             isSpace: false)
+                             // :tchap: Access via link
+                             // isSpace: false)
+                             isSpace: false,
+                             isAccessViaLinkEnabled: isAccessViaLinkEnabled) // :tchap:end:
     }
     
     static func space(name: String?,
                       topic: String?,
                       accessType: CreateRoomAccessType,
                       avatarURL: URL?,
-                      aliasLocalPart: String?) -> CreateRoomParameters {
+                      // :tchap: Access via link
+                      // aliasLocalPart: String?) -> CreateRoomParameters {
+                      aliasLocalPart: String?,
+                      isAccessViaLinkEnabled: Bool = false) -> CreateRoomParameters { // :tchap:end:
         CreateRoomParameters(name: name,
                              topic: topic,
                              isEncrypted: accessType.isEncrypted,
                              isDirect: false,
                              visibility: accessType.visibility,
+                             isRoomFederated: accessType.isFederated, // :tchap: Federation
                              preset: accessType.preset,
                              userIDs: [],
                              avatarURL: avatarURL,
-                             powerLevelContentOverride: accessType == .public ? publicSpaceCreationPowerLevelOverrides : standardSpaceCreationPowerLevelOverrides,
+                             // :tchap: ignore `federated` associated value for space for the moment.
+                             // powerLevelContentOverride: accessType == .public ? publicSpaceCreationPowerLevelOverrides : standardSpaceCreationPowerLevelOverrides,
+                             powerLevelContentOverride: accessType.isPublic ? publicSpaceCreationPowerLevelOverrides : standardSpaceCreationPowerLevelOverrides, // :tchap:end:
                              joinRuleOverride: accessType.joinRuleOverride,
                              historyVisibilityOverride: accessType.historyVisibilityOverride,
                              aliasLocalPart: aliasLocalPart,
-                             isSpace: true)
+                             // :tchap: Access via link
+                             // isSpace: true)
+                             isSpace: true,
+                             isAccessViaLinkEnabled: isAccessViaLinkEnabled) // :tchap:end:
     }
     
     private static var roomCreationPowerLevelOverrides: PowerLevels {
@@ -108,7 +128,9 @@ extension CreateRoomParameters {
               ban: nil,
               kick: nil,
               redact: nil,
-              invite: Int32(0),
+              // :tchap: Tchap backend rejects `invite: 0` with a 400 "Invalid power levels content override".
+              // invite: Int32(0),
+              invite: nil, // :tchap:end:
               notifications: nil,
               users: [:],
               events: [
@@ -163,7 +185,9 @@ extension CreateRoomParameters {
 private extension CreateRoomAccessType {
     var isEncrypted: Bool {
         switch self {
-        case .public:
+        // :tchap: private unencrypted room type
+        // case .public:
+        case .public, .privateUnencrypted: // :tchap:end:
             false
         default:
             true
@@ -190,7 +214,9 @@ private extension CreateRoomAccessType {
             .restricted(rules: [.roomMembership(roomID: spaceID)])
         case .askToJoinWithSpaceMembers(let spaceID):
             .knockRestricted(rules: [.roomMembership(roomID: spaceID)])
-        case .private, .public:
+        // :tchap: private unencrypted room type
+        // case .private, .public:
+        case .private, .public, .privateUnencrypted: // :tchap:end:
             nil
         }
     }
@@ -203,4 +229,22 @@ private extension CreateRoomAccessType {
             false
         }
     }
+
+    // :tchap: Federation - `.public(federated:)` associated value
+    var isPublic: Bool {
+        if case .public = self { true } else { false }
+    }
+
+    var isFederated: Bool {
+        switch self {
+        case .askToJoin, .private, .privateUnencrypted:
+            true
+        case .public(let federated):
+            federated
+        case .spaceMembers, .askToJoinWithSpaceMembers:
+            // TODO: check the meaning of federation for Space membership.
+            false
+        }
+    }
+    // :tchap:end:
 }

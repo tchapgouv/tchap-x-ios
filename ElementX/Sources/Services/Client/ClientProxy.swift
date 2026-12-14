@@ -478,8 +478,13 @@ class ClientProxy: ClientProxyProtocol {
         }
     }
     
-    // Tchap: invite by email
-    private func tchapInviteFlags(userID: String) -> (needInviteByEmail: Bool, needInviteByEmailForExternal: Bool) {
+    // :tchap: invite by email
+    private func tchapInviteFlags(for parameters: CreateRoomParameters) -> (needInviteByEmail: Bool, needInviteByEmailForExternal: Bool) {
+        // Other rooms resolve their invites on the next step, when choosing the initial members.
+        guard parameters.isDirect, let userID = parameters.userIDs.first else {
+            return (false, false)
+        }
+
         switch MatrixIdFromString(userID).userType {
         case .external(needInviteByEmail: true): return (true, true)
         case .external(needInviteByEmail: false): return (false, false)
@@ -488,20 +493,32 @@ class ClientProxy: ClientProxyProtocol {
         }
     }
 
+    // :tchap:end:
+
     func createRoom(_ parameters: CreateRoomParameters) async -> Result<String, ClientProxyError> {
         do {
-            // Tchap: invite by email
-            let tchapInvite = tchapInviteFlags(userID: userID)
-
-            // Tchap: change `createRoom` call with:
-            //   - `isTchapInvite` and `isTchapInviteExternal` because of Tchap `invite by email` feature
-//            let roomID = try await client.createRoom(request: parameters)
-            let roomID = try await client.createRoom(request: parameters,
+            // :tchap: invite by email - `isTchapInvite` and `isTchapInviteExternal` parameters
+            // let roomID = try await client.createRoom(request: parameters.rustValue)
+            let tchapInvite = tchapInviteFlags(for: parameters)
+            let roomID = try await client.createRoom(request: parameters.rustValue,
                                                      isTchapInvite: tchapInvite.needInviteByEmail,
-                                                     isTchapInviteExternal: tchapInvite.needInviteByEmailForExternal)
+                                                     isTchapInviteExternal: tchapInvite.needInviteByEmailForExternal) // :tchap:end:
 
             await waitForRoomToSync(roomID: roomID)
-            
+
+            // :tchap: Access via link - update join rule to public after creation
+            do {
+                if parameters.isAccessViaLinkEnabled,
+                   let room = try client.getRoom(roomId: roomID),
+                   try await room.roomInfo().visiblity != .public {
+                    try await room.updateJoinRules(newRule: .public)
+                }
+            } catch {
+                MXLog.error("Failed activating room access via link with error: \(error)")
+                return .failure(.failedActivatingRoomAccessViaLink)
+            }
+            // :tchap:end:
+
             return .success(roomID)
         } catch {
             if parameters.isDirect {
