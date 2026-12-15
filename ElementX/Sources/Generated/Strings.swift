@@ -3416,10 +3416,10 @@ internal nonisolated enum L10n {
   internal static var screenSearchEmptyStateTitle: String { return L10n.tr("Localizable", "screen_search_empty_state_title") }
   /// From your messages
   internal static var screenSearchFromYourMessagesHeader: String { return L10n.tr("Localizable", "screen_search_from_your_messages_header") }
-  /// Search runs on your device, so your encrypted messages stay private.
-  /// Your device keeps the most recent 3 months of messages, so older messages can’t be searched yet.
+  /// Search is performed directly on your device and covers the most recent messages in each of your conversations (approximately the last 3 months).
+  /// We are working on enabling searches without any time limitations.
   internal static var screenSearchHistoryLimitMessage: String { return L10n.tr("Localizable", "screen_search_history_limit_message") }
-  /// Search covers the last 3 months
+  /// Search covers the most recent messages
   internal static var screenSearchHistoryLimitTitle: String { return L10n.tr("Localizable", "screen_search_history_limit_title") }
   /// There are no results for “%1$@” in your recent messages.
   internal static func screenSearchMessagesNoResultsMessage(_ p1: Any) -> String {

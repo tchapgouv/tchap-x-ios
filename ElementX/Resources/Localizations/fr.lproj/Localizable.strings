@@ -1466,8 +1466,9 @@
 "screen_search_empty_state_message" = "Rechercher des discussions et des messages";
 "screen_search_empty_state_title" = "Commencer la recherche…";
 "screen_search_from_your_messages_header" = "Dans vos messages";
-"screen_search_history_limit_message" = "La recherche s'effectue sur votre appareil, vos messages chiffrés restent donc privés.\nVotre appareil conserve les messages des 3 derniers mois, les messages plus anciens ne peuvent donc pas apparaître dans les résultats de recherche.";
-"screen_search_history_limit_title" = "La recherche porte sur les 3 derniers mois.";
+"screen_search_history_limit_message" = "La recherche s'effectue directement sur votre appareil et porte sur les messages les plus récents de chacun de vos salons (environ les 3 derniers mois).
+Nous travaillons à proposer une recherche sans limite de durée."; // Tchap
+"screen_search_history_limit_title" = "La recherche porte sur les messages les plus récents."; // Tchap
 "screen_search_messages_no_results_message" = "Aucun résultat ne correspond à « %1$@ » dans vos messages récents.";
 "screen_search_messages_no_results_title" = "Aucun résultat au cours des 3 derniers mois";
 "screen_search_no_results_message" = "Aucun résultat pour « %1$@ ». Essayez un autre terme de recherche.";
