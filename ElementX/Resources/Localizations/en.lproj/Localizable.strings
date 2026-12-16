@@ -1469,7 +1469,7 @@
 "screen_search_from_your_messages_header" = "From your messages";
 "screen_search_history_limit_message" = "Search is performed directly on your device and covers the most recent messages in each of your conversations (approximately the last 3 months).
 We are working on enabling searches without any time limitations."; // Tchap
-"screen_search_history_limit_title" = "Search covers the most recent messages"; // Tchap
+"screen_search_history_limit_title" = "Search covers the most recent messages."; // Tchap
 "screen_search_messages_no_results_message" = "There are no results for “%1$@” in your recent messages.";
 "screen_search_messages_no_results_title" = "No results in the last 3 months";
 "screen_search_no_results_message" = "There are no results for “%1$@”. Try a new search term.";

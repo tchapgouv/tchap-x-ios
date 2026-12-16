@@ -199,10 +199,33 @@ struct SearchScreen: View {
                         }
                     }
             }
+
+            // :tchap: remind the search only covers recent messages
+            messagesHistoryLimitFooter
+            // :tchap:end:
         }
         .compoundList(.plain)
     }
-    
+
+    // :tchap: remind the search only covers recent messages
+    private var messagesHistoryLimitFooter: some View {
+        VStack(spacing: 8) {
+            Text(L10n.screenSearchHistoryLimitTitle)
+                .font(.compound.bodyMD)
+                .foregroundStyle(.compound.textSecondary)
+                .multilineTextAlignment(.center)
+
+            Button(L10n.actionLearnMore) { isPresentingHistoryLimitSheet = true }
+                .buttonStyle(.compound(.textLink, size: .small))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 24)
+        .padding(.horizontal, 16)
+        .listRowSeparator(.hidden)
+        .listRowInsets(EdgeInsets())
+        .listRowBackground(Color.compound.bgCanvasDefault)
+    } // :tchap:end:
+
     private var breadcrumbsList: some View {
         List {
             Section {
