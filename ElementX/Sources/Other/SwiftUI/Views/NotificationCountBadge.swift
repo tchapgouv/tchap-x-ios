@@ -21,7 +21,9 @@ struct NotificationCountBadge: View {
     var body: some View {
         Text(count > 99 ? "99+" : "\(count)")
             .font(size == .small ? .compound.bodyXSSemibold : .compound.bodySMSemibold)
-            .foregroundStyle(.compound.textOnSolidPrimary)
+            // :tchap: Tchap textOnSolidPrimary stays white in dark mode while iconAccentPrimary turns white.
+            // .foregroundStyle(.compound.textOnSolidPrimary)
+            .foregroundStyle(.compound.bgCanvasDefault) // :tchap:end:
             .lineLimit(1)
             .padding(.horizontal, size == .small ? 4 : 6)
             .frame(minWidth: size == .small ? 16 : 20, minHeight: size == .small ? 16 : 20)

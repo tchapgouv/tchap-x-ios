@@ -328,6 +328,11 @@ private struct NavigationTabCoordinatorView<Tag: Hashable>: View {
         standardAppearance.stackedLayoutAppearance.normal.badgeBackgroundColor = .compound.iconAccentPrimary // iPhone Portrait
         standardAppearance.compactInlineLayoutAppearance.normal.badgeBackgroundColor = .compound.iconAccentPrimary // iPhone Landscape
         standardAppearance.inlineLayoutAppearance.normal.badgeBackgroundColor = .compound.iconAccentPrimary // iPadOS 17 (doesn't work for 18+)
+        // :tchap: Tchap iconAccentPrimary turns white in dark mode, so the default white badge text must follow the inverse colour.
+        let badgeTextAttributes: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor.compound.bgCanvasDefault]
+        standardAppearance.stackedLayoutAppearance.normal.badgeTextAttributes = badgeTextAttributes
+        standardAppearance.compactInlineLayoutAppearance.normal.badgeTextAttributes = badgeTextAttributes
+        standardAppearance.inlineLayoutAppearance.normal.badgeTextAttributes = badgeTextAttributes // :tchap:end:
         tabBarController.tabBar.standardAppearance = standardAppearance
     }
 }
