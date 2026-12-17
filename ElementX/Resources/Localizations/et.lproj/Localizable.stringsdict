@@ -315,9 +315,9 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$d eemaldas sõnumi</string>
+			<string>%1$d eemaldatud sõnum</string>
 			<key>other</key>
-			<string>%1$d eemaldas sõnumid</string>
+			<string>%1$d eemaldatud sõnumit</string>
 		</dict>
 		<key>NSStringLocalizedFormatKey</key>
 		<string>%#@COUNT@</string>
@@ -526,6 +526,22 @@
 			<string>%1$@ + veel %2$d kasutaja soovivad selle jututoaga liituda</string>
 			<key>other</key>
 			<string>%1$@ + veel %2$d kasutajat soovivad selle jututoaga liituda</string>
+		</dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@COUNT@</string>
+	</dict>
+	<key>screen_room_select_sent_toast</key>
+	<dict>
+		<key>COUNT</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Edastatud %1$d vestlusesse</string>
+			<key>other</key>
+			<string>Edastatud %1$d vestlusesse</string>
 		</dict>
 		<key>NSStringLocalizedFormatKey</key>
 		<string>%#@COUNT@</string>

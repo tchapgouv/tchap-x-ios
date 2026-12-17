@@ -11,12 +11,14 @@ import Foundation
 enum SpacesScreenViewModelAction {
     case selectSpace(SpaceRoomListProxyProtocol)
     case showSettings
+    case switchAccount(userID: String)
     case showCreateSpace
     case selectFilter(SpaceServiceRoom?) // Tchap: Space default action is now conversation filtering
 }
 
 struct SpacesScreenViewState: BindableState {
     var userProfile: UserProfile
+    var availableSessions: [UserSessionDetails] = []
     
     var topLevelSpaces: [SpaceServiceRoom]
     var selectedSpaceID: String?
@@ -24,7 +26,11 @@ struct SpacesScreenViewState: BindableState {
 
 enum SpacesScreenViewAction {
     case spaceAction(SpaceRoomCell.Action)
+<<<<<<< HEAD
     case selectFilter(SpaceServiceRoom?) // Tchap: Space default action is now conversation filtering
     case showSettings
+=======
+    case avatarAction(AvatarSettingsButton.Action)
+>>>>>>> release/26.12.3
     case createSpace
 }

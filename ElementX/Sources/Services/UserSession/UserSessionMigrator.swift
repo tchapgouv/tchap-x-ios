@@ -20,7 +20,6 @@ struct UserSessionMigrator: UserSessionMigratorProtocol {
     let newVersion: Version
     let oldAppVersion: Version?
     let appSettings: AppSettings
-    let appMediator: AppMediatorProtocol
     
     // swiftlint:disable:next cyclomatic_complexity
     func migrate(_ userSession: UserSessionProtocol) async {
@@ -32,13 +31,6 @@ struct UserSessionMigrator: UserSessionMigratorProtocol {
         guard let oldVersion = userSession.userSettings.account.lastVersionMigrated.flatMap(Version.init), oldVersion < newVersion else { return }
         
         MXLog.info("Migrating user session from \(oldVersion)")
-        
-        // Vacuuming can outlast a background task, getting the app killed before the migrations below run.
-        if appMediator.appState != .background {
-            MXLog.info("Performing client store optimizations.")
-            await userSession.clientProxy.optimizeStores()
-            MXLog.info("Finished optimizing client stores.")
-        }
         
         if oldVersion < Version(1, 6, 0) {
             MXLog.info("Migrating to v1.6.0, marking identity confirmation onboarding as ran.")

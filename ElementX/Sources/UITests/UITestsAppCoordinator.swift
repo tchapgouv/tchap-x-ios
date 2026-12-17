@@ -175,6 +175,7 @@ class MockScreen: Identifiable {
                                      historySharingDetailsURL: appSettings.historySharingDetailsURL,
                                      elementWebHosts: appSettings.elementWebHosts,
                                      accountProvisioningHost: appSettings.accountProvisioningHost,
+                                     defaultPermalinkType: appSettings.defaultPermalinkType,
                                      bugReportApplicationID: appSettings.bugReportApplicationID,
                                      analyticsTermsURL: appSettings.analyticsTermsURL,
                                      bundledMapTilerConfiguration: appSettings.bundledMapTilerConfiguration)
@@ -301,7 +302,7 @@ class MockScreen: Identifiable {
                                                              timelineController: TimelineControllerMock(.init()),
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -319,7 +320,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -337,7 +338,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -354,7 +355,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -377,7 +378,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -400,7 +401,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -422,7 +423,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -446,7 +447,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -469,7 +470,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -488,7 +489,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -520,7 +521,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -539,7 +540,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -558,7 +559,7 @@ class MockScreen: Identifiable {
                                                              timelineController: timelineController,
                                                              mediaPlayerProvider: MediaPlayerProviderMock(),
                                                              emojiProvider: EmojiProvider(userSettings: .mock()),
-                                                             linkMetadataProvider: LinkMetadataProvider(),
+                                                             linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                              completionSuggestionService: CompletionSuggestionServiceMock(configuration: .init()),
                                                              appMediator: AppMediatorMock(.init()),
                                                              analytics: analytics,
@@ -620,7 +621,7 @@ class MockScreen: Identifiable {
                                                                                                   bugReportService: BugReportServiceMock(.init()),
                                                                                                   timelineControllerFactory: timelineControllerFactory,
                                                                                                   emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
-                                                                                                  linkMetadataProvider: LinkMetadataProvider(),
+                                                                                                  linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                                                                   appMediator: appMediator,
                                                                                                   analytics: analytics,
                                                                                                   userIndicatorController: UserIndicatorControllerMock(),
@@ -631,7 +632,7 @@ class MockScreen: Identifiable {
             retainedState.append(flowCoordinator)
             
             return nil
-        case .rootFlow, .rootFlowSignedIn, .rootFlowShare, .rootFlowShareMedia, .rootFlowRemoteLogout, .rootFlowSessionVerification:
+        case .rootFlow, .rootFlowSignedIn, .rootFlowShare, .rootFlowShareMedia, .rootFlowPermalink, .rootFlowRemoteLogout, .rootFlowSessionVerification:
             let userID = "@mock:client.com"
             let userSettings = appSettings.userSettings(for: userID)
             userSettings.account.hasRunIdentityConfirmationOnboarding = true
@@ -639,6 +640,7 @@ class MockScreen: Identifiable {
             userSettings.app.analyticsConsentState = .optedOut
             userSettings.app.multiAccountEnabled = true
             userSettings.app.hasSeenMultiAccountAnnouncement = true
+            userSettings.app.hasSeenMultiAccountGestureBanner = true
             
             let clientProxy = ClientProxyMock(.init(userID: userID,
                                                     deviceID: "MOCKCLIENT",
@@ -680,10 +682,10 @@ class MockScreen: Identifiable {
             userSessionManager.sessionForClosure = { userID in
                 userSessionManager.sessionsPublisher.value.first { $0.clientProxy.userID == userID }
             }
-            userSessionManager.selectAccountUserIDClosure = { userID in
+            userSessionManager.selectAccountUserIDAnimatedClosure = { userID, animated in
                 guard let selectedSession = userSessionManager.session(for: userID) else { return }
                 setSessions([selectedSession] + sessions(excluding: userID))
-                userSessionManagerCallbacks.send(.didSelectAccount(userID: userID))
+                userSessionManagerCallbacks.send(.didSelectAccount(userID: userID, animated: animated))
             }
             userSessionManager.logoutUserIDClosure = { @MainActor userID in
                 setSessions(sessions(excluding: userID))
@@ -726,6 +728,9 @@ class MockScreen: Identifiable {
                 flowCoordinator.handleAppRoute(.share(.text(roomID: nil, text: "Shared from another app")), animated: false)
             } else if id == .rootFlowShareMedia, let imageURL = Bundle.main.url(forResource: "preview_image", withExtension: "jpg") {
                 flowCoordinator.handleAppRoute(.share(.mediaFiles(roomID: nil, mediaFiles: [.init(url: imageURL, suggestedName: nil)])), animated: false)
+            } else if id == .rootFlowPermalink {
+                // Open a route for a room that neither account has joined, to trigger the permalink screen.
+                flowCoordinator.handleAppRoute(.room(roomID: "1", via: []), animated: false)
             } else if id == .rootFlowSessionVerification {
                 // The test signals to show the verification on top of the settings screen.
                 flowCoordinator.handleAppRoute(.settings, animated: false)
@@ -782,7 +787,7 @@ class MockScreen: Identifiable {
                                                                                                 bugReportService: BugReportServiceMock(.init()),
                                                                                                 timelineControllerFactory: TimelineControllerFactoryMock(.init()),
                                                                                                 emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
-                                                                                                linkMetadataProvider: LinkMetadataProvider(),
+                                                                                                linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                                                                 appMediator: AppMediatorMock(.init()),
                                                                                                 analytics: analytics,
                                                                                                 userIndicatorController: UserIndicatorControllerMock(),
@@ -879,7 +884,7 @@ class MockScreen: Identifiable {
                                                                                                     bugReportService: BugReportServiceMock(.init()),
                                                                                                     timelineControllerFactory: TimelineControllerFactoryMock(.init()),
                                                                                                     emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
-                                                                                                    linkMetadataProvider: LinkMetadataProvider(),
+                                                                                                    linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                                                                     appMediator: AppMediatorMock(.init()),
                                                                                                     analytics: analytics,
                                                                                                     userIndicatorController: UserIndicatorControllerMock(),
@@ -922,7 +927,7 @@ class MockScreen: Identifiable {
                                                         timelineProxy: roomProxy.timeline,
                                                         initialFocussedEventID: nil,
                                                         timelineItemFactory: RoomTimelineItemFactory(userID: "@alice:matrix.org",
-                                                                                                     attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder()),
+                                                                                                     attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder(), permalinkBuilder: .mock),
                                                                                                      stateEventStringBuilder: RoomStateEventStringBuilder(userID: "@alice:matrix.org")),
                                                         mediaProvider: MediaProviderMock(.init()),
                                                         userSettings: userSettings)
@@ -933,7 +938,7 @@ class MockScreen: Identifiable {
                                                                                                bugReportService: BugReportServiceMock(.init()),
                                                                                                timelineControllerFactory: TimelineControllerFactoryMock(.init(timelineController: timelineController)),
                                                                                                emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
-                                                                                               linkMetadataProvider: LinkMetadataProvider(),
+                                                                                               linkMetadataProvider: LinkMetadataProvider(userSession: UserSessionMock(.init())),
                                                                                                appMediator: AppMediatorMock(.init()),
                                                                                                analytics: analytics,
                                                                                                userIndicatorController: UserIndicatorControllerMock(),
@@ -977,7 +982,7 @@ class MockScreen: Identifiable {
                                   timelineProxy: timelineProxy,
                                   initialFocussedEventID: nil,
                                   timelineItemFactory: RoomTimelineItemFactory(userID: "@alice:matrix.org",
-                                                                               attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder()),
+                                                                               attributedStringBuilder: AttributedStringBuilder(mentionBuilder: MentionBuilder(), permalinkBuilder: .mock),
                                                                                stateEventStringBuilder: RoomStateEventStringBuilder(userID: "@alice:matrix.org")),
                                   mediaProvider: MediaProviderMock(.init()),
                                   userSettings: .mock())

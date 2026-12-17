@@ -25,6 +25,7 @@
 "a11y_jump_to_bottom" = "Перайсці ўніз";
 "a11y_jump_to_unread" = "Перайсці да непрачытаных";
 "a11y_jump_to_unread_messages" = "Перайсці да першага непрачытанага паведамлення";
+"a11y_link" = "Link";
 "a11y_notifications_mentions_only" = "Толькі згадкі";
 "a11y_notifications_muted" = "Гук адключаны";
 "a11y_notifications_new_mentions" = "Новыя згадкі";
@@ -52,6 +53,7 @@
 "a11y_remove_reaction" = "Выдаліць рэакцыю з %1$@";
 "a11y_remove_reaction_with" = "Выдаліць рэакцыю %1$@";
 "a11y_send_files" = "Адправіць файлы";
+"a11y_send_sticker" = "Send sticker: %1$@";
 "a11y_sender_location" = "Месцазнаходжанне адпраўніка";
 "a11y_session_verification_time_limited_action_required" = "Патрабуецца дзеянне з абмежаваным часам: у вас ёсць адна хвіліна на праверку";
 "a11y_settings_with_required_action" = "Налады, патрабуецца дзеянне";
@@ -62,6 +64,7 @@
 "a11y_state_collapsed" = "Згорнута";
 "a11y_state_expanded" = "Разгорнута";
 "a11y_status" = "Статус";
+"a11y_timeline_jumped_to_bottom" = "Jumped to newest message";
 "a11y_tombstoned_room" = "Закрыты пакой";
 "a11y_user_menu" = "Меню карыстальніка";
 "a11y_video_preview" = "Перадпрагляд відэа";
@@ -195,6 +198,7 @@
 "action_tap_for_options" = "Дакраніцеся, каб убачыць параметры";
 "action_translate" = "Перакласці";
 "action_try_again" = "Паўтарыць спробу";
+"action_undo" = "Undo";
 "action_unpin" = "Адмацаваць";
 "action_video_call" = "Відэавыклік";
 "action_view" = "Прагляд";
@@ -269,6 +273,7 @@
 "common_file" = "Файл";
 "common_file_deleted" = "Файл выдалены";
 "common_file_saved" = "Файл захаваны";
+"common_forever" = "Forever";
 "common_forward_message" = "Перасылка паведамлення";
 "common_forward_to" = "Пераслаць";
 "common_frequently_used" = "Часта ўжываныя";
@@ -282,6 +287,7 @@
 "common_leaving_room" = "Пакінуць пакой";
 "common_leaving_space" = "Выхад з прасторы";
 "common_line_copied_to_clipboard" = "Радок скапіяваны ў буфер абмену";
+"common_link" = "Link";
 "common_link_copied_to_clipboard" = "Спасылка скапіравана ў буфер абмену";
 "common_link_new_device" = "Падключыць новую прыладу";
 "common_live_location" = "Трансляцыя месцазнаходжання";
@@ -378,6 +384,7 @@
 "common_spoiler" = "Спойлер";
 "common_starting_chat" = "Пачатак чата…";
 "common_sticker" = "Стыкер";
+"common_stickers" = "Stickers";
 "common_success" = "Поспех";
 "common_suggested" = "Рэкамендаваныя";
 "common_suggestions" = "Прапановы";
@@ -585,7 +592,7 @@
 "rich_text_editor_quote" = "Пераключыць цытату";
 "rich_text_editor_remove_link" = "Выдаліць спасылку";
 "rich_text_editor_unindent" = "Без водступу";
-"rich_text_editor_url_placeholder" = "Спасылка";
+"rich_text_editor_url_placeholder" = "Link";
 "screen_account_provider_signin_title" = "Вы збіраецеся ўвайсці ў %@";
 "screen_advanced_settings_element_call_base_url" = "Карыстальніцкі URL сервера Element Call";
 "screen_advanced_settings_element_call_base_url_description" = "Усталюйце карыстальніцкі асноўны URL для Element Call.";
@@ -945,6 +952,8 @@
 "screen_labs_enable_gallery_description" = "Адпраўляйце некалькі відарысаў або відэа за адзін раз. Стабільна працуе на мабільных прыладах, але пакуль не падтрымліваецца ў вэб-версіі.";
 "screen_labs_enable_knocking" = "Запыт на далучэнне";
 "screen_labs_enable_knocking_description" = "Карыстальнікі могуць запытваць доступ да пакоя, у які не можа далучыцца любы ахвочы. Стабільна працуе на мабільных прыладах, вэб-рэалізацыя існуе, але з'яўляецца эксперыментальнай.";
+"screen_labs_enable_native_calls" = "Enable native Element Call";
+"screen_labs_enable_native_calls_description_ios" = "Get the latest calling features and an updated interface developed specifically for iOS.";
 "screen_labs_enable_threads" = "Уключыць адказы ў ланцужках";
 "screen_labs_enable_threads_description" = "Праграма перазапусціцца, каб прымяніць гэтую змену.";
 "screen_labs_header_description" = "Паспрабуйце нашы найноўшыя ідэі, якія яшчэ ў распрацоўцы. Гэтыя функцыі не завершаныя: яны могуць працаваць нестабільна і змяняцца.";
@@ -1028,6 +1037,12 @@
 "screen_media_details_uploaded_on" = "Дата запампоўкі";
 "screen_media_picker_error_failed_selection" = "Не ўдалося выбраць носьбіт, паўтарыце спробу.";
 "screen_media_upload_preview_a11y_draw" = "Маляваць";
+"screen_media_upload_preview_a11y_markup_blur" = "Blur";
+"screen_media_upload_preview_a11y_markup_color" = "Pick a colour";
+"screen_media_upload_preview_a11y_markup_open" = "Draw on image";
+"screen_media_upload_preview_a11y_markup_pen_regular" = "Regular pen";
+"screen_media_upload_preview_a11y_markup_pen_thick" = "Thick pen";
+"screen_media_upload_preview_a11y_markup_pen_thin" = "Thin pen";
 "screen_media_upload_preview_caption_warning" = "Подпісы могуць быць нябачныя для людзей, якія карыстаюцца старымі версіямі праграм.";
 "screen_media_upload_preview_change_video_quality_prompt" = "Націсніце, каб змяніць якасць запампоўкі відэа";
 "screen_media_upload_preview_error_could_not_be_uploaded" = "Не ўдалося запампаваць файл.";
@@ -1315,6 +1330,7 @@
 "screen_room_details_leave_conversation_title" = "Пакінуць размову";
 "screen_room_details_leave_room_title" = "Пакінуць пакой";
 "screen_room_details_media_gallery_title" = "Медыя і файлы";
+"screen_room_details_message_retention_title" = "Message retention";
 "screen_room_details_notification_mode_custom" = "Уласныя";
 "screen_room_details_notification_mode_default" = "Стандартныя";
 "screen_room_details_notification_title" = "Апавяшчэнні";

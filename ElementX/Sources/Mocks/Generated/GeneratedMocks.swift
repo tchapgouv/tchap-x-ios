@@ -362,34 +362,34 @@ nonisolated class AnalyticsServiceMock: AnalyticsServiceProtocol, @unchecked Sen
     }
     //MARK: - trackCreatedRoom
 
-    private let trackCreatedRoomIsDMCallsCountLock = NSLock()
-    private nonisolated(unsafe) var trackCreatedRoomIsDMUnderlyingCallsCount = 0
-    var trackCreatedRoomIsDMCallsCount: Int {
-        get { trackCreatedRoomIsDMCallsCountLock.withLock { trackCreatedRoomIsDMUnderlyingCallsCount } }
-        set { trackCreatedRoomIsDMCallsCountLock.withLock { trackCreatedRoomIsDMUnderlyingCallsCount = newValue } }
+    private let trackCreatedRoomIsDMJoinRuleCallsCountLock = NSLock()
+    private nonisolated(unsafe) var trackCreatedRoomIsDMJoinRuleUnderlyingCallsCount = 0
+    var trackCreatedRoomIsDMJoinRuleCallsCount: Int {
+        get { trackCreatedRoomIsDMJoinRuleCallsCountLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingCallsCount } }
+        set { trackCreatedRoomIsDMJoinRuleCallsCountLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingCallsCount = newValue } }
     }
-    var trackCreatedRoomIsDMCalled: Bool {
-        return trackCreatedRoomIsDMCallsCount > 0
+    var trackCreatedRoomIsDMJoinRuleCalled: Bool {
+        return trackCreatedRoomIsDMJoinRuleCallsCount > 0
     }
-    private let trackCreatedRoomIsDMReceivedIsDMLock = NSLock()
-    private nonisolated(unsafe) var trackCreatedRoomIsDMUnderlyingReceivedIsDM: Bool?
-    var trackCreatedRoomIsDMReceivedIsDM: Bool? {
-        get { trackCreatedRoomIsDMReceivedIsDMLock.withLock { trackCreatedRoomIsDMUnderlyingReceivedIsDM } }
-        set { trackCreatedRoomIsDMReceivedIsDMLock.withLock { trackCreatedRoomIsDMUnderlyingReceivedIsDM = newValue } }
+    private let trackCreatedRoomIsDMJoinRuleReceivedArgumentsLock = NSLock()
+    private nonisolated(unsafe) var trackCreatedRoomIsDMJoinRuleUnderlyingReceivedArguments: (isDM: Bool, joinRule: AnalyticsEvent.CreatedRoom.JoinRule)?
+    var trackCreatedRoomIsDMJoinRuleReceivedArguments: (isDM: Bool, joinRule: AnalyticsEvent.CreatedRoom.JoinRule)? {
+        get { trackCreatedRoomIsDMJoinRuleReceivedArgumentsLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingReceivedArguments } }
+        set { trackCreatedRoomIsDMJoinRuleReceivedArgumentsLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingReceivedArguments = newValue } }
     }
-    private let trackCreatedRoomIsDMReceivedInvocationsLock = NSLock()
-    private nonisolated(unsafe) var trackCreatedRoomIsDMUnderlyingReceivedInvocations: [Bool] = []
-    var trackCreatedRoomIsDMReceivedInvocations: [Bool] {
-        get { trackCreatedRoomIsDMReceivedInvocationsLock.withLock { trackCreatedRoomIsDMUnderlyingReceivedInvocations } }
-        set { trackCreatedRoomIsDMReceivedInvocationsLock.withLock { trackCreatedRoomIsDMUnderlyingReceivedInvocations = newValue } }
+    private let trackCreatedRoomIsDMJoinRuleReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var trackCreatedRoomIsDMJoinRuleUnderlyingReceivedInvocations: [(isDM: Bool, joinRule: AnalyticsEvent.CreatedRoom.JoinRule)] = []
+    var trackCreatedRoomIsDMJoinRuleReceivedInvocations: [(isDM: Bool, joinRule: AnalyticsEvent.CreatedRoom.JoinRule)] {
+        get { trackCreatedRoomIsDMJoinRuleReceivedInvocationsLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingReceivedInvocations } }
+        set { trackCreatedRoomIsDMJoinRuleReceivedInvocationsLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingReceivedInvocations = newValue } }
     }
-    nonisolated(unsafe) var trackCreatedRoomIsDMClosure: ((Bool) -> Void)?
+    nonisolated(unsafe) var trackCreatedRoomIsDMJoinRuleClosure: ((Bool, AnalyticsEvent.CreatedRoom.JoinRule) -> Void)?
 
-    func trackCreatedRoom(isDM: Bool) {
-        trackCreatedRoomIsDMCallsCountLock.withLock { trackCreatedRoomIsDMUnderlyingCallsCount += 1 }
-        trackCreatedRoomIsDMReceivedIsDM = isDM
-        trackCreatedRoomIsDMReceivedInvocationsLock.withLock { trackCreatedRoomIsDMUnderlyingReceivedInvocations.append(isDM) }
-        trackCreatedRoomIsDMClosure?(isDM)
+    func trackCreatedRoom(isDM: Bool, joinRule: AnalyticsEvent.CreatedRoom.JoinRule) {
+        trackCreatedRoomIsDMJoinRuleCallsCountLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingCallsCount += 1 }
+        trackCreatedRoomIsDMJoinRuleReceivedArguments = (isDM: isDM, joinRule: joinRule)
+        trackCreatedRoomIsDMJoinRuleReceivedInvocationsLock.withLock { trackCreatedRoomIsDMJoinRuleUnderlyingReceivedInvocations.append((isDM: isDM, joinRule: joinRule)) }
+        trackCreatedRoomIsDMJoinRuleClosure?(isDM, joinRule)
     }
     //MARK: - trackComposer
 
@@ -3310,6 +3310,48 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
             return roomForIdentifierReturnValue
         }
     }
+    //MARK: - hasJoinedRoom
+
+    private let hasJoinedRoomCallsCountLock = NSLock()
+    private nonisolated(unsafe) var hasJoinedRoomUnderlyingCallsCount = 0
+    var hasJoinedRoomCallsCount: Int {
+        get { hasJoinedRoomCallsCountLock.withLock { hasJoinedRoomUnderlyingCallsCount } }
+        set { hasJoinedRoomCallsCountLock.withLock { hasJoinedRoomUnderlyingCallsCount = newValue } }
+    }
+    var hasJoinedRoomCalled: Bool {
+        return hasJoinedRoomCallsCount > 0
+    }
+    private let hasJoinedRoomReceivedRoomIDLock = NSLock()
+    private nonisolated(unsafe) var hasJoinedRoomUnderlyingReceivedRoomID: String?
+    var hasJoinedRoomReceivedRoomID: String? {
+        get { hasJoinedRoomReceivedRoomIDLock.withLock { hasJoinedRoomUnderlyingReceivedRoomID } }
+        set { hasJoinedRoomReceivedRoomIDLock.withLock { hasJoinedRoomUnderlyingReceivedRoomID = newValue } }
+    }
+    private let hasJoinedRoomReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var hasJoinedRoomUnderlyingReceivedInvocations: [String] = []
+    var hasJoinedRoomReceivedInvocations: [String] {
+        get { hasJoinedRoomReceivedInvocationsLock.withLock { hasJoinedRoomUnderlyingReceivedInvocations } }
+        set { hasJoinedRoomReceivedInvocationsLock.withLock { hasJoinedRoomUnderlyingReceivedInvocations = newValue } }
+    }
+
+    private let hasJoinedRoomReturnValueLock = NSLock()
+    private nonisolated(unsafe) var hasJoinedRoomUnderlyingReturnValue: Bool!
+    var hasJoinedRoomReturnValue: Bool! {
+        get { hasJoinedRoomReturnValueLock.withLock { hasJoinedRoomUnderlyingReturnValue } }
+        set { hasJoinedRoomReturnValueLock.withLock { hasJoinedRoomUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var hasJoinedRoomClosure: ((String) -> Bool)?
+
+    func hasJoinedRoom(_ roomID: String) -> Bool {
+        hasJoinedRoomCallsCountLock.withLock { hasJoinedRoomUnderlyingCallsCount += 1 }
+        hasJoinedRoomReceivedRoomID = roomID
+        hasJoinedRoomReceivedInvocationsLock.withLock { hasJoinedRoomUnderlyingReceivedInvocations.append(roomID) }
+        if let hasJoinedRoomClosure = hasJoinedRoomClosure {
+            return hasJoinedRoomClosure(roomID)
+        } else {
+            return hasJoinedRoomReturnValue
+        }
+    }
     //MARK: - roomPreviewForIdentifier
 
     private let roomPreviewForIdentifierViaCallsCountLock = NSLock()
@@ -4112,6 +4154,48 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
             return isAliasAvailableReturnValue
         }
     }
+    //MARK: - urlPreview
+
+    private let urlPreviewForCallsCountLock = NSLock()
+    private nonisolated(unsafe) var urlPreviewForUnderlyingCallsCount = 0
+    var urlPreviewForCallsCount: Int {
+        get { urlPreviewForCallsCountLock.withLock { urlPreviewForUnderlyingCallsCount } }
+        set { urlPreviewForCallsCountLock.withLock { urlPreviewForUnderlyingCallsCount = newValue } }
+    }
+    var urlPreviewForCalled: Bool {
+        return urlPreviewForCallsCount > 0
+    }
+    private let urlPreviewForReceivedUrlLock = NSLock()
+    private nonisolated(unsafe) var urlPreviewForUnderlyingReceivedUrl: URL?
+    var urlPreviewForReceivedUrl: URL? {
+        get { urlPreviewForReceivedUrlLock.withLock { urlPreviewForUnderlyingReceivedUrl } }
+        set { urlPreviewForReceivedUrlLock.withLock { urlPreviewForUnderlyingReceivedUrl = newValue } }
+    }
+    private let urlPreviewForReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var urlPreviewForUnderlyingReceivedInvocations: [URL] = []
+    var urlPreviewForReceivedInvocations: [URL] {
+        get { urlPreviewForReceivedInvocationsLock.withLock { urlPreviewForUnderlyingReceivedInvocations } }
+        set { urlPreviewForReceivedInvocationsLock.withLock { urlPreviewForUnderlyingReceivedInvocations = newValue } }
+    }
+
+    private let urlPreviewForReturnValueLock = NSLock()
+    private nonisolated(unsafe) var urlPreviewForUnderlyingReturnValue: Result<URLPreview, ClientProxyError>!
+    var urlPreviewForReturnValue: Result<URLPreview, ClientProxyError>! {
+        get { urlPreviewForReturnValueLock.withLock { urlPreviewForUnderlyingReturnValue } }
+        set { urlPreviewForReturnValueLock.withLock { urlPreviewForUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var urlPreviewForClosure: ((URL) async -> Result<URLPreview, ClientProxyError>)?
+
+    @concurrent func urlPreview(for url: URL) async -> Result<URLPreview, ClientProxyError> {
+        urlPreviewForCallsCountLock.withLock { urlPreviewForUnderlyingCallsCount += 1 }
+        urlPreviewForReceivedUrl = url
+        urlPreviewForReceivedInvocationsLock.withLock { urlPreviewForUnderlyingReceivedInvocations.append(url) }
+        if let urlPreviewForClosure = urlPreviewForClosure {
+            return await urlPreviewForClosure(url)
+        } else {
+            return urlPreviewForReturnValue
+        }
+    }
     //MARK: - clearCaches
 
     private let clearCachesCallsCountLock = NSLock()
@@ -4139,35 +4223,6 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
             return await clearCachesClosure()
         } else {
             return clearCachesReturnValue
-        }
-    }
-    //MARK: - optimizeStores
-
-    private let optimizeStoresCallsCountLock = NSLock()
-    private nonisolated(unsafe) var optimizeStoresUnderlyingCallsCount = 0
-    var optimizeStoresCallsCount: Int {
-        get { optimizeStoresCallsCountLock.withLock { optimizeStoresUnderlyingCallsCount } }
-        set { optimizeStoresCallsCountLock.withLock { optimizeStoresUnderlyingCallsCount = newValue } }
-    }
-    var optimizeStoresCalled: Bool {
-        return optimizeStoresCallsCount > 0
-    }
-
-    private let optimizeStoresReturnValueLock = NSLock()
-    private nonisolated(unsafe) var optimizeStoresUnderlyingReturnValue: Result<Void, ClientProxyError>!
-    var optimizeStoresReturnValue: Result<Void, ClientProxyError>! {
-        get { optimizeStoresReturnValueLock.withLock { optimizeStoresUnderlyingReturnValue } }
-        set { optimizeStoresReturnValueLock.withLock { optimizeStoresUnderlyingReturnValue = newValue } }
-    }
-    nonisolated(unsafe) var optimizeStoresClosure: (() async -> Result<Void, ClientProxyError>)?
-
-    @discardableResult
-    @concurrent func optimizeStores() async -> Result<Void, ClientProxyError> {
-        optimizeStoresCallsCountLock.withLock { optimizeStoresUnderlyingCallsCount += 1 }
-        if let optimizeStoresClosure = optimizeStoresClosure {
-            return await optimizeStoresClosure()
-        } else {
-            return optimizeStoresReturnValue
         }
     }
     //MARK: - markAllRoomsAsRead
@@ -4759,6 +4814,34 @@ nonisolated class ClientProxyMock: ClientProxyProtocol, @unchecked Sendable {
             return setHideInviteAvatarsReturnValue
         }
     }
+    //MARK: - fetchRetentionConfiguration
+
+    private let fetchRetentionConfigurationCallsCountLock = NSLock()
+    private nonisolated(unsafe) var fetchRetentionConfigurationUnderlyingCallsCount = 0
+    var fetchRetentionConfigurationCallsCount: Int {
+        get { fetchRetentionConfigurationCallsCountLock.withLock { fetchRetentionConfigurationUnderlyingCallsCount } }
+        set { fetchRetentionConfigurationCallsCountLock.withLock { fetchRetentionConfigurationUnderlyingCallsCount = newValue } }
+    }
+    var fetchRetentionConfigurationCalled: Bool {
+        return fetchRetentionConfigurationCallsCount > 0
+    }
+
+    private let fetchRetentionConfigurationReturnValueLock = NSLock()
+    private nonisolated(unsafe) var fetchRetentionConfigurationUnderlyingReturnValue: Result<Void, ClientProxyError>!
+    var fetchRetentionConfigurationReturnValue: Result<Void, ClientProxyError>! {
+        get { fetchRetentionConfigurationReturnValueLock.withLock { fetchRetentionConfigurationUnderlyingReturnValue } }
+        set { fetchRetentionConfigurationReturnValueLock.withLock { fetchRetentionConfigurationUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var fetchRetentionConfigurationClosure: (() async -> Result<Void, ClientProxyError>)?
+
+    @concurrent func fetchRetentionConfiguration() async -> Result<Void, ClientProxyError> {
+        fetchRetentionConfigurationCallsCountLock.withLock { fetchRetentionConfigurationUnderlyingCallsCount += 1 }
+        if let fetchRetentionConfigurationClosure = fetchRetentionConfigurationClosure {
+            return await fetchRetentionConfigurationClosure()
+        } else {
+            return fetchRetentionConfigurationReturnValue
+        }
+    }
     //MARK: - configurePresence
 
     private let configurePresenceSendImmediatelyCallsCountLock = NSLock()
@@ -5323,37 +5406,6 @@ nonisolated class ElementCallManagerMock: ElementCallManagerProtocol, @unchecked
         requestCallUserIDRoomIDIsVoiceCallAnsweredFromCallKitReceivedArguments = (userID: userID, roomID: roomID, isVoiceCall: isVoiceCall, answeredFromCallKit: answeredFromCallKit)
         requestCallUserIDRoomIDIsVoiceCallAnsweredFromCallKitReceivedInvocationsLock.withLock { requestCallUserIDRoomIDIsVoiceCallAnsweredFromCallKitUnderlyingReceivedInvocations.append((userID: userID, roomID: roomID, isVoiceCall: isVoiceCall, answeredFromCallKit: answeredFromCallKit)) }
         requestCallUserIDRoomIDIsVoiceCallAnsweredFromCallKitClosure?(userID, roomID, isVoiceCall, answeredFromCallKit)
-    }
-    //MARK: - dropAnsweredCall
-
-    private let dropAnsweredCallUserIDRoomIDCallsCountLock = NSLock()
-    private nonisolated(unsafe) var dropAnsweredCallUserIDRoomIDUnderlyingCallsCount = 0
-    var dropAnsweredCallUserIDRoomIDCallsCount: Int {
-        get { dropAnsweredCallUserIDRoomIDCallsCountLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingCallsCount } }
-        set { dropAnsweredCallUserIDRoomIDCallsCountLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingCallsCount = newValue } }
-    }
-    var dropAnsweredCallUserIDRoomIDCalled: Bool {
-        return dropAnsweredCallUserIDRoomIDCallsCount > 0
-    }
-    private let dropAnsweredCallUserIDRoomIDReceivedArgumentsLock = NSLock()
-    private nonisolated(unsafe) var dropAnsweredCallUserIDRoomIDUnderlyingReceivedArguments: (userID: String, roomID: String)?
-    var dropAnsweredCallUserIDRoomIDReceivedArguments: (userID: String, roomID: String)? {
-        get { dropAnsweredCallUserIDRoomIDReceivedArgumentsLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingReceivedArguments } }
-        set { dropAnsweredCallUserIDRoomIDReceivedArgumentsLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingReceivedArguments = newValue } }
-    }
-    private let dropAnsweredCallUserIDRoomIDReceivedInvocationsLock = NSLock()
-    private nonisolated(unsafe) var dropAnsweredCallUserIDRoomIDUnderlyingReceivedInvocations: [(userID: String, roomID: String)] = []
-    var dropAnsweredCallUserIDRoomIDReceivedInvocations: [(userID: String, roomID: String)] {
-        get { dropAnsweredCallUserIDRoomIDReceivedInvocationsLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingReceivedInvocations } }
-        set { dropAnsweredCallUserIDRoomIDReceivedInvocationsLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingReceivedInvocations = newValue } }
-    }
-    nonisolated(unsafe) var dropAnsweredCallUserIDRoomIDClosure: ((String, String) -> Void)?
-
-    func dropAnsweredCall(userID: String, roomID: String) {
-        dropAnsweredCallUserIDRoomIDCallsCountLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingCallsCount += 1 }
-        dropAnsweredCallUserIDRoomIDReceivedArguments = (userID: userID, roomID: roomID)
-        dropAnsweredCallUserIDRoomIDReceivedInvocationsLock.withLock { dropAnsweredCallUserIDRoomIDUnderlyingReceivedInvocations.append((userID: userID, roomID: roomID)) }
-        dropAnsweredCallUserIDRoomIDClosure?(userID, roomID)
     }
 }
 nonisolated class ElementCallServiceMock: ElementCallServiceProtocol, @unchecked Sendable {
@@ -6225,6 +6277,11 @@ nonisolated class JoinedRoomProxyMock: JoinedRoomProxyProtocol, @unchecked Senda
     }
     nonisolated(unsafe) var underlyingTimeline: TimelineProxyProtocol!
     nonisolated(unsafe) var predecessorRoom: PredecessorRoom?
+    var effectiveRetentionMaxLifetimePublisher: CurrentValuePublisher<Duration?, Never> {
+        get { return underlyingEffectiveRetentionMaxLifetimePublisher }
+        set(value) { underlyingEffectiveRetentionMaxLifetimePublisher = value }
+    }
+    nonisolated(unsafe) var underlyingEffectiveRetentionMaxLifetimePublisher: CurrentValuePublisher<Duration?, Never>!
     var id: String {
         get { return underlyingId }
         set(value) { underlyingId = value }
@@ -7786,74 +7843,74 @@ nonisolated class JoinedRoomProxyMock: JoinedRoomProxyProtocol, @unchecked Senda
             return subscribeToCallDeclineEventsRtcNotificationEventIDListenerReturnValue
         }
     }
-    //MARK: - matrixToPermalink
+    //MARK: - permalink
 
-    private let matrixToPermalinkCallsCountLock = NSLock()
-    private nonisolated(unsafe) var matrixToPermalinkUnderlyingCallsCount = 0
-    var matrixToPermalinkCallsCount: Int {
-        get { matrixToPermalinkCallsCountLock.withLock { matrixToPermalinkUnderlyingCallsCount } }
-        set { matrixToPermalinkCallsCountLock.withLock { matrixToPermalinkUnderlyingCallsCount = newValue } }
+    private let permalinkCallsCountLock = NSLock()
+    private nonisolated(unsafe) var permalinkUnderlyingCallsCount = 0
+    var permalinkCallsCount: Int {
+        get { permalinkCallsCountLock.withLock { permalinkUnderlyingCallsCount } }
+        set { permalinkCallsCountLock.withLock { permalinkUnderlyingCallsCount = newValue } }
     }
-    var matrixToPermalinkCalled: Bool {
-        return matrixToPermalinkCallsCount > 0
+    var permalinkCalled: Bool {
+        return permalinkCallsCount > 0
     }
 
-    private let matrixToPermalinkReturnValueLock = NSLock()
-    private nonisolated(unsafe) var matrixToPermalinkUnderlyingReturnValue: Result<URL, RoomProxyError>!
-    var matrixToPermalinkReturnValue: Result<URL, RoomProxyError>! {
-        get { matrixToPermalinkReturnValueLock.withLock { matrixToPermalinkUnderlyingReturnValue } }
-        set { matrixToPermalinkReturnValueLock.withLock { matrixToPermalinkUnderlyingReturnValue = newValue } }
+    private let permalinkReturnValueLock = NSLock()
+    private nonisolated(unsafe) var permalinkUnderlyingReturnValue: Result<URL, RoomProxyError>!
+    var permalinkReturnValue: Result<URL, RoomProxyError>! {
+        get { permalinkReturnValueLock.withLock { permalinkUnderlyingReturnValue } }
+        set { permalinkReturnValueLock.withLock { permalinkUnderlyingReturnValue = newValue } }
     }
-    nonisolated(unsafe) var matrixToPermalinkClosure: (() async -> Result<URL, RoomProxyError>)?
+    nonisolated(unsafe) var permalinkClosure: (() async -> Result<URL, RoomProxyError>)?
 
-    @concurrent func matrixToPermalink() async -> Result<URL, RoomProxyError> {
-        matrixToPermalinkCallsCountLock.withLock { matrixToPermalinkUnderlyingCallsCount += 1 }
-        if let matrixToPermalinkClosure = matrixToPermalinkClosure {
-            return await matrixToPermalinkClosure()
+    @concurrent func permalink() async -> Result<URL, RoomProxyError> {
+        permalinkCallsCountLock.withLock { permalinkUnderlyingCallsCount += 1 }
+        if let permalinkClosure = permalinkClosure {
+            return await permalinkClosure()
         } else {
-            return matrixToPermalinkReturnValue
+            return permalinkReturnValue
         }
     }
-    //MARK: - matrixToEventPermalink
+    //MARK: - eventPermalink
 
-    private let matrixToEventPermalinkCallsCountLock = NSLock()
-    private nonisolated(unsafe) var matrixToEventPermalinkUnderlyingCallsCount = 0
-    var matrixToEventPermalinkCallsCount: Int {
-        get { matrixToEventPermalinkCallsCountLock.withLock { matrixToEventPermalinkUnderlyingCallsCount } }
-        set { matrixToEventPermalinkCallsCountLock.withLock { matrixToEventPermalinkUnderlyingCallsCount = newValue } }
+    private let eventPermalinkCallsCountLock = NSLock()
+    private nonisolated(unsafe) var eventPermalinkUnderlyingCallsCount = 0
+    var eventPermalinkCallsCount: Int {
+        get { eventPermalinkCallsCountLock.withLock { eventPermalinkUnderlyingCallsCount } }
+        set { eventPermalinkCallsCountLock.withLock { eventPermalinkUnderlyingCallsCount = newValue } }
     }
-    var matrixToEventPermalinkCalled: Bool {
-        return matrixToEventPermalinkCallsCount > 0
+    var eventPermalinkCalled: Bool {
+        return eventPermalinkCallsCount > 0
     }
-    private let matrixToEventPermalinkReceivedEventIDLock = NSLock()
-    private nonisolated(unsafe) var matrixToEventPermalinkUnderlyingReceivedEventID: String?
-    var matrixToEventPermalinkReceivedEventID: String? {
-        get { matrixToEventPermalinkReceivedEventIDLock.withLock { matrixToEventPermalinkUnderlyingReceivedEventID } }
-        set { matrixToEventPermalinkReceivedEventIDLock.withLock { matrixToEventPermalinkUnderlyingReceivedEventID = newValue } }
+    private let eventPermalinkReceivedEventIDLock = NSLock()
+    private nonisolated(unsafe) var eventPermalinkUnderlyingReceivedEventID: String?
+    var eventPermalinkReceivedEventID: String? {
+        get { eventPermalinkReceivedEventIDLock.withLock { eventPermalinkUnderlyingReceivedEventID } }
+        set { eventPermalinkReceivedEventIDLock.withLock { eventPermalinkUnderlyingReceivedEventID = newValue } }
     }
-    private let matrixToEventPermalinkReceivedInvocationsLock = NSLock()
-    private nonisolated(unsafe) var matrixToEventPermalinkUnderlyingReceivedInvocations: [String] = []
-    var matrixToEventPermalinkReceivedInvocations: [String] {
-        get { matrixToEventPermalinkReceivedInvocationsLock.withLock { matrixToEventPermalinkUnderlyingReceivedInvocations } }
-        set { matrixToEventPermalinkReceivedInvocationsLock.withLock { matrixToEventPermalinkUnderlyingReceivedInvocations = newValue } }
+    private let eventPermalinkReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var eventPermalinkUnderlyingReceivedInvocations: [String] = []
+    var eventPermalinkReceivedInvocations: [String] {
+        get { eventPermalinkReceivedInvocationsLock.withLock { eventPermalinkUnderlyingReceivedInvocations } }
+        set { eventPermalinkReceivedInvocationsLock.withLock { eventPermalinkUnderlyingReceivedInvocations = newValue } }
     }
 
-    private let matrixToEventPermalinkReturnValueLock = NSLock()
-    private nonisolated(unsafe) var matrixToEventPermalinkUnderlyingReturnValue: Result<URL, RoomProxyError>!
-    var matrixToEventPermalinkReturnValue: Result<URL, RoomProxyError>! {
-        get { matrixToEventPermalinkReturnValueLock.withLock { matrixToEventPermalinkUnderlyingReturnValue } }
-        set { matrixToEventPermalinkReturnValueLock.withLock { matrixToEventPermalinkUnderlyingReturnValue = newValue } }
+    private let eventPermalinkReturnValueLock = NSLock()
+    private nonisolated(unsafe) var eventPermalinkUnderlyingReturnValue: Result<URL, RoomProxyError>!
+    var eventPermalinkReturnValue: Result<URL, RoomProxyError>! {
+        get { eventPermalinkReturnValueLock.withLock { eventPermalinkUnderlyingReturnValue } }
+        set { eventPermalinkReturnValueLock.withLock { eventPermalinkUnderlyingReturnValue = newValue } }
     }
-    nonisolated(unsafe) var matrixToEventPermalinkClosure: ((String) async -> Result<URL, RoomProxyError>)?
+    nonisolated(unsafe) var eventPermalinkClosure: ((String) async -> Result<URL, RoomProxyError>)?
 
-    @concurrent func matrixToEventPermalink(_ eventID: String) async -> Result<URL, RoomProxyError> {
-        matrixToEventPermalinkCallsCountLock.withLock { matrixToEventPermalinkUnderlyingCallsCount += 1 }
-        matrixToEventPermalinkReceivedEventID = eventID
-        matrixToEventPermalinkReceivedInvocationsLock.withLock { matrixToEventPermalinkUnderlyingReceivedInvocations.append(eventID) }
-        if let matrixToEventPermalinkClosure = matrixToEventPermalinkClosure {
-            return await matrixToEventPermalinkClosure(eventID)
+    @concurrent func eventPermalink(_ eventID: String) async -> Result<URL, RoomProxyError> {
+        eventPermalinkCallsCountLock.withLock { eventPermalinkUnderlyingCallsCount += 1 }
+        eventPermalinkReceivedEventID = eventID
+        eventPermalinkReceivedInvocationsLock.withLock { eventPermalinkUnderlyingReceivedInvocations.append(eventID) }
+        if let eventPermalinkClosure = eventPermalinkClosure {
+            return await eventPermalinkClosure(eventID)
         } else {
-            return matrixToEventPermalinkReturnValue
+            return eventPermalinkReturnValue
         }
     }
     //MARK: - saveDraft
@@ -11296,6 +11353,11 @@ nonisolated class RoomInfoProxyMock: RoomInfoProxyProtocol, @unchecked Sendable 
         set(value) { underlyingIsEncrypted = value }
     }
     nonisolated(unsafe) var underlyingIsEncrypted: Bool!
+    var isKnownUnencrypted: Bool {
+        get { return underlyingIsKnownUnencrypted }
+        set(value) { underlyingIsKnownUnencrypted = value }
+    }
+    nonisolated(unsafe) var underlyingIsKnownUnencrypted: Bool!
     var isDirect: Bool {
         get { return underlyingIsDirect }
         set(value) { underlyingIsDirect = value }
@@ -14098,6 +14160,48 @@ nonisolated class TimelineControllerMock: TimelineControllerProtocol, @unchecked
             return sendVoiceMessageUrlAudioInfoWaveformInReplyToEventIDRequestHandleReturnValue
         }
     }
+    //MARK: - sendSticker
+
+    private let sendStickerCallsCountLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingCallsCount = 0
+    var sendStickerCallsCount: Int {
+        get { sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount } }
+        set { sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount = newValue } }
+    }
+    var sendStickerCalled: Bool {
+        return sendStickerCallsCount > 0
+    }
+    private let sendStickerReceivedImageLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReceivedImage: ImagePack.Image?
+    var sendStickerReceivedImage: ImagePack.Image? {
+        get { sendStickerReceivedImageLock.withLock { sendStickerUnderlyingReceivedImage } }
+        set { sendStickerReceivedImageLock.withLock { sendStickerUnderlyingReceivedImage = newValue } }
+    }
+    private let sendStickerReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReceivedInvocations: [ImagePack.Image] = []
+    var sendStickerReceivedInvocations: [ImagePack.Image] {
+        get { sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations } }
+        set { sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations = newValue } }
+    }
+
+    private let sendStickerReturnValueLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReturnValue: Result<Void, TimelineControllerError>!
+    var sendStickerReturnValue: Result<Void, TimelineControllerError>! {
+        get { sendStickerReturnValueLock.withLock { sendStickerUnderlyingReturnValue } }
+        set { sendStickerReturnValueLock.withLock { sendStickerUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var sendStickerClosure: ((ImagePack.Image) async -> Result<Void, TimelineControllerError>)?
+
+    @concurrent func sendSticker(_ image: ImagePack.Image) async -> Result<Void, TimelineControllerError> {
+        sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount += 1 }
+        sendStickerReceivedImage = image
+        sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations.append(image) }
+        if let sendStickerClosure = sendStickerClosure {
+            return await sendStickerClosure(image)
+        } else {
+            return sendStickerReturnValue
+        }
+    }
     //MARK: - createPoll
 
     private let createPollQuestionAnswersMaxSelectionsPollKindCallsCountLock = NSLock()
@@ -15232,6 +15336,48 @@ nonisolated class TimelineProxyMock: TimelineProxyProtocol, @unchecked Sendable 
             return toggleReactionToReturnValue
         }
     }
+    //MARK: - sendSticker
+
+    private let sendStickerCallsCountLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingCallsCount = 0
+    var sendStickerCallsCount: Int {
+        get { sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount } }
+        set { sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount = newValue } }
+    }
+    var sendStickerCalled: Bool {
+        return sendStickerCallsCount > 0
+    }
+    private let sendStickerReceivedImageLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReceivedImage: ImagePack.Image?
+    var sendStickerReceivedImage: ImagePack.Image? {
+        get { sendStickerReceivedImageLock.withLock { sendStickerUnderlyingReceivedImage } }
+        set { sendStickerReceivedImageLock.withLock { sendStickerUnderlyingReceivedImage = newValue } }
+    }
+    private let sendStickerReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReceivedInvocations: [ImagePack.Image] = []
+    var sendStickerReceivedInvocations: [ImagePack.Image] {
+        get { sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations } }
+        set { sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations = newValue } }
+    }
+
+    private let sendStickerReturnValueLock = NSLock()
+    private nonisolated(unsafe) var sendStickerUnderlyingReturnValue: Result<Void, TimelineProxyError>!
+    var sendStickerReturnValue: Result<Void, TimelineProxyError>! {
+        get { sendStickerReturnValueLock.withLock { sendStickerUnderlyingReturnValue } }
+        set { sendStickerReturnValueLock.withLock { sendStickerUnderlyingReturnValue = newValue } }
+    }
+    nonisolated(unsafe) var sendStickerClosure: ((ImagePack.Image) async -> Result<Void, TimelineProxyError>)?
+
+    @concurrent func sendSticker(_ image: ImagePack.Image) async -> Result<Void, TimelineProxyError> {
+        sendStickerCallsCountLock.withLock { sendStickerUnderlyingCallsCount += 1 }
+        sendStickerReceivedImage = image
+        sendStickerReceivedInvocationsLock.withLock { sendStickerUnderlyingReceivedInvocations.append(image) }
+        if let sendStickerClosure = sendStickerClosure {
+            return await sendStickerClosure(image)
+        } else {
+            return sendStickerReturnValue
+        }
+    }
     //MARK: - createPoll
 
     private let createPollQuestionAnswersMaxSelectionsPollKindCallsCountLock = NSLock()
@@ -16138,34 +16284,34 @@ nonisolated class UserSessionManagerMock: UserSessionManagerProtocol, @unchecked
     }
     //MARK: - selectAccount
 
-    private let selectAccountUserIDCallsCountLock = NSLock()
-    private nonisolated(unsafe) var selectAccountUserIDUnderlyingCallsCount = 0
-    var selectAccountUserIDCallsCount: Int {
-        get { selectAccountUserIDCallsCountLock.withLock { selectAccountUserIDUnderlyingCallsCount } }
-        set { selectAccountUserIDCallsCountLock.withLock { selectAccountUserIDUnderlyingCallsCount = newValue } }
+    private let selectAccountUserIDAnimatedCallsCountLock = NSLock()
+    private nonisolated(unsafe) var selectAccountUserIDAnimatedUnderlyingCallsCount = 0
+    var selectAccountUserIDAnimatedCallsCount: Int {
+        get { selectAccountUserIDAnimatedCallsCountLock.withLock { selectAccountUserIDAnimatedUnderlyingCallsCount } }
+        set { selectAccountUserIDAnimatedCallsCountLock.withLock { selectAccountUserIDAnimatedUnderlyingCallsCount = newValue } }
     }
-    var selectAccountUserIDCalled: Bool {
-        return selectAccountUserIDCallsCount > 0
+    var selectAccountUserIDAnimatedCalled: Bool {
+        return selectAccountUserIDAnimatedCallsCount > 0
     }
-    private let selectAccountUserIDReceivedUserIDLock = NSLock()
-    private nonisolated(unsafe) var selectAccountUserIDUnderlyingReceivedUserID: String?
-    var selectAccountUserIDReceivedUserID: String? {
-        get { selectAccountUserIDReceivedUserIDLock.withLock { selectAccountUserIDUnderlyingReceivedUserID } }
-        set { selectAccountUserIDReceivedUserIDLock.withLock { selectAccountUserIDUnderlyingReceivedUserID = newValue } }
+    private let selectAccountUserIDAnimatedReceivedArgumentsLock = NSLock()
+    private nonisolated(unsafe) var selectAccountUserIDAnimatedUnderlyingReceivedArguments: (userID: String, animated: Bool)?
+    var selectAccountUserIDAnimatedReceivedArguments: (userID: String, animated: Bool)? {
+        get { selectAccountUserIDAnimatedReceivedArgumentsLock.withLock { selectAccountUserIDAnimatedUnderlyingReceivedArguments } }
+        set { selectAccountUserIDAnimatedReceivedArgumentsLock.withLock { selectAccountUserIDAnimatedUnderlyingReceivedArguments = newValue } }
     }
-    private let selectAccountUserIDReceivedInvocationsLock = NSLock()
-    private nonisolated(unsafe) var selectAccountUserIDUnderlyingReceivedInvocations: [String] = []
-    var selectAccountUserIDReceivedInvocations: [String] {
-        get { selectAccountUserIDReceivedInvocationsLock.withLock { selectAccountUserIDUnderlyingReceivedInvocations } }
-        set { selectAccountUserIDReceivedInvocationsLock.withLock { selectAccountUserIDUnderlyingReceivedInvocations = newValue } }
+    private let selectAccountUserIDAnimatedReceivedInvocationsLock = NSLock()
+    private nonisolated(unsafe) var selectAccountUserIDAnimatedUnderlyingReceivedInvocations: [(userID: String, animated: Bool)] = []
+    var selectAccountUserIDAnimatedReceivedInvocations: [(userID: String, animated: Bool)] {
+        get { selectAccountUserIDAnimatedReceivedInvocationsLock.withLock { selectAccountUserIDAnimatedUnderlyingReceivedInvocations } }
+        set { selectAccountUserIDAnimatedReceivedInvocationsLock.withLock { selectAccountUserIDAnimatedUnderlyingReceivedInvocations = newValue } }
     }
-    nonisolated(unsafe) var selectAccountUserIDClosure: ((String) -> Void)?
+    nonisolated(unsafe) var selectAccountUserIDAnimatedClosure: ((String, Bool) -> Void)?
 
-    func selectAccount(userID: String) {
-        selectAccountUserIDCallsCountLock.withLock { selectAccountUserIDUnderlyingCallsCount += 1 }
-        selectAccountUserIDReceivedUserID = userID
-        selectAccountUserIDReceivedInvocationsLock.withLock { selectAccountUserIDUnderlyingReceivedInvocations.append(userID) }
-        selectAccountUserIDClosure?(userID)
+    func selectAccount(userID: String, animated: Bool) {
+        selectAccountUserIDAnimatedCallsCountLock.withLock { selectAccountUserIDAnimatedUnderlyingCallsCount += 1 }
+        selectAccountUserIDAnimatedReceivedArguments = (userID: userID, animated: animated)
+        selectAccountUserIDAnimatedReceivedInvocationsLock.withLock { selectAccountUserIDAnimatedUnderlyingReceivedInvocations.append((userID: userID, animated: animated)) }
+        selectAccountUserIDAnimatedClosure?(userID, animated)
     }
     //MARK: - logout
 
@@ -16214,37 +16360,6 @@ nonisolated class UserSessionManagerMock: UserSessionManagerProtocol, @unchecked
     @concurrent func logoutAll() async {
         logoutAllCallsCountLock.withLock { logoutAllUnderlyingCallsCount += 1 }
         await logoutAllClosure?()
-    }
-    //MARK: - remove
-
-    private let removeUserIDCallsCountLock = NSLock()
-    private nonisolated(unsafe) var removeUserIDUnderlyingCallsCount = 0
-    var removeUserIDCallsCount: Int {
-        get { removeUserIDCallsCountLock.withLock { removeUserIDUnderlyingCallsCount } }
-        set { removeUserIDCallsCountLock.withLock { removeUserIDUnderlyingCallsCount = newValue } }
-    }
-    var removeUserIDCalled: Bool {
-        return removeUserIDCallsCount > 0
-    }
-    private let removeUserIDReceivedUserIDLock = NSLock()
-    private nonisolated(unsafe) var removeUserIDUnderlyingReceivedUserID: String?
-    var removeUserIDReceivedUserID: String? {
-        get { removeUserIDReceivedUserIDLock.withLock { removeUserIDUnderlyingReceivedUserID } }
-        set { removeUserIDReceivedUserIDLock.withLock { removeUserIDUnderlyingReceivedUserID = newValue } }
-    }
-    private let removeUserIDReceivedInvocationsLock = NSLock()
-    private nonisolated(unsafe) var removeUserIDUnderlyingReceivedInvocations: [String] = []
-    var removeUserIDReceivedInvocations: [String] {
-        get { removeUserIDReceivedInvocationsLock.withLock { removeUserIDUnderlyingReceivedInvocations } }
-        set { removeUserIDReceivedInvocationsLock.withLock { removeUserIDUnderlyingReceivedInvocations = newValue } }
-    }
-    nonisolated(unsafe) var removeUserIDClosure: ((String) -> Void)?
-
-    func remove(userID: String) {
-        removeUserIDCallsCountLock.withLock { removeUserIDUnderlyingCallsCount += 1 }
-        removeUserIDReceivedUserID = userID
-        removeUserIDReceivedInvocationsLock.withLock { removeUserIDUnderlyingReceivedInvocations.append(userID) }
-        removeUserIDClosure?(userID)
     }
     //MARK: - reset
 
@@ -16497,11 +16612,6 @@ nonisolated class UserSessionMock: UserSessionProtocol, @unchecked Sendable {
 
 }
 nonisolated class UserSessionStoreMock: UserSessionStoreProtocol, @unchecked Sendable {
-    var hasSessions: Bool {
-        get { return underlyingHasSessions }
-        set(value) { underlyingHasSessions = value }
-    }
-    nonisolated(unsafe) var underlyingHasSessions: Bool!
     nonisolated(unsafe) var userIDs: [String] = []
     var clientSessionDelegate: ClientSessionDelegate {
         get { return underlyingClientSessionDelegate }

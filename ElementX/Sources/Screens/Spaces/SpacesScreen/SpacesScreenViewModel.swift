@@ -13,6 +13,7 @@ typealias SpacesScreenViewModelType = StateStoreViewModelV2<SpacesScreenViewStat
 
 class SpacesScreenViewModel: SpacesScreenViewModelType, SpacesScreenViewModelProtocol {
     private let spaceServiceProxy: SpaceServiceProxyProtocol
+    private let userSettings: UserSettings
     private let userIndicatorController: UserIndicatorControllerProtocol
     
     private let actionsSubject: PassthroughSubject<SpacesScreenViewModelAction, Never> = .init()
@@ -21,9 +22,11 @@ class SpacesScreenViewModel: SpacesScreenViewModelType, SpacesScreenViewModelPro
     }
     
     init(userSession: UserSessionProtocol,
+         availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never>,
          selectedSpacePublisher: CurrentValuePublisher<String?, Never>,
          userIndicatorController: UserIndicatorControllerProtocol) {
         spaceServiceProxy = userSession.clientProxy.spaceService
+        userSettings = userSession.userSettings
         self.userIndicatorController = userIndicatorController
         
         super.init(initialViewState: SpacesScreenViewState(userProfile: userSession.clientProxy.userProfilePublisher.value,
@@ -43,6 +46,10 @@ class SpacesScreenViewModel: SpacesScreenViewModelType, SpacesScreenViewModelPro
             .receive(on: DispatchQueue.main)
             .weakAssign(to: \.state.userProfile, on: self)
             .store(in: &cancellables)
+        
+        availableSessionsPublisher
+            .weakAssign(to: \.state.availableSessions, on: self)
+            .store(in: &cancellables)
     }
     
     // MARK: - Public
@@ -55,8 +62,11 @@ class SpacesScreenViewModel: SpacesScreenViewModelType, SpacesScreenViewModelPro
             Task { await selectSpace(spaceServiceRoom) }
         case .spaceAction(.join):
             fatalError("There shouldn't be any unjoined spaces in the joined spaces list.")
-        case .showSettings:
+        case .avatarAction(.showSettings):
             actionsSubject.send(.showSettings)
+        case .avatarAction(.switchAccount(let userID)):
+            userSettings.app.hasSeenMultiAccountGestureBanner = true
+            actionsSubject.send(.switchAccount(userID: userID))
         case .createSpace:
             actionsSubject.send(.showCreateSpace)
         case .selectFilter(let room): // Tchap: Space default action is now conversation filtering

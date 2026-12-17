@@ -25,6 +25,7 @@
 "a11y_jump_to_bottom" = "Άλμα προς τα κάτω";
 "a11y_jump_to_unread" = "Μετάβαση σε μη αναγνωσμένα";
 "a11y_jump_to_unread_messages" = "Μετάβαση στο πρώτο μη αναγνωσμένο μήνυμα";
+"a11y_link" = "Link";
 "a11y_notifications_mentions_only" = "Αναφορές μόνο";
 "a11y_notifications_muted" = "Σε σίγαση";
 "a11y_notifications_new_mentions" = "Νέες αναφορές";
@@ -52,6 +53,7 @@
 "a11y_remove_reaction" = "Αφαίρεση αντίδρασης με %1$@";
 "a11y_remove_reaction_with" = "Αφαιρέστε την αντίδραση με %1$@";
 "a11y_send_files" = "Αποστολή αρχείων";
+"a11y_send_sticker" = "Send sticker: %1$@";
 "a11y_sender_location" = "Τοποθεσία αποστολέα";
 "a11y_session_verification_time_limited_action_required" = "Απαιτείται ενέργεια περιορισμένης χρονικής διάρκειας, έχετε ένα λεπτό για επαλήθευση.";
 "a11y_settings_with_required_action" = "Ρυθμίσεις, απαιτείται ενέργεια";
@@ -62,6 +64,7 @@
 "a11y_state_collapsed" = "Collapsed";
 "a11y_state_expanded" = "Expanded";
 "a11y_status" = "Κατάσταση";
+"a11y_timeline_jumped_to_bottom" = "Jumped to newest message";
 "a11y_tombstoned_room" = "Θαμένη αίθουσα";
 "a11y_user_menu" = "Μενού χρήστη";
 "a11y_video_preview" = "Προεπισκόπηση βίντεο";
@@ -195,6 +198,7 @@
 "action_tap_for_options" = "Πάτα για επιλογές";
 "action_translate" = "Μετάφραση";
 "action_try_again" = "Προσπάθησε ξανά";
+"action_undo" = "Undo";
 "action_unpin" = "Ξεκαρφίτσωμα";
 "action_video_call" = "Βιντεοκλήση";
 "action_view" = "Προβολή";
@@ -269,6 +273,7 @@
 "common_file" = "Αρχείο";
 "common_file_deleted" = "Το αρχείο διαγράφηκε";
 "common_file_saved" = "Το αρχείο αποθηκεύτηκε";
+"common_forever" = "Forever";
 "common_forward_message" = "Προώθηση μηνύματος";
 "common_forward_to" = "Forward to";
 "common_frequently_used" = "Χρησιμοποιείται συχνά";
@@ -282,6 +287,7 @@
 "common_leaving_room" = "Αποχώρηση από την αίθουσα";
 "common_leaving_space" = "Αποχωρείτε από τον χώρο";
 "common_line_copied_to_clipboard" = "Η γραμμή αντιγράφηκε στο πρόχειρο";
+"common_link" = "Link";
 "common_link_copied_to_clipboard" = "Ο σύνδεσμος αντιγράφηκε στο πρόχειρο";
 "common_link_new_device" = "Σύνδεση νέας συσκευής";
 "common_live_location" = "Ζωντανή τοποθεσία";
@@ -378,6 +384,7 @@
 "common_spoiler" = "Spoiler";
 "common_starting_chat" = "Έναρξη συνομιλίας...";
 "common_sticker" = "Αυτοκόλλητο";
+"common_stickers" = "Stickers";
 "common_success" = "Επιτυχία";
 "common_suggested" = "Προτεινόμενο";
 "common_suggestions" = "Προτάσεις";
@@ -540,7 +547,7 @@
 "notification_mentioned_you_body" = "Σέ ανέφερε: %1$@";
 "notification_reaction_body" = "Αντέδρασε με %1$@";
 "notification_received_while_offline_ios" = "Λάβατε μία ή περισσότερες ειδοποιήσεις ενώ ήσασταν εκτός σύνδεσης.";
-"notification_room_action_mark_as_read" = "Επισήμανση ως αναγνωσμένου";
+"notification_room_action_mark_as_read" = "Σήμανση ως αναγνωσμένου";
 "notification_room_action_quick_reply" = "Γρήγορη απάντηση";
 "notification_room_invite_body" = "Σας προσκάλεσε να ενταχθείτε στην αίθουσα";
 "notification_room_invite_body_with_sender" = "%1$@ σας προσκάλεσε να συμμετάσχετε στην αίθουσα";
@@ -585,7 +592,7 @@
 "rich_text_editor_quote" = "Διακόπτης παράθεσης";
 "rich_text_editor_remove_link" = "Κατάργηση συνδέσμου";
 "rich_text_editor_unindent" = "Χωρίς εσοχή";
-"rich_text_editor_url_placeholder" = "Σύνδεσμος";
+"rich_text_editor_url_placeholder" = "Link";
 "screen_account_provider_signin_title" = "Πρόκειται να συνδεθείς στο %@";
 "screen_advanced_settings_element_call_base_url" = "Προσαρμοσμένο URL βάσης κλήσεων Element";
 "screen_advanced_settings_element_call_base_url_description" = "Όρισε μια προσαρμοσμένη διεύθυνση βάσης URL για κλήση Element.";
@@ -778,7 +785,7 @@
 "screen_create_room_room_access_section_restricted_option_title" = "Πρότυπο";
 "screen_create_room_room_access_section_title" = "Ποιος έχει πρόσβαση";
 "screen_create_room_room_address_section_footer" = "Θα χρειαστείτε μια διεύθυνση για να την κάνετε ορατή στον δημόσιο κατάλογο.";
-"screen_create_room_room_address_section_title" = "Διεύθυνση δωματίου";
+"screen_create_room_room_address_section_title" = "Διεύθυνση";
 "screen_create_room_room_visibility_section_title" = "Ορατότητα αίθουσας";
 "screen_create_room_space_selection_no_space_description" = "(κανένας χώρος)";
 "screen_create_room_space_selection_no_space_option" = "Μην προσθέτετε σε χώρο";
@@ -847,7 +854,7 @@
 "screen_encryption_reset_no_options_title" = "You need to reset your digital identity";
 "screen_encryption_reset_subtitle" = "If you don’t have access to any other verified devices and you don’t have your recovery key, then you’ll need to reset your digital identity to continue using the app.";
 "screen_encryption_reset_title" = "Δεν μπορείτε να επιβεβαιώσετε; Θα χρειαστεί να επαναφέρετε την ψηφιακή σας ταυτότητα.";
-"screen_home_tab_chats" = "Συνομιλίες";
+"screen_home_tab_chats" = "Chats";
 "screen_home_tab_search" = "Search";
 "screen_home_tab_spaces" = "Χώροι";
 "screen_identity_confirmation_cannot_confirm" = "Δεν μπορείς να επιβεβαιώσεις;";
@@ -945,6 +952,8 @@
 "screen_labs_enable_gallery_description" = "Send multiple images or videos in one go. Stable on mobile, but not yet supported by web.";
 "screen_labs_enable_knocking" = "Ask to join";
 "screen_labs_enable_knocking_description" = "Users can request access to a room that is not open for anyone to join. Stable on mobile, web implementation exists but is experimental.";
+"screen_labs_enable_native_calls" = "Enable native Element Call";
+"screen_labs_enable_native_calls_description_ios" = "Get the latest calling features and an updated interface developed specifically for iOS.";
 "screen_labs_enable_threads" = "Ενεργοποίηση απαντήσεων σε νήμα";
 "screen_labs_enable_threads_description" = "Η εφαρμογή θα επανεκκινηθεί για να εφαρμοστεί αυτήν την αλλαγή.";
 "screen_labs_header_description" = "Δοκιμάστε τις τελευταίες μας ιδέες που βρίσκονται σε φάση ανάπτυξης. Αυτές οι λειτουργίες δεν είναι τελικές, ενδέχεται να είναι ασταθείς ή να αλλάξουν.";
@@ -1028,6 +1037,12 @@
 "screen_media_details_uploaded_on" = "Μεταφορτώθηκε στις";
 "screen_media_picker_error_failed_selection" = "Αποτυχία επιλογής πολυμέσου, δοκίμασε ξανά.";
 "screen_media_upload_preview_a11y_draw" = "Draw";
+"screen_media_upload_preview_a11y_markup_blur" = "Blur";
+"screen_media_upload_preview_a11y_markup_color" = "Pick a colour";
+"screen_media_upload_preview_a11y_markup_open" = "Draw on image";
+"screen_media_upload_preview_a11y_markup_pen_regular" = "Regular pen";
+"screen_media_upload_preview_a11y_markup_pen_thick" = "Thick pen";
+"screen_media_upload_preview_a11y_markup_pen_thin" = "Thin pen";
 "screen_media_upload_preview_caption_warning" = "Οι λεζάντες ενδέχεται να μην είναι ορατές σε άτομα που χρησιμοποιούν παλαιότερες εφαρμογές.";
 "screen_media_upload_preview_change_video_quality_prompt" = "Πατήστε για να αλλάξετε την ποιότητα μεταφόρτωσης βίντεο";
 "screen_media_upload_preview_error_could_not_be_uploaded" = "Δεν ήταν δυνατή η μεταφόρτωση του αρχείου.";
@@ -1047,7 +1062,7 @@
 "screen_missing_key_backup_step_4" = "Ακολουθήστε τις οδηγίες για να ενεργοποιήσετε την αποθήκευση κλειδιών";
 "screen_missing_key_backup_step_5" = "Επιστρέψτε στο %1$@";
 "screen_missing_key_backup_title" = "Ενεργοποιήστε την αποθήκευση κλειδιών σας πριν προχωρήσετε στο %1$@";
-"screen_moderation_and_safety_invites_heading" = "Invites";
+"screen_moderation_and_safety_invites_heading" = "Προσκλήσεις";
 "screen_moderation_and_safety_other_users_heading" = "Other users";
 "screen_moderation_and_safety_share_presence_heading" = "Your appearance";
 "screen_multi_account_announcement_action" = "Add account";
@@ -1315,6 +1330,7 @@
 "screen_room_details_leave_conversation_title" = "Αποχώρηση από τη συζήτηση";
 "screen_room_details_leave_room_title" = "Αποχώρηση από την αίθουσα";
 "screen_room_details_media_gallery_title" = "Πολυμέσα και αρχεία";
+"screen_room_details_message_retention_title" = "Message retention";
 "screen_room_details_notification_mode_custom" = "Προσαρμοσμένο";
 "screen_room_details_notification_mode_default" = "Προεπιλογή";
 "screen_room_details_notification_title" = "Ειδοποιήσεις";
@@ -1459,8 +1475,8 @@
 "screen_roomlist_filter_unreads" = "Μη αναγνωσμένα";
 "screen_roomlist_filter_unreads_empty_state_title" = "Συγχαρητήρια!\nΔεν έχεις μη αναγνωσμένα μηνύματα!";
 "screen_roomlist_knock_event_sent_description" = "Το αίτημα συμμετοχής στάλθηκε";
-"screen_roomlist_main_space_title" = "Συνομιλίες";
-"screen_roomlist_mark_as_read" = "Επισήμανση ως αναγνωσμένου";
+"screen_roomlist_main_space_title" = "Chats";
+"screen_roomlist_mark_as_read" = "Σήμανση ως αναγνωσμένου";
 "screen_roomlist_mark_as_unread" = "Επισήμανση ως μη αναγνωσμένου";
 "screen_roomlist_tombstoned_room_description" = "Αυτή η αίθουσα έχει αναβαθμιστεί";
 "screen_roomlist_your_spaces" = "Οι χώροι σας";

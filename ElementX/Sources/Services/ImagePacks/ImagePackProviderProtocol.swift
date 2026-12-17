@@ -20,10 +20,13 @@ struct ImagePack: Identifiable, Hashable {
         /// A description of the image, falling back to its shortcode.
         let body: String
         let mediaSource: MediaSourceProxy
+        /// Metadata about the image, sent along with it as a sticker.
+        var info: ImageInfo?
     }
     
     let id: String
     let displayName: String?
+    /// Credits the original author or source of the pack.
     var attribution: String?
     /// The pack's own avatar, if it has one.
     var avatar: MediaSourceProxy?
@@ -44,7 +47,7 @@ extension ImagePack {
                   let mediaSource = try? MediaSourceProxy(url: url, mimeType: image.info?.mimetype) else {
                 return nil
             }
-            return Image(shortcode: image.shortcode, body: image.body, mediaSource: mediaSource)
+            return Image(shortcode: image.shortcode, body: image.body, mediaSource: mediaSource, info: image.info.map(ImageInfo.init))
         }
         avatar = rustValue.avatarUrl.flatMap { URL(string: $0) }.flatMap { try? MediaSourceProxy(url: $0, mimeType: nil) }
     }

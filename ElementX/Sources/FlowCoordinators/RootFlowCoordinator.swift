@@ -59,7 +59,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         case shareSheetFlow(previousState: PresentedState?)
         /// The session verification sheet is verifying the given account, which may not be the shown one.
         case sessionVerification(userID: String, previousState: PresentedState?)
-        /// The permalink sheet is shown. Not built yet.
+        /// The permalink sheet is picking which account to open an unknown permalink with.
         case permalink(previousState: PresentedState?)
         /// The full screen cover is telling the user that the server logged out one or more accounts.
         case remoteLogoutFlow(previousState: PresentedState?)
@@ -103,6 +103,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         var sessionVerificationRequest: SessionVerificationRequest?
         var userSessionDetails: UserSessionDetails?
         var callScreenRequest: CallScreenRequest?
+        var permalinkAppRoute: AppRoute?
     }
     
     /// A call screen to present, with the session of the call's account.
@@ -119,16 +120,10 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         let isNative: Bool
     }
     
-    /// Information about an ``AppRoute`` that can be re-played when ready.
-    private struct PendingAppRoute {
-        let appRoute: AppRoute
-        let userID: String?
-        let awaitsRoom: Bool
-    }
+    /// Manages routes that can't be shown straight away.
+    private let pendingAppRouteService: PendingAppRouteService
     
-    /// A stored route that was received before the flow was ready.
-    private var pendingAppRoute: PendingAppRoute?
-    
+    // periphery:ignore - retaining purpose
     private var shareSheetFlowCoordinator: ShareSheetFlowCoordinator?
     private var remoteLogoutFlowCoordinator: RemoteLogoutFlowCoordinator?
     
@@ -136,6 +131,10 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
     private var callScreenCancellable: AnyCancellable?
     
     private var cancellables = Set<AnyCancellable>()
+    
+    private var canAddAccount: Bool {
+        appSettings.multiAccountEnabled && userSessionManager.userIDs.count < appSettings.multiAccountUserSessionLimit
+    }
     
     private let actionsSubject: PassthroughSubject<RootFlowCoordinatorAction, Never> = .init()
     var actionsPublisher: AnyPublisher<RootFlowCoordinatorAction, Never> {
@@ -168,6 +167,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         self.userIndicatorController = userIndicatorController
         self.targetContext = targetContext
         self.authenticationServiceFactory = authenticationServiceFactory
+        pendingAppRouteService = PendingAppRouteService(userSessionManager: userSessionManager)
         
         stateMachine = .init(state: .initial(presented: nil))
         configureStateMachine()
@@ -187,14 +187,29 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         switch appRoute {
         case .authentication:
             stateMachine.tryEvent(.startAuthentication(isAddingAccount: false))
-        case .accountProvisioningLink:
+        case .accountProvisioningLink(let provisioningParameters):
+            // Check if the link is for an existing account that can be shown without authentication.
+            let userIDToShow = userSessionManager.userID(matching: provisioningParameters)
+            
             switch stateMachine.state {
             case .initial:
-                pendingAppRoute = .init(appRoute: appRoute, userID: userID, awaitsRoom: awaitsRoom)
+                if let userIDToShow {
+                    pendingAppRouteService.store(.roomList, userID: userIDToShow, awaitsRoom: false)
+                } else {
+                    pendingAppRouteService.store(appRoute, userID: userID, awaitsRoom: awaitsRoom)
+                }
             case .authenticationFlow:
                 authenticationFlowCoordinator?.handleAppRoute(appRoute, animated: animated)
+            case .userSessionFlow(let activeUserID, _) where userIDToShow != nil:
+                guard let userIDToShow, userIDToShow != activeUserID else { return } // The account is already shown.
+                handleInactiveUserSessionRoute(.roomList, userID: userIDToShow, awaitsRoom: false, animated: animated)
             case .userSessionFlow:
-                break // TODO: Start a flow to add a new account?
+                guard canAddAccount else {
+                    MXLog.info("Ignoring account provisioning link, adding another account isn't allowed.")
+                    return
+                }
+                pendingAppRouteService.store(appRoute, userID: nil, awaitsRoom: false) // Replayed by the add account flow.
+                stateMachine.tryEvent(.startAuthentication(isAddingAccount: true))
             case .clearingCache, .loggingOut:
                 break
             }
@@ -221,9 +236,25 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
              .roomDetails, .roomMemberDetails, .userProfile,
              .event, .eventOnRoomAlias, .childEvent, .childEventOnRoomAlias,
              .settings, .chatBackupSettings, .share, .transferOwnership, .thread, .search:
+            if case .share(let payload) = appRoute, let userID, !userSessionManager.userIDs.contains(userID) {
+                // The suggested room can't be used, so ask where to share with an account that's signed in.
+                MXLog.info("Received a share suggested for an unknown user: \(userID), asking where to share instead.")
+                handleAppRoute(.share(payload.withoutDestination()), userID: nil, awaitsRoom: false, animated: animated)
+                return
+            }
+            
+            let shouldResolveUserSession = pendingAppRouteService.shouldResolveUserSession(for: appRoute, userID: userID)
+            
             switch stateMachine.state {
+            case .initial where shouldResolveUserSession, .userSessionFlow where shouldResolveUserSession:
+                let userSessionTask = pendingAppRouteService.resolveUserSession(for: appRoute)
+                Task { await handleRoute(appRoute, withResolvedUserSession: userSessionTask, animated: animated) }
             case .initial:
-                pendingAppRoute = .init(appRoute: appRoute, userID: userID, awaitsRoom: awaitsRoom)
+                if let userID, !userSessionManager.userIDs.contains(userID) {
+                    MXLog.error("Received an app route for an unknown user: \(userID).")
+                    return
+                }
+                pendingAppRouteService.store(appRoute, userID: userID, awaitsRoom: awaitsRoom)
             case .authenticationFlow:
                 MXLog.info("Ignoring app route, an authentication flow is in progress.")
             case .userSessionFlow:
@@ -366,7 +397,8 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 logout(userID: userID)
             case (.userSessionFlow, .startUserSession, .userSessionFlow):
                 stopUserSessionFlow()
-                startUserSessionFlow(isNewLogin: false)
+                let animated = (context.userInfo as? EventUserInfo)?.animated ?? true
+                startUserSessionFlow(isNewLogin: false, animated: animated)
             case (.clearingCache, .startAuthentication(let isAddingAccount), .authenticationFlow),
                  (.loggingOut, .startAuthentication(let isAddingAccount), .authenticationFlow):
                 hideLoadingIndicator()
@@ -393,7 +425,10 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 break
                 
             case (_, .presentPermalink, _):
-                break // Not built yet.
+                guard let userInfo = context.userInfo as? EventUserInfo, let appRoute = userInfo.permalinkAppRoute else {
+                    fatalError("The permalink route is missing.")
+                }
+                presentPermalinkAccountSelectionScreen(for: appRoute, animated: userInfo.animated)
             case (_, .dismissedPermalink, _):
                 break
                 
@@ -444,8 +479,8 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 switch callback {
                 case .didRestoreSession(let userID):
                     handleRestoredSession(userID: userID)
-                case .didSelectAccount(let userID):
-                    handleSelectedAccount(userID: userID)
+                case .didSelectAccount(let userID, let animated):
+                    handleSelectedAccount(userID: userID, animated: animated)
                 case .didRemoveAccount(let userID, let error):
                     handleRemovedAccount(userID: userID, error: error)
                 }
@@ -477,21 +512,30 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
     }
     
     private func handleRestoredSession(userID: String) {
+        let pendingUserID = pendingAppRouteService.route?.userID
+        
         switch stateMachine.state {
-        case .initial where userID == userSessionManager.activeSession?.clientProxy.userID,
-             .clearingCache(userID, _):
+        case .initial where pendingAppRouteService.isResolvingUserSession:
+            break // The resolved user session will be shown once it's known.
+        case .initial:
+            startIfLaunchingWith(userID)
+        case .userSessionFlow where pendingUserID == userID:
+            // Automatically switch to the restored account when it has a pending route.
+            userSessionManager.selectAccount(userID: userID, animated: false)
+        case .clearingCache(userID, _):
+            // Restore the session's flow after clearing the cache.
             stateMachine.tryEvent(.startUserSession(userID: userID))
         default:
             break
         }
     }
     
-    private func handleSelectedAccount(userID: String) {
+    private func handleSelectedAccount(userID: String, animated: Bool) {
         guard case .userSessionFlow = stateMachine.state else {
             return // Wait for the next user session flow, which will show the selected account.
         }
         
-        stateMachine.tryEvent(.startUserSession(userID: userID))
+        stateMachine.tryEvent(.startUserSession(userID: userID), userInfo: EventUserInfo(animated: animated))
     }
     
     private func handleRemovedAccount(userID: String, error: UserSessionManagerError?) {
@@ -502,10 +546,16 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
             navigationRootCoordinator.setSheetCoordinator(nil)
         }
         
+        pendingAppRouteService.removeRoute(for: userID) // Its account is gone, so the route can't be shown.
+        
         switch stateMachine.state {
         case .initial:
             if userSessionManager.userIDs.isEmpty {
                 stateMachine.tryEvent(.startAuthentication(isAddingAccount: false))
+            } else if pendingAppRouteService.route == nil,
+                      !pendingAppRouteService.isResolvingUserSession,
+                      let activeSession = userSessionManager.activeSession {
+                stateMachine.tryEvent(.startUserSession(userID: activeSession.clientProxy.userID))
             } else {
                 // Continue waiting while other accounts are restoring.
             }
@@ -593,7 +643,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         
         navigationRootCoordinator.setRootCoordinator(navigationStackCoordinator)
         
-        if let pending = pendingAppRoute.take() {
+        if let pending = pendingAppRouteService.takeRoute() {
             if pending.appRoute.isAuthenticationRoute {
                 coordinator.handleAppRoute(pending.appRoute, animated: false)
             } else {
@@ -602,7 +652,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         }
     }
     
-    private func startUserSessionFlow(isAppLaunch: Bool = false, isNewLogin: Bool, showing appRoute: AppRoute? = nil) {
+    private func startUserSessionFlow(isAppLaunch: Bool = false, isNewLogin: Bool, showing appRoute: AppRoute? = nil, animated: Bool = true) {
         guard let userSession = userSessionManager.activeSession else {
             fatalError("User session not setup")
         }
@@ -622,7 +672,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                                                   bugReportService: bugReportService,
                                                   timelineControllerFactory: TimelineControllerFactory(userSettings: userSession.userSettings),
                                                   emojiProvider: EmojiProvider(userSettings: userSession.userSettings),
-                                                  linkMetadataProvider: LinkMetadataProvider(),
+                                                  linkMetadataProvider: LinkMetadataProvider(userSession: userSession),
                                                   appMediator: appMediator,
                                                   analytics: analyticsService,
                                                   userIndicatorController: userIndicatorController,
@@ -638,9 +688,13 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                 
                 switch action {
                 case .addAccount:
+                    guard canAddAccount else {
+                        MXLog.error("Adding another account isn't allowed.")
+                        return
+                    }
                     stateMachine.tryEvent(.startAuthentication(isAddingAccount: true))
-                case .switchAccount(let userID):
-                    userSessionManager.selectAccount(userID: userID)
+                case .switchAccount(let userID, let animated):
+                    userSessionManager.selectAccount(userID: userID, animated: animated)
                 case .verifyUser(let userID):
                     guard !stateMachine.state.isPresenting(.sessionVerification) else {
                         MXLog.info("Ignoring the session verification, another verification is in progress.")
@@ -660,13 +714,19 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
             .store(in: &cancellables)
         
         userSessionFlowCoordinator = coordinator
-        coordinator.start()
+        coordinator.start(animated: animated)
         
         if let appRoute {
             handleUserSessionRoute(appRoute, userID: nil, awaitsRoom: false, animated: false)
-        } else if let pending = pendingAppRoute.take() {
+        } else if let pending = pendingAppRouteService.takeRoute() {
             if pending.appRoute.isAuthenticationRoute {
-                // TODO: Start a flow to add a new account?
+                if canAddAccount {
+                    // Replayed by the add account flow.
+                    pendingAppRouteService.store(pending.appRoute, userID: pending.userID, awaitsRoom: pending.awaitsRoom)
+                    stateMachine.tryEvent(.startAuthentication(isAddingAccount: true))
+                } else {
+                    MXLog.info("Ignoring account provisioning link, adding another account isn't allowed.")
+                }
             } else {
                 handleUserSessionRoute(pending.appRoute, userID: pending.userID, awaitsRoom: pending.awaitsRoom, animated: false)
             }
@@ -679,8 +739,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         }
         
         if let userID, userID != userSession.clientProxy.userID {
-            // TODO: Switch to the route's account (element-hq/element-meta#3328).
-            MXLog.info("Ignoring an app route for \(userID), it isn't the active account.")
+            handleInactiveUserSessionRoute(appRoute, userID: userID, awaitsRoom: awaitsRoom, animated: animated)
             return
         }
         
@@ -699,8 +758,13 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
             }
         }
         
-        if awaitsRoom, case .room(let roomID, _) = appRoute {
-            userSession.clientProxy.roomsToAwait.insert(roomID)
+        if awaitsRoom {
+            switch appRoute {
+            case .room(let roomID, _), .event(_, let roomID, _), .thread(let roomID, _, _):
+                userSession.clientProxy.roomsToAwait.insert(roomID)
+            default:
+                break
+            }
         }
         
         if case .share(let payload) = appRoute, payload.roomID == nil {
@@ -709,6 +773,77 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         }
         
         userSessionFlowCoordinator?.handleAppRoute(appRoute, animated: animated)
+    }
+    
+    /// Stores a route for another signed in account, then selects that account, once restored if needed.
+    private func handleInactiveUserSessionRoute(_ appRoute: AppRoute, userID: String, awaitsRoom: Bool, animated: Bool) {
+        guard userSessionManager.userIDs.contains(userID) else {
+            MXLog.error("Received an app route for an unknown user: \(userID)")
+            return
+        }
+        
+        pendingAppRouteService.store(appRoute, userID: userID, awaitsRoom: awaitsRoom)
+        
+        if userSessionManager.session(for: userID) != nil {
+            userSessionManager.selectAccount(userID: userID, animated: animated)
+        } else {
+            MXLog.info("Waiting for \(userID) to restore before switching to it.")
+        }
+    }
+    
+    /// Handles the given route once its user session has been resolved.
+    private func handleRoute(_ appRoute: AppRoute, withResolvedUserSession resolvedUserSessionTask: Task<ResolvedUserSession?, Never>, animated: Bool) async {
+        if case .userSessionFlow = stateMachine.state {
+            // Show an indicator if alias resolution is slow while there's a visible session.
+            showLoadingIndicator(delay: .milliseconds(500))
+        }
+        
+        guard let resolvedUserSession = await resolvedUserSessionTask.value else {
+            return // A newer route replaced it.
+        }
+        hideLoadingIndicator()
+        
+        switch (resolvedUserSession, stateMachine.state) {
+        case (.userID(let userID), .initial):
+            // The launch was held while resolving the user session, so carry on as though it has just restored.
+            startIfLaunchingWith(userID)
+        case (.userID, .userSessionFlow):
+            guard let route = pendingAppRouteService.takeRoute() else { return }
+            handleUserSessionRoute(route.appRoute, userID: route.userID, awaitsRoom: route.awaitsRoom, animated: animated)
+        case (.userID, .clearingCache), (.userID, .loggingOut):
+            break // Leave the route as as pending until we move to an appropriate state.
+        case (.userID(let userID), .authenticationFlow):
+            pendingAppRouteService.removeRoute(for: userID)
+            MXLog.info("Ignoring app route, an authentication flow is in progress.")
+        case (.selectionRequired, _):
+            if case .initial = stateMachine.state, let activeSession = userSessionManager.activeSession {
+                // The launch was held while resolving the session so allow it to complete in the background.
+                stateMachine.tryEvent(.startUserSession(userID: activeSession.clientProxy.userID))
+            }
+            guard case .userSessionFlow = stateMachine.state, stateMachine.state.canPresentSheet else {
+                MXLog.info("Ignoring the route, a user session can't be selected right now.")
+                return
+            }
+            stateMachine.tryEvent(.presentPermalink, userInfo: EventUserInfo(animated: animated, permalinkAppRoute: appRoute))
+        }
+    }
+    
+    /// Determines which user session the app should be launched into and starts the
+    /// flow when the given user ID is for that session.
+    private func startIfLaunchingWith(_ userID: String) {
+        guard case .initial = stateMachine.state else { fatalError("The root flow has already started.") }
+        
+        let activeUserID = userSessionManager.activeSession?.clientProxy.userID
+        let pendingUserID = pendingAppRouteService.route?.userID
+        
+        if userID == activeUserID, pendingUserID == nil || pendingUserID == userID {
+            // Start with the active account's session (unless there's a pending route for another account).
+            stateMachine.tryEvent(.startUserSession(userID: userID))
+        } else if pendingUserID == userID {
+            // Start with the pending route's session (but it needs selecting first).
+            userSessionManager.selectAccount(userID: userID, animated: false)
+            stateMachine.tryEvent(.startUserSession(userID: userID))
+        }
     }
     
     private func stopUserSessionFlow() {
@@ -803,6 +938,7 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         let stackCoordinator = NavigationStackCoordinator()
         let coordinator = ShareSheetFlowCoordinator(payload: payload,
                                                     userSession: userSession,
+                                                    sessionsPublisher: userSessionManager.sessionsPublisher,
                                                     navigationStackCoordinator: stackCoordinator,
                                                     appMediator: appMediator,
                                                     userIndicatorController: userIndicatorController)
@@ -817,10 +953,12 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
                     switch result {
                     case .dismissed:
                         break
-                    case .roomWithPayload(let roomID):
-                        completeShare(payload, roomID: roomID, animated: animated)
-                    case .room(let roomID):
-                        handleUserSessionRoute(.room(roomID: roomID, via: []), userID: nil, awaitsRoom: false, animated: animated)
+                    case .roomWithPayload(let roomID, let userID):
+                        completeShare(payload, roomID: roomID, userID: userID, animated: animated)
+                    case .room(let roomID, let userID):
+                        handleUserSessionRoute(.room(roomID: roomID, via: []), userID: userID, awaitsRoom: false, animated: animated)
+                    case .roomList(let userID):
+                        handleUserSessionRoute(.roomList, userID: userID, awaitsRoom: false, animated: animated)
                     }
                 }
             }
@@ -835,9 +973,38 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         }
     }
     
-    /// Finishes a share once its room is known, handing it to the shown account's screens.
-    private func completeShare(_ payload: ShareExtensionPayload, roomID: String, animated: Bool) {
-        handleUserSessionRoute(.share(payload.withRoomID(roomID)), userID: nil, awaitsRoom: false, animated: animated)
+    /// Finishes a share once its room is known, handing it to the account's screens.
+    private func completeShare(_ payload: ShareExtensionPayload, roomID: String, userID: String, animated: Bool) {
+        handleUserSessionRoute(.share(payload.withRoomID(roomID)), userID: userID, awaitsRoom: false, animated: animated)
+    }
+    
+    // MARK: - Permalinks
+    
+    /// Shows a sheet asking which account to open an unknown permalink with.
+    private func presentPermalinkAccountSelectionScreen(for appRoute: AppRoute, animated: Bool) {
+        userSessionFlowCoordinator?.clearRoute(animated: animated)
+        
+        let stackCoordinator = NavigationStackCoordinator()
+        let parameters = PermalinkAccountSelectionScreenCoordinatorParameters(appRoute: appRoute,
+                                                                              availableSessionsPublisher: userSessionManager.sessionsPublisher.map { $0.map(UserSessionDetails.init) })
+        let coordinator = PermalinkAccountSelectionScreenCoordinator(parameters: parameters)
+        coordinator.actionsPublisher
+            .sink { [weak self] action in
+                guard let self else { return }
+                
+                switch action {
+                case .confirm(let userID):
+                    handleUserSessionRoute(appRoute, userID: userID, awaitsRoom: false, animated: animated)
+                case .cancel:
+                    navigationRootCoordinator.setSheetCoordinator(nil)
+                }
+            }
+            .store(in: &cancellables)
+        
+        stackCoordinator.setRootCoordinator(coordinator)
+        navigationRootCoordinator.setSheetCoordinator(stackCoordinator, animated: animated) { [weak self] in
+            self?.stateMachine.tryEvent(.dismissedPermalink)
+        }
     }
     
     // MARK: - Calls
@@ -1003,11 +1170,12 @@ class RootFlowCoordinator: FlowCoordinatorProtocol {
         "\(Self.self)-Loading"
     }
     
-    private func showLoadingIndicator() {
+    private func showLoadingIndicator(delay: Duration? = nil) {
         userIndicatorController.submitIndicator(UserIndicator(id: loadingIndicatorID,
                                                               type: .modal,
                                                               title: L10n.commonLoading,
-                                                              persistent: true))
+                                                              persistent: true),
+                                                delay: delay)
     }
     
     private func hideLoadingIndicator() {
@@ -1167,5 +1335,14 @@ private extension SessionVerificationRequest {
         case .fromOtherUser(let details): .userResponder(requestDetails: details)
         case .toUser(let userID): .userInitiator(userID: userID)
         }
+    }
+}
+
+private extension UserSessionManagerProtocol {
+    /// The user ID for the existing account that the parameters refer to, if known.
+    func userID(matching parameters: AccountProvisioningParameters) -> String? {
+        guard let loginHint = parameters.loginHint else { return nil }
+        let userID = String(loginHint.trimmingPrefix("mxid:"))
+        return userIDs.contains(userID) ? userID : nil
     }
 }

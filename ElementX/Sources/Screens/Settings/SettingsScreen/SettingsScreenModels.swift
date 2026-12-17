@@ -12,7 +12,7 @@ enum SettingsScreenViewModelAction {
     case close
     
     case userDetails
-    case userStatusEmojiPicker(EmojiPickerScreenContinuation)
+    case userStatusExpressionPicker(ExpressionPickerScreenContinuation)
     
     case addAccount
     case switchAccount(userID: String)
@@ -48,7 +48,8 @@ struct SettingsScreenViewState: BindableState {
     var userProfile: UserProfile
     var showUserStatusInput = false
     var showLinkNewDeviceButton: Bool
-    var showAddAccountRow: Bool
+    var isMultiAccountEnabled: Bool
+    let multiAccountUserSessionLimit: Int
     /// Every other account with a live session, most recently used first.
     var otherAccounts: [UserSessionDetails] = []
     var accountProfileURL: URL?
@@ -76,12 +77,31 @@ struct SettingsScreenViewState: BindableState {
         }
     }
     
+    var showAddAccountRow: Bool {
+        isMultiAccountEnabled && userSessionCount < multiAccountUserSessionLimit
+    }
+    
+    /// Informs the user about the limit when only one more account can be added.
+    var addAccountRowSubtitle: String? {
+        if userSessionCount == multiAccountUserSessionLimit - 1 {
+            L10n.screenSettingsAddAccountMaxCountDescription(multiAccountUserSessionLimit)
+        } else {
+            nil
+        }
+    }
+    
     var showSwitchAccountsSection: Bool {
         showAddAccountRow || !otherAccounts.isEmpty
     }
     
+<<<<<<< HEAD
     // Tchap: FAQ URL
     let tchapFaqURL: URL
+=======
+    private var userSessionCount: Int {
+        otherAccounts.count + 1
+    }
+>>>>>>> release/26.12.3
 }
 
 struct SettingsScreenViewStateBindings {
@@ -97,10 +117,13 @@ struct SettingsScreenViewStateBindings {
         }
     }
     
+<<<<<<< HEAD
     var isPresentingAccountDeactivationConfirmation = false
 
     var alertInfo: AlertInfo<SettingsScreenAlert>? // :tchap: Clear cache confirmation
     
+=======
+>>>>>>> release/26.12.3
     var appAppearance: AppAppearance {
         get { userSettings.app.appAppearance }
         set { userSettings.app.appAppearance = newValue }

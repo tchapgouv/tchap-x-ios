@@ -10,7 +10,7 @@ import Foundation
 import OrderedCollections
 import SwiftUI
 
-struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
+struct TextRoomTimelineView: View {
     static let maxLinkPreviewsToRender = 2
     
     @Environment(\.timelineContext) private var context
@@ -36,7 +36,7 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
                                       boostFontSize: timelineItem.shouldBoost)
                 }
                 
-                if context?.viewState.linkPreviewsEnabled ?? false, !linkMetadata.keys.isEmpty {
+                if (context?.viewState.linkPreviewsMode ?? .off) != .off, !linkMetadata.keys.isEmpty {
                     VStack(spacing: 8) {
                         ForEach(linkMetadata.keys, id: \.absoluteString) { url in
                             let metadata = linkMetadata[url]?.metadata ?? context?.viewState.linkMetadataProvider?.metadataItems[url]?.metadata
@@ -49,30 +49,36 @@ struct TextRoomTimelineView: View, TextBasedRoomTimelineViewProtocol {
                 }
             }
         }
-        .task { await fetchLinkPreviews() }
+        // Fetches again once the room's encryption state is known and its mode changes.
+        .task(id: context?.viewState.linkPreviewsMode) { await fetchLinkPreviews() }
     }
     
     private func fetchLinkPreviews() async {
-        guard context?.viewState.linkPreviewsEnabled ?? false else {
+        guard let mode = context?.viewState.linkPreviewsMode, mode != .off else {
             return
         }
         
-        // Fetch the previews concurrently. The work stays on the main actor (the provider and
-        // its LPLinkMetadata are main actor bound) but each network fetch suspends, so they still
-        // overlap rather than running one after another.
+        // Fetch the previews concurrently. The work stays on the main actor (the provider is
+        // main actor bound) but each network fetch suspends, so they still overlap rather than
+        // running one after another.
         await withTaskGroup { taskGroup in
             for url in timelineItem.links.prefix(Self.maxLinkPreviewsToRender) {
                 taskGroup.addTask {
-                    await fetchLinkPreview(for: url)
+                    await fetchLinkPreview(for: url, mode: mode)
                 }
             }
         }
     }
     
-    @MainActor
-    private func fetchLinkPreview(for url: URL) async {
-        if case let .success(metadata) = await context?.viewState.linkMetadataProvider?.fetchMetadataFor(url: url) {
+    private func fetchLinkPreview(for url: URL, mode: LinkPreviewMode) async {
+        switch await context?.viewState.linkMetadataProvider?.fetchMetadataFor(url: url, mode: mode) {
+        case .success(let metadata):
             linkMetadata[url] = metadata
+        case .failure:
+            // Drops the loading placeholder, which would otherwise spin forever.
+            linkMetadata[url] = nil
+        case nil:
+            break
         }
     }
 }
@@ -154,7 +160,7 @@ struct TextRoomTimelineView_Previews: PreviewProvider, TestablePreview {
     }
     
     private static func itemWith(html: String, timestamp: Date, isOutgoing: Bool, senderId: String) -> TextRoomTimelineItem {
-        let builder = AttributedStringBuilder(cacheKey: "preview", mentionBuilder: MentionBuilder())
+        let builder = AttributedStringBuilder(cacheKey: "preview", mentionBuilder: MentionBuilder(), permalinkBuilder: .mock)
         let attributedString = builder.fromHTML(html)
         
         return TextRoomTimelineItem(id: .randomEvent,

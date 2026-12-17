@@ -11,6 +11,7 @@ import SwiftUI
 
 struct SpacesScreenCoordinatorParameters {
     let userSession: UserSessionProtocol
+    let availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never>
     let selectedSpacePublisher: CurrentValuePublisher<String?, Never>
     let userIndicatorController: UserIndicatorControllerProtocol
 }
@@ -18,6 +19,7 @@ struct SpacesScreenCoordinatorParameters {
 enum SpacesScreenCoordinatorAction {
     case selectSpace(SpaceRoomListProxyProtocol)
     case showSettings
+    case switchAccount(userID: String)
     case showCreateSpace
     case selectFilter(SpaceServiceFilter?) // Tchap: Space default action is now conversation filtering
 }
@@ -36,6 +38,7 @@ final class SpacesScreenCoordinator: CoordinatorProtocol {
     init(parameters: SpacesScreenCoordinatorParameters) {
         self.parameters = parameters // :tchap: space
         viewModel = SpacesScreenViewModel(userSession: parameters.userSession,
+                                          availableSessionsPublisher: parameters.availableSessionsPublisher,
                                           selectedSpacePublisher: parameters.selectedSpacePublisher,
                                           userIndicatorController: parameters.userIndicatorController)
     }
@@ -50,6 +53,8 @@ final class SpacesScreenCoordinator: CoordinatorProtocol {
                 actionsSubject.send(.selectSpace(spaceRoomListProxy))
             case .showSettings:
                 actionsSubject.send(.showSettings)
+            case .switchAccount(let userID):
+                actionsSubject.send(.switchAccount(userID: userID))
             case .showCreateSpace:
                 actionsSubject.send(.showCreateSpace)
             case .selectFilter(let room): // :tchap: Space default action is now conversation filtering

@@ -65,20 +65,29 @@ protocol DeveloperOptionsProtocol: AnyObject {
     var prominentInvitesFilterEnabled: Bool { get set }
     
     var viewSourceEnabled: Bool { get set }
-    var linkPreviewsEnabled: Bool { get set }
+    var unencryptedRoomsLinkPreviewsEnabled: Bool { get set }
+    var encryptedRoomsLinkPreviewsMode: LinkPreviewMode { get set }
     var jumpToReadMarkerEnabled: Bool { get set }
     
     var linkNewDeviceEnabled: Bool { get set }
-    
     var globalSearchEnabled: Bool { get set }
+    var permalinkType: PermalinkType? { get set }
+    var defaultPermalinkType: PermalinkType { get }
     
     var multiAccountEnabled: Bool { get set }
     var multiAccountEnabledPublisher: AnyPublisher<Bool, Never> { get }
     var hasSeenMultiAccountAnnouncement: Bool { get set }
-    
-    var nativeCallEnabled: Bool { get set }
+    var hasSeenMultiAccountGestureBanner: Bool { get set }
     
     var snowEnabled: Bool { get set }
+}
+
+extension DeveloperOptionsProtocol {
+    /// Whether permalinks are generated as `matrix:` URIs, reflecting the default until toggled.
+    var usesMatrixURIPermalinkType: Bool {
+        get { (permalinkType ?? defaultPermalinkType) == .uri }
+        set { permalinkType = newValue ? .uri : .matrixTo }
+    }
 }
 
 extension AppSettings: DeveloperOptionsProtocol { }

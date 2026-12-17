@@ -77,23 +77,33 @@ class ShareExtensionViewController: UIViewController {
             return nil
         }
         
-        let roomID = (extensionContext.intent as? INSendMessageIntent)?.conversationIdentifier
+        // A share made from a suggestion comes with the room and the account that room was used with.
+        // That's the sender of a message we sent, or a recipient of a notification we received, never the other person.
+        let intent = extensionContext.intent as? INSendMessageIntent
+        let roomID = intent?.conversationIdentifier
+        let me: INPerson? = if let sender = intent?.sender, sender.isMe {
+            sender
+        } else {
+            intent?.recipients?.first(where: \.isMe)
+        }
+        let userID = me?.personHandle?.value
+        MXLog.info("Preparing a share for room: \(roomID ?? "none"), account: \(userID ?? "none"), sender: \(intent?.sender?.personHandle?.value ?? "none")")
         
         var mediaFiles = [ShareExtensionMediaFile]()
         for itemProvider in itemProviders {
             if let fileURL = await itemProvider.storeData(withinAppGroupContainer: true) {
                 mediaFiles.append(.init(url: fileURL, suggestedName: fileURL.lastPathComponent))
             } else if let url = await itemProvider.loadTransferable(type: URL.self) {
-                return .text(roomID: roomID, text: url.absoluteString)
+                return .text(roomID: roomID, userID: userID, text: url.absoluteString)
             } else if let string = await itemProvider.loadString() {
-                return .text(roomID: roomID, text: string)
+                return .text(roomID: roomID, userID: userID, text: string)
             } else {
                 MXLog.error("Failed loading NSItemProvider data: \(itemProvider)")
             }
         }
         
         if !mediaFiles.isEmpty {
-            return .mediaFiles(roomID: roomID, mediaFiles: mediaFiles)
+            return .mediaFiles(roomID: roomID, userID: userID, mediaFiles: mediaFiles)
         }
         
         return nil

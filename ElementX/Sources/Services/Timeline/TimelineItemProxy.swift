@@ -165,9 +165,13 @@ final nonisolated class EventTimelineItemProxy: Sendable {
         Date(timeIntervalSince1970: TimeInterval(item.timestamp / 1000))
     }
     
-    var debugInfo: TimelineItemDebugInfo {
+    func debugInfo(roomID: String) -> TimelineItemDebugInfo {
         let debugInfo = item.lazyProvider.debugInfo()
-        return TimelineItemDebugInfo(model: debugInfo.model, originalJSON: debugInfo.originalJson, latestEditJSON: debugInfo.latestEditJson)
+        return TimelineItemDebugInfo(roomID: roomID,
+                                     eventID: id.eventID,
+                                     model: debugInfo.model,
+                                     originalJSON: debugInfo.originalJson,
+                                     latestEditJSON: debugInfo.latestEditJson)
     }
     
     var shieldState: ShieldState? {
@@ -193,11 +197,15 @@ final nonisolated class EventTimelineItemProxy: Sendable {
 
 nonisolated struct TimelineItemDebugInfo: Identifiable, CustomStringConvertible {
     let id = UUID()
+    let roomID: String
+    let eventID: String?
     let model: String
     let originalJSON: String?
     let latestEditJSON: String?
     
-    init(model: String, originalJSON: String?, latestEditJSON: String?) {
+    init(roomID: String, eventID: String?, model: String, originalJSON: String?, latestEditJSON: String?) {
+        self.roomID = roomID
+        self.eventID = eventID
         self.model = model
         
         self.originalJSON = Self.prettyJsonFormattedString(from: originalJSON)
@@ -205,15 +213,21 @@ nonisolated struct TimelineItemDebugInfo: Identifiable, CustomStringConvertible 
     }
     
     var description: String {
-        var description = model
+        var description = "Room ID: \(roomID)"
         
-        if let originalJSON {
-            description += "\n\n\(originalJSON)"
+        if let eventID {
+            description += "\nEvent ID: \(eventID)"
         }
         
         if let latestEditJSON {
             description += "\n\n\(latestEditJSON)"
         }
+        
+        if let originalJSON {
+            description += "\n\n\(originalJSON)"
+        }
+        
+        description += "\n\n\(model)"
         
         return description
     }
@@ -266,10 +280,9 @@ nonisolated struct SendHandleProxy: Hashable {
     }
 }
 
-nonisolated struct VideoInfoProxy: Hashable {
+nonisolated struct TimelineVideoInfo: Hashable {
     let source: MediaSourceProxy
     private(set) var duration: TimeInterval
-    // periphery:ignore - used via the synthesized Hashable conformance
     private(set) var size: CGSize?
     // periphery:ignore - used via the synthesized Hashable conformance
     private(set) var aspectRatio: CGFloat?
@@ -299,7 +312,7 @@ nonisolated struct VideoInfoProxy: Hashable {
         self.fileSize = fileSize
     }
     
-    static var mockVideo: VideoInfoProxy {
+    static var mockVideo: TimelineVideoInfo {
         guard let mediaSource = try? MediaSourceProxy(url: .mockMXCVideo, mimeType: nil) else {
             fatalError("Invalid mock media source URL")
         }
@@ -312,78 +325,13 @@ nonisolated struct VideoInfoProxy: Hashable {
                      fileSize: 45_167_000)
     }
     
-    static func mockVideo(duration: TimeInterval) -> VideoInfoProxy {
+    static func mockVideo(duration: TimeInterval) -> TimelineVideoInfo {
         .init(source: mockVideo.source,
               duration: duration,
               size: .init(width: 1920, height: 1080),
               aspectRatio: 1.78,
               mimeType: nil,
               fileSize: 45_167_000)
-    }
-}
-
-nonisolated struct ImageInfoProxy: Hashable {
-    let source: MediaSourceProxy
-    private(set) var size: CGSize?
-    private(set) var aspectRatio: CGFloat?
-    // periphery:ignore - used via the synthesized Hashable conformance
-    private(set) var mimeType: String?
-    private(set) var fileSize: UInt?
-    
-    init?(source: MediaSource?, width: UInt64?, height: UInt64?, mimeType: String?, fileSize: UInt?) {
-        guard let source else {
-            return nil
-        }
-        
-        self.init(source: .init(source: source, mimeType: mimeType), width: width, height: height, mimeType: mimeType, fileSize: fileSize)
-    }
-    
-    init(source: MediaSource, width: UInt64?, height: UInt64?, mimeType: String?, fileSize: UInt?) {
-        self.init(source: .init(source: source, mimeType: mimeType), width: width, height: height, mimeType: mimeType, fileSize: fileSize)
-    }
-    
-    init(source: MediaSourceProxy, width: UInt64?, height: UInt64?, mimeType: String?, fileSize: UInt?) {
-        self.source = source
-        
-        let mediaInfo = MediaInfoProxy(width: width, height: height, mimeType: mimeType)
-        size = mediaInfo.size
-        aspectRatio = mediaInfo.aspectRatio
-        self.mimeType = mediaInfo.mimeType
-        self.fileSize = fileSize
-    }
-    
-    // MARK: - Mocks
-    
-    private init(source: MediaSourceProxy, size: CGSize?, aspectRatio: CGFloat?, fileSize: UInt?) {
-        self.source = source
-        self.size = size
-        self.aspectRatio = aspectRatio
-        mimeType = source.mimeType
-        self.fileSize = fileSize
-    }
-    
-    static var mockImage: ImageInfoProxy {
-        guard let mediaSource = try? MediaSourceProxy(url: .mockMXCImage, mimeType: "image/jpg") else {
-            fatalError("Invalid mock media source URL")
-        }
-        
-        return .init(source: mediaSource, size: .init(width: 2730, height: 2048), aspectRatio: 4 / 3, fileSize: 717_000)
-    }
-    
-    static var mockThumbnail: ImageInfoProxy {
-        guard let mediaSource = try? MediaSourceProxy(url: .mockMXCImage, mimeType: "image/jpg") else {
-            fatalError("Invalid mock media source URL")
-        }
-        
-        return .init(source: mediaSource, size: .init(width: 800, height: 600), aspectRatio: 4 / 3, fileSize: 84000)
-    }
-    
-    static var mockVideoThumbnail: ImageInfoProxy {
-        guard let mediaSource = try? MediaSourceProxy(url: .mockMXCVideo, mimeType: "image/jpg") else {
-            fatalError("Invalid mock media source URL")
-        }
-        
-        return .init(source: mediaSource, size: .init(width: 800, height: 450), aspectRatio: 16 / 9, fileSize: 98000)
     }
 }
 

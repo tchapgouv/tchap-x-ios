@@ -162,6 +162,10 @@ protocol JoinedRoomProxyProtocol: RoomProxyProtocol {
     func banUser(_ userID: String, reason: String?) async -> Result<Void, RoomProxyError>
     func unbanUser(_ userID: String) async -> Result<Void, RoomProxyError>
     
+    // MARK: - Retention
+    
+    var effectiveRetentionMaxLifetimePublisher: CurrentValuePublisher<Duration?, Never> { get }
+    
     // MARK: - Element Call
     
     func elementCallWidgetDriver(deviceID: String) -> ElementCallWidgetDriverProtocol
@@ -170,8 +174,8 @@ protocol JoinedRoomProxyProtocol: RoomProxyProtocol {
     
     // MARK: - Permalinks
     
-    func matrixToPermalink() async -> Result<URL, RoomProxyError>
-    func matrixToEventPermalink(_ eventID: String) async -> Result<URL, RoomProxyError>
+    func permalink() async -> Result<URL, RoomProxyError>
+    func eventPermalink(_ eventID: String) async -> Result<URL, RoomProxyError>
     
     // MARK: - Drafts
     

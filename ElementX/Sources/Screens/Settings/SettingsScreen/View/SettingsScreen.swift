@@ -15,8 +15,6 @@ struct SettingsScreen: View {
     // Tchap: `openURL` needed to open FAQ page.
     @Environment(\.openURL) private var openURL
     
-    private let stackedOtherAccountsLimit = 3
-    
     var body: some View {
         Form {
             userSection
@@ -48,6 +46,7 @@ struct SettingsScreen: View {
     
     private var userSection: some View {
         Section {
+<<<<<<< HEAD
             ListRow(kind: .custom {
                 Button {
                     context.send(viewAction: .userDetails)
@@ -81,11 +80,19 @@ struct SettingsScreen: View {
                     .padding(.vertical, 8)
                 }
             })
+=======
+            AccountPicker.CurrentAccountRow(profile: context.viewState.userProfile, mediaProvider: context.mediaProvider) {
+                context.send(viewAction: .userDetails)
+            }
+            .listRowSeparator(.hidden, edges: .bottom) // The user status row has a custom separator.
+>>>>>>> release/26.12.3
             
             if context.viewState.showUserStatusInput {
                 SettingsScreenUserStatusRow(mode: context.viewState.userStatusRowMode) { action in
                     context.send(viewAction: .userStatus(action))
                 }
+                .padding(.top, 4)
+                .overlay(alignment: .top) { Color.compound.bgSubtleSecondaryLevel0.frame(height: 4) }
             }
         }
     }
@@ -95,11 +102,19 @@ struct SettingsScreen: View {
             if context.viewState.otherAccounts.isEmpty {
                 addAccountRow
             } else {
-                switchAccountsHeader
+                AccountPicker.HeaderRow(otherAccounts: context.viewState.otherAccounts,
+                                        isExpanded: context.hasExpandedAccountPicker) {
+                    withAnimation {
+                        context.hasExpandedAccountPicker.toggle()
+                    }
+                }
                 
                 if context.hasExpandedAccountPicker {
                     ForEach(context.viewState.otherAccounts, id: \.userID) { account in
-                        otherAccountRow(account)
+                        AccountPicker.AccountRow(account: account) {
+                            context.send(viewAction: .switchAccount(userID: account.userID))
+                        }
+                        .accessibilityIdentifier(A11yIdentifiers.settingsScreen.otherAccount(account.userID))
                     }
                     
                     if context.viewState.showAddAccountRow {
@@ -110,82 +125,14 @@ struct SettingsScreen: View {
         }
     }
     
-    private var switchAccountsHeader: some View {
-        ListRow(label: .plain(title: L10n.commonSwitchAccounts),
-                details: .icon(switchAccountsHeaderAccessories),
-                kind: .button {
-                    withAnimation {
-                        context.hasExpandedAccountPicker.toggle()
-                    }
-                })
-                .accessibilityValue(context.hasExpandedAccountPicker ? L10n.a11yStateExpanded : L10n.a11yStateCollapsed)
-    }
-    
-    private var switchAccountsHeaderAccessories: some View {
-        HStack(spacing: 16) {
-            if !context.hasExpandedAccountPicker {
-                HStack(spacing: 4) {
-                    StackedAvatarsView(overlap: 8,
-                                       lineWidth: 2,
-                                       shouldStackFromLast: true,
-                                       avatars: context.viewState.otherAccounts.prefix(stackedOtherAccountsLimit).map { account in
-                                           .init(url: account.userProfile.avatarURL,
-                                                 name: account.userProfile.displayName,
-                                                 contentID: account.userID,
-                                                 mediaProvider: account.mediaProvider)
-                                       },
-                                       avatarSize: .user(on: .settingsOtherAccountsStack),
-                                       mediaProvider: context.mediaProvider)
-                    
-                    if context.viewState.otherAccounts.count > stackedOtherAccountsLimit {
-                        Text("+\(context.viewState.otherAccounts.count - stackedOtherAccountsLimit)")
-                            .font(.compound.bodySM)
-                            .foregroundStyle(.compound.textPrimary)
-                    }
-                }
-            }
-            
-            CompoundIcon(\.chevronDown, size: .small, relativeTo: .compound.bodyLG)
-                .foregroundStyle(.compound.iconPrimary)
-                .padding(2)
-                .background(.compound.bgCanvasDefault, in: .circle)
-                .overlay {
-                    Circle()
-                        .strokeBorder(.compound.borderInteractiveSecondary, lineWidth: 1)
-                }
-                .rotationEffect(.degrees(context.hasExpandedAccountPicker ? 180 : 0))
-        }
-        .accessibilityHidden(true)
-    }
-    
     private var addAccountRow: some View {
         ListRow(label: .default(title: L10n.commonAddAnotherAccount,
+                                description: context.viewState.addAccountRowSubtitle,
                                 icon: \.plus),
                 kind: .navigationLink {
                     context.send(viewAction: .addAccount)
                 })
                 .accessibilityIdentifier(A11yIdentifiers.settingsScreen.addAccount)
-    }
-    
-    private func otherAccountRow(_ account: UserSessionDetails) -> some View {
-        let profile = account.userProfile
-        var title = profile.displayName ?? profile.id
-        if let emoji = profile.status.displayed?.emoji {
-            title += " \(emoji)"
-        }
-        
-        return ListRow(label: .avatar(title: title,
-                                      description: profile.displayName != nil ? profile.id : nil,
-                                      icon: LoadableAvatarImage(url: profile.avatarURL,
-                                                                name: profile.displayName,
-                                                                contentID: profile.id,
-                                                                avatarSize: .user(on: .settingsOtherAccount),
-                                                                mediaProvider: account.mediaProvider)),
-                       details: account.unreadCount > 0 ? .icon(NotificationCountBadge(count: account.unreadCount)) : nil,
-                       kind: .button {
-                           context.send(viewAction: .switchAccount(userID: account.userID))
-                       })
-                       .accessibilityIdentifier(A11yIdentifiers.settingsScreen.otherAccount(account.userID))
     }
     
     private var accountSettingsSection: some View {
@@ -409,13 +356,14 @@ struct SettingsScreen_Previews: PreviewProvider, TestablePreview {
     static let twoAccountsViewModel = makeViewModel(otherAccounts: [bob(unreadCount: 3)])
     static let twoAccountsCollapsedViewModel = makeViewModel(otherAccounts: [bob(unreadCount: 3)],
                                                              hasExpandedAccountPicker: false)
-    static let threeAccountsViewModel = makeViewModel(otherAccounts: [bob(unreadCount: 5, status: .mockHoliday),
-                                                                      account(userID: "@charlie:element.io")])
-    static let fiveAccountsCollapsedViewModel = makeViewModel(otherAccounts: [bob(unreadCount: 5, status: .mockHoliday),
-                                                                              account(userID: "@charlie:element.io"),
-                                                                              account(userID: "@dan:matrix.org", displayName: "Dan"),
-                                                                              account(userID: "@eve:example.com", displayName: "Eve")],
+    static let fourAccountsViewModel = makeViewModel(otherAccounts: Array(fiveAccountsOtherAccounts.prefix(3)))
+    static let fiveAccountsViewModel = makeViewModel(otherAccounts: fiveAccountsOtherAccounts)
+    static let fiveAccountsCollapsedViewModel = makeViewModel(otherAccounts: fiveAccountsOtherAccounts,
                                                               hasExpandedAccountPicker: false)
+    static let fiveAccountsOtherAccounts = [bob(unreadCount: 5, status: .mockHoliday),
+                                            account(userID: "@charlie:element.io"),
+                                            account(userID: "@dan:matrix.org", displayName: "Dan"),
+                                            account(userID: "@erin:matrix.org", displayName: "Erin")]
     
     static var previews: some View {
         ElementNavigationStack {
@@ -451,12 +399,20 @@ struct SettingsScreen_Previews: PreviewProvider, TestablePreview {
         .previewDisplayName("Two accounts collapsed")
         
         ElementNavigationStack {
-            SettingsScreen(context: threeAccountsViewModel.context)
+            SettingsScreen(context: fourAccountsViewModel.context)
         }
-        .snapshotPreferences(expect: threeAccountsViewModel.context.observe(\.viewState.accountProfileURL).map { $0 != nil })
-        .frame(height: 1450)
+        .snapshotPreferences(expect: fourAccountsViewModel.context.observe(\.viewState.accountProfileURL).map { $0 != nil })
+        .frame(height: 1550)
         .previewLayout(.sizeThatFits)
-        .previewDisplayName("Three accounts")
+        .previewDisplayName("Four accounts")
+        
+        ElementNavigationStack {
+            SettingsScreen(context: fiveAccountsViewModel.context)
+        }
+        .snapshotPreferences(expect: fiveAccountsViewModel.context.observe(\.viewState.accountProfileURL).map { $0 != nil })
+        .frame(height: 1550)
+        .previewLayout(.sizeThatFits)
+        .previewDisplayName("Five accounts")
         
         ElementNavigationStack {
             SettingsScreen(context: fiveAccountsCollapsedViewModel.context)

@@ -197,13 +197,13 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
     
     private func configureStateMachine() {
         stateMachine.addRoutes(event: .start, transitions: [.initial => .startScreen]) { [weak self] _ in
-            self?.showStartScreen(fromState: .initial)
+            self?.showStartScreen()
         }
         
         stateMachine.addRoutes(event: .applyProvisioningParameters, transitions: [.initial => .startScreen,
                                                                                   .startScreen => .startScreen]) { [weak self] context in
             guard let provisioningParameters = context.userInfo as? AccountProvisioningParameters else { fatalError("The authentication configuration is missing.") }
-            self?.showStartScreen(fromState: context.fromState, applying: provisioningParameters)
+            self?.showStartScreen(applying: provisioningParameters)
         }
         
         // QR Code
@@ -305,7 +305,7 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
         }
     }
     
-    private func showStartScreen(fromState: State, applying provisioningParameters: AccountProvisioningParameters? = nil) {
+    private func showStartScreen(applying provisioningParameters: AccountProvisioningParameters? = nil) {
         let mediaProvider = authenticationService.classicAppAccount.map { account in
             MediaProvider(mediaLoader: ClassicAppMediaLoader(classicAppAccount: account),
                           imageCache: .onlyInMemory,
@@ -345,8 +345,8 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
                         stateMachine.tryEvent(.selectServer(.register))
                     } // :tchap:end
                     
-                case .loginDirectlyWithOAuth(let oAuthData, let window):
-                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window)
+                case .loginDirectlyWithOAuth(let oAuthData, let window, let continuation):
+                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window, continuation: continuation)
                 case .loginDirectlyWithPassword(let loginHint):
                     stateMachine.tryEvent(.continueWithPassword, userInfo: loginHint)
                     
@@ -370,6 +370,7 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
         let stackCoordinator = NavigationStackCoordinator()
         let coordinator = QRCodeLoginScreenCoordinator(parameters: .init(mode: .login(authenticationService),
                                                                          canSignInManually: appSettings.allowOtherAccountProviders, // No need to worry about provisioning links as we hide QR login.
+                                                                         elementProAppStoreURL: appSettings.elementProAppStoreURL,
                                                                          orientationManager: appMediator.windowManager,
                                                                          appMediator: appMediator))
         coordinator.actionsPublisher.sink { [weak self] action in
@@ -449,8 +450,8 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
                 guard let self else { return }
                 
                 switch action {
-                case .continueWithOAuth(let oAuthData, let window):
-                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window)
+                case .continueWithOAuth(let oAuthData, let window, let continuation):
+                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window, continuation: continuation)
                 case .continueWithPassword:
                     stateMachine.tryEvent(.continueWithPassword)
                 }
@@ -465,13 +466,16 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
     /// **Note:** We have intentionally excluded this presentation from the state machine as it doesn't mutate our navigation stack and there
     /// isn't a robust way to detect why the user returned to the app when the MAS URL directly opens an external app for authentication without
     /// presenting a web authentication session.
-    private func showOAuthAuthentication(oAuthData: OAuthAuthorizationDataProxy, presentationAnchor: UIWindow) {
+    private func showOAuthAuthentication(oAuthData: OAuthAuthorizationDataProxy,
+                                         presentationAnchor: UIWindow,
+                                         continuation: OAuthAuthenticationPresenter.Continuation) {
         let presenter = OAuthAuthenticationPresenter(authenticationService: authenticationService,
                                                      redirectURL: appSettings.oAuthRedirectURL,
                                                      presentationAnchor: presentationAnchor,
                                                      appMediator: appMediator,
                                                      presenterHook: appHooks.oAuthAuthenticationPresenterHook,
-                                                     userIndicatorController: userIndicatorController)
+                                                     userIndicatorController: userIndicatorController,
+                                                     continuation: continuation)
         oAuthPresenter = presenter
         
         Task {

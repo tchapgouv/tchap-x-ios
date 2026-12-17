@@ -25,6 +25,7 @@
 "a11y_jump_to_bottom" = "맨 아래로 이동";
 "a11y_jump_to_unread" = "읽지 않은 항목으로 이동";
 "a11y_jump_to_unread_messages" = "Jump to first unread message";
+"a11y_link" = "Link";
 "a11y_notifications_mentions_only" = "멘션만";
 "a11y_notifications_muted" = "음소거함";
 "a11y_notifications_new_mentions" = "새로운 언급";
@@ -52,6 +53,7 @@
 "a11y_remove_reaction" = "반응 제거: %1$@";
 "a11y_remove_reaction_with" = "%1$@ 반응을 제거하세요";
 "a11y_send_files" = "파일 보내기";
+"a11y_send_sticker" = "Send sticker: %1$@";
 "a11y_sender_location" = "발신자 위치";
 "a11y_session_verification_time_limited_action_required" = "제한 시간 내 인증이 필요합니다.1분 안에 확인해 주세요.";
 "a11y_settings_with_required_action" = "설정,조치 필요";
@@ -62,6 +64,7 @@
 "a11y_state_collapsed" = "Collapsed";
 "a11y_state_expanded" = "Expanded";
 "a11y_status" = "Status";
+"a11y_timeline_jumped_to_bottom" = "Jumped to newest message";
 "a11y_tombstoned_room" = "묘비 방";
 "a11y_user_menu" = "사용자 메뉴";
 "a11y_video_preview" = "Video preview";
@@ -151,7 +154,7 @@
 "action_not_now" = "나중에";
 "action_ok" = "확인";
 "action_open_context_menu" = "컨텍스트 메뉴 열기";
-"action_open_settings" = "다음";
+"action_open_settings" = "설정";
 "action_open_with" = "다음으로 열기";
 "action_pin" = "고정";
 "action_quick_reply" = "빠른 답장";
@@ -195,6 +198,7 @@
 "action_tap_for_options" = "옵션을 보려면 탭하세요";
 "action_translate" = "번역";
 "action_try_again" = "다시 시도하기";
+"action_undo" = "Undo";
 "action_unpin" = "고정 해제";
 "action_video_call" = "Video call";
 "action_view" = "보기";
@@ -269,6 +273,7 @@
 "common_file" = "파일";
 "common_file_deleted" = "파일 삭제됨";
 "common_file_saved" = "파일 저장됨";
+"common_forever" = "Forever";
 "common_forward_message" = "메시지 전달";
 "common_forward_to" = "Forward to";
 "common_frequently_used" = "자주 사용되는";
@@ -282,6 +287,7 @@
 "common_leaving_room" = "방을 떠나는 중";
 "common_leaving_space" = "스페이스 떠나는 중";
 "common_line_copied_to_clipboard" = "줄이 클립보드에 복사되었습니다.";
+"common_link" = "Link";
 "common_link_copied_to_clipboard" = "링크가 클립보드에 복사됨";
 "common_link_new_device" = "새 기기 연결";
 "common_live_location" = "실시간 위치";
@@ -378,6 +384,7 @@
 "common_spoiler" = "Spoiler";
 "common_starting_chat" = "채팅 시작 중…";
 "common_sticker" = "스티커";
+"common_stickers" = "Stickers";
 "common_success" = "성공";
 "common_suggested" = "공유된 스페이스";
 "common_suggestions" = "제안";
@@ -540,7 +547,7 @@
 "notification_mentioned_you_body" = "당신을 언급했습니다: %1$@";
 "notification_reaction_body" = "%1$@로 반응함";
 "notification_received_while_offline_ios" = "오프라인 상태일 때 하나 이상의 알림을 받았습니다.";
-"notification_room_action_mark_as_read" = "읽음으로 표시";
+"notification_room_action_mark_as_read" = "Mark as read";
 "notification_room_action_quick_reply" = "빠른 답장";
 "notification_room_invite_body" = "방에 초대받음";
 "notification_room_invite_body_with_sender" = "%1$@ 가 당신을 이 방에 초대했습니다";
@@ -585,7 +592,7 @@
 "rich_text_editor_quote" = "인용 전환";
 "rich_text_editor_remove_link" = "링크 제거";
 "rich_text_editor_unindent" = "들여쓰기 취소";
-"rich_text_editor_url_placeholder" = "링크";
+"rich_text_editor_url_placeholder" = "Link";
 "screen_account_provider_signin_title" = "%@에 로그인합니다";
 "screen_advanced_settings_element_call_base_url" = "사용자 정의 요소 호출 베이스 URL";
 "screen_advanced_settings_element_call_base_url_description" = "Element Call에 대한 사용자 지정 기본 URL을 설정하세요.";
@@ -847,7 +854,7 @@
 "screen_encryption_reset_no_options_title" = "You need to reset your digital identity";
 "screen_encryption_reset_subtitle" = "If you don’t have access to any other verified devices and you don’t have your recovery key, then you’ll need to reset your digital identity to continue using the app.";
 "screen_encryption_reset_title" = "확인할 수 없나요? 디지털 신원을 재설정해야 합니다.";
-"screen_home_tab_chats" = "채팅";
+"screen_home_tab_chats" = "Chats";
 "screen_home_tab_search" = "Search";
 "screen_home_tab_spaces" = "스페이스";
 "screen_identity_confirmation_cannot_confirm" = "확인할 수 없나요?";
@@ -945,6 +952,8 @@
 "screen_labs_enable_gallery_description" = "Send multiple images or videos in one go. Stable on mobile, but not yet supported by web.";
 "screen_labs_enable_knocking" = "Ask to join";
 "screen_labs_enable_knocking_description" = "Users can request access to a room that is not open for anyone to join. Stable on mobile, web implementation exists but is experimental.";
+"screen_labs_enable_native_calls" = "Enable native Element Call";
+"screen_labs_enable_native_calls_description_ios" = "Get the latest calling features and an updated interface developed specifically for iOS.";
 "screen_labs_enable_threads" = "스레드 답글 활성화";
 "screen_labs_enable_threads_description" = "이 변경 사항을 적용하려면 앱을 다시 시작해야 합니다.";
 "screen_labs_header_description" = "개발 중인 최신 아이디어들을 미리 체험해 보세요. 이 기능들은 아직 완성되지 않았으므로 불안정할 수 있으며, 언제든 변경될 수 있습니다.";
@@ -1028,6 +1037,12 @@
 "screen_media_details_uploaded_on" = "에 업로드됨";
 "screen_media_picker_error_failed_selection" = "미디어 선택에 실패했습니다. 다시 시도해 주세요.";
 "screen_media_upload_preview_a11y_draw" = "Draw";
+"screen_media_upload_preview_a11y_markup_blur" = "Blur";
+"screen_media_upload_preview_a11y_markup_color" = "Pick a colour";
+"screen_media_upload_preview_a11y_markup_open" = "Draw on image";
+"screen_media_upload_preview_a11y_markup_pen_regular" = "Regular pen";
+"screen_media_upload_preview_a11y_markup_pen_thick" = "Thick pen";
+"screen_media_upload_preview_a11y_markup_pen_thin" = "Thin pen";
 "screen_media_upload_preview_caption_warning" = "캡션은 오래된 앱을 사용하는 사용자에게 표시되지 않을 수 있습니다.";
 "screen_media_upload_preview_change_video_quality_prompt" = "비디오 업로드 품질을 변경하려면 탭하세요";
 "screen_media_upload_preview_error_could_not_be_uploaded" = "파일을 업로드할 수 없습니다.";
@@ -1047,7 +1062,7 @@
 "screen_missing_key_backup_step_4" = "안내에 따라 키 저장소를 활성화해 주세요";
 "screen_missing_key_backup_step_5" = "%1$@(으)로 돌아가기";
 "screen_missing_key_backup_title" = "%1$@(으)로 진행하기 전에 키 저장소를 활성화해 주세요.";
-"screen_moderation_and_safety_invites_heading" = "Invites";
+"screen_moderation_and_safety_invites_heading" = "초대";
 "screen_moderation_and_safety_other_users_heading" = "Other users";
 "screen_moderation_and_safety_share_presence_heading" = "Your appearance";
 "screen_multi_account_announcement_action" = "Add account";
@@ -1315,6 +1330,7 @@
 "screen_room_details_leave_conversation_title" = "대화에서 나가기";
 "screen_room_details_leave_room_title" = "방 떠나기";
 "screen_room_details_media_gallery_title" = "미디어 및 파일";
+"screen_room_details_message_retention_title" = "Message retention";
 "screen_room_details_notification_mode_custom" = "맞춤형";
 "screen_room_details_notification_mode_default" = "기본값";
 "screen_room_details_notification_title" = "알림";
@@ -1459,8 +1475,8 @@
 "screen_roomlist_filter_unreads" = "읽지 않은 항목";
 "screen_roomlist_filter_unreads_empty_state_title" = "축하합니다!\n읽지 않은 메시지가 없습니다!";
 "screen_roomlist_knock_event_sent_description" = "가입 요청이 전송되었습니다";
-"screen_roomlist_main_space_title" = "채팅";
-"screen_roomlist_mark_as_read" = "읽음으로 표시";
+"screen_roomlist_main_space_title" = "Chats";
+"screen_roomlist_mark_as_read" = "Mark as read";
 "screen_roomlist_mark_as_unread" = "읽지 않음으로 표시";
 "screen_roomlist_tombstoned_room_description" = "이 방이 업그레이드되었습니다";
 "screen_roomlist_your_spaces" = "내 스페이스";

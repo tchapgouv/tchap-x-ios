@@ -22,7 +22,7 @@ struct MediaLoaderTests {
     @Test
     func mediaRequestCoalescing() async throws {
         let mediaLoadingClient = ClientSDKMock()
-        mediaLoadingClient.getMediaContentMediaSourceReturnValue = Data()
+        mediaLoadingClient.getMediaContentMediaSourceProgressWatcherReturnValue = Data()
         let mediaLoader = MediaLoader(client: mediaLoadingClient)
         
         let mediaSource = try MediaSourceProxy(url: .mockMXCFile, mimeType: nil)
@@ -31,7 +31,7 @@ struct MediaLoaderTests {
             _ = try await mediaLoader.loadMediaContentForSource(mediaSource)
         }
         
-        #expect(mediaLoadingClient.getMediaContentMediaSourceCallsCount == 10)
+        #expect(mediaLoadingClient.getMediaContentMediaSourceProgressWatcherCallsCount == 10)
     }
     
     @Test

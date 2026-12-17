@@ -18,7 +18,6 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
     private let availableSessionsPublisher: CurrentValuePublisher<[UserSessionDetails], Never>
     private let spaceFilterSubject: CurrentValueSubject<SpaceServiceFilter?, Never>
     private let analyticsService: AnalyticsServiceProtocol
-    private let bugReportService: BugReportServiceProtocol
     private let userSettings: UserSettings
     private let userIndicatorController: UserIndicatorControllerProtocol
     
@@ -39,7 +38,6 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         self.userSession = userSession
         self.availableSessionsPublisher = availableSessionsPublisher
         self.analyticsService = analyticsService
-        self.bugReportService = bugReportService
         userSettings = userSession.userSettings
         self.userIndicatorController = userIndicatorController
         
@@ -60,6 +58,10 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         userSession.clientProxy.userProfilePublisher
             .receive(on: DispatchQueue.main)
             .weakAssign(to: \.state.userProfile, on: self)
+            .store(in: &cancellables)
+        
+        availableSessionsPublisher
+            .weakAssign(to: \.state.availableSessions, on: self)
             .store(in: &cancellables)
         
         userSession.sessionSecurityStatePublisher
@@ -144,6 +146,14 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             }
             .store(in: &cancellables)
         
+        availableSessionsPublisher
+            .combineLatest(userSettings.app.hasSeenMultiAccountGestureBannerPublisher)
+            .map { sessions, hasSeenMultiAccountGestureBanner in sessions.count > 1 && !hasSeenMultiAccountGestureBanner }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .weakAssign(to: \.state.shouldShowMultiAccountGestureBanner, on: self)
+            .store(in: &cancellables)
+        
         userSession.clientProxy.hideInviteAvatarsPublisher
             .removeDuplicates()
             .receive(on: DispatchQueue.main)
@@ -222,8 +232,11 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             Task { await leaveRoom(roomID: roomIdentifier) }
         case .reportRoom(let roomIdentifier):
             actionsSubject.send(.presentReportRoom(roomIdentifier: roomIdentifier))
-        case .showSettings:
+        case .avatarAction(.showSettings):
             actionsSubject.send(.presentSettingsScreen)
+        case .avatarAction(.switchAccount(let userID)):
+            userSettings.app.hasSeenMultiAccountGestureBanner = true
+            actionsSubject.send(.switchAccount(userID: userID))
         case .setupRecovery, .confirmRecoveryKey:
             actionsSubject.send(.presentRecoveryKeyScreen)
         case .resetEncryption:
@@ -232,6 +245,8 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             state.securityBannerMode = .dismissed
         case .dismissNewSoundBanner:
             userSettings.app.hasSeenNewSoundBanner = true
+        case .dismissMultiAccountGestureBanner:
+            userSettings.app.hasSeenMultiAccountGestureBanner = true
         case .screenAppeared:
             // Use a task otherwise the presentation isn't animated.
             Task { presentMultiAccountAnnouncementIfNeeded() }
@@ -312,8 +327,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
         }
     }
     
-    // perphery: ignore - used in release mode
-    func presentCrashedLastRunAlert() {
+    private func presentCrashedLastRunAlert() {
         guard userSettings.account.bugReportRageshakeConfiguration.publisher.value.isEnabled else { return }
         
         // Delay setting the alert otherwise it automatically gets dismissed. Same as the force logout one.
@@ -470,6 +484,7 @@ class HomeScreenViewModel: HomeScreenViewModelType, HomeScreenViewModelProtocol 
             if !roomProxy.infoPublisher.value.isDM {
                 if case let .success(ownMember) = await roomProxy.getMember(userID: roomProxy.ownUserID),
                    ownMember.role.isOwner {
+                    // Manually check that the room's members are up to date before continuing.
                     await roomProxy.updateMembers()
                     var isLastOwner = true
                     for member in roomProxy.membersPublisher.value where member.userID != roomProxy.ownUserID && member.membership == .join {

@@ -19,7 +19,6 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
     private let stateMachine: AppCoordinatorStateMachine
     private let navigationRootCoordinator: NavigationRootCoordinator
     private let userSessionManager: UserSessionManagerProtocol
-    // periphery:ignore - retaining purpose
     private let targetConfiguration: Target.ConfigurationResult
     private let appMediator: AppMediator
     private let appSettings: AppSettings
@@ -27,7 +26,6 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
     private let userIndicatorController: UserIndicatorControllerProtocol
     
     private let appDelegate: AppDelegate
-    private let appHooks: AppHooks
     private let bugReportService: BugReportServiceProtocol
     private let elementCallManager: ElementCallManagerProtocol
     
@@ -42,8 +40,6 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
     
     private let rootFlowCoordinator: RootFlowCoordinator
     private let appLockFlowCoordinator: AppLockFlowCoordinator
-    // periphery:ignore - used to avoid deallocation
-    private var appLockSetupFlowCoordinator: AppLockSetupFlowCoordinator?
     
     private var appDelegateObserver: AnyCancellable?
     /// Becomes `true` once the app is no longer waiting on a session restore, whatever the outcome.
@@ -100,7 +96,6 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         let previousVersion = appSettings.lastVersionLaunched.flatMap(Version.init)
         
         self.appDelegate = appDelegate
-        self.appHooks = appHooks
         
         appRouteURLParser = AppRouteURLParser(appSettings: appSettings)
         
@@ -143,7 +138,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
                                                 liveLocationManager: LiveLocationManager(appSettings: appSettings),
                                                 elementCallManager: elementCallManager,
                                                 sessionVerificationManager: sessionVerificationManager,
-                                                userSessionMigrator: UserSessionMigrator(newVersion: currentVersion, oldAppVersion: previousVersion, appSettings: appSettings, appMediator: appMediator),
+                                                userSessionMigrator: UserSessionMigrator(newVersion: currentVersion, oldAppVersion: previousVersion, appSettings: appSettings),
                                                 signposter: analyticsService.signpost)
         
         let appLockService = AppLockService(keychainController: keychainController, appSettings: appSettings)
@@ -331,8 +326,10 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
                 }
                 
                 do {
-                    try handleAppRoute(.share(payload.withDefaultTemporaryDirectory()),
-                                       windowType: windowType)
+                    let shareRoute = try AppRoute.share(payload.withDefaultTemporaryDirectory())
+                    let animated = appMediator.appState == .active
+                    // A share made from a suggestion goes to the account its room was used with.
+                    Task { await handleAppRoute(shareRoute, userID: payload.userID, awaitsRoom: false, windowType: windowType, animated: animated) }
                 } catch {
                     MXLog.error("Failed moving payload out of the app group container: \(error)")
                 }
@@ -406,7 +403,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
         }
         
         let animated = appMediator.appState == .active
-        Task { await handleAppRoute(appRoute, userID: receiverID, awaitsRoom: isInvite, windowType: nil, animated: animated) }
+        Task { await handleAppRoute(appRoute, userID: receiverID, awaitsRoom: true, windowType: nil, animated: animated) }
     }
     
     func handleInlineReply(_ service: NotificationManagerProtocol, content: UNNotificationContent, replyText: String) async {
@@ -472,6 +469,11 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
                     MXLog.error("Failed moving custom notification sounds: \(error)")
                 }
             }
+        }
+        
+        if oldVersion < Version(26, 11, 3) {
+            MXLog.info("Migrating to version 26.11.3, carrying the link previews setting over.")
+            appSettings.migrateLinkPreviewsSetting()
         }
     }
     

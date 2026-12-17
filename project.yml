@@ -9,6 +9,7 @@ fileGroups:
 - app.yml
 
 options:
+  projectFileFormat: xcproj
   groupSortPosition: bottom
   createIntermediateGroups: true
   deploymentTarget:
@@ -51,7 +52,7 @@ settings:
   ENABLE_BITCODE: false
   APP_NAME: ElementX
   KEYCHAIN_ACCESS_GROUP_IDENTIFIER: "$(DEVELOPMENT_TEAM).$(BASE_BUNDLE_IDENTIFIER)"
-  MARKETING_VERSION: 26.12.0
+  MARKETING_VERSION: 26.12.3
   CURRENT_PROJECT_VERSION: 1
   SUPPORTS_MACCATALYST: false
   ARCHS: arm64
@@ -74,6 +75,7 @@ include:
 packages:
   # Element/Matrix dependencies
   MatrixRustSDK:
+<<<<<<< HEAD
 #    url: https://github.com/element-hq/matrix-rust-components-swift
 #    exactVersion: 26.12.02
 #
@@ -84,23 +86,33 @@ packages:
     exactVersion: 26.12.02-main-ios
 # Use the local version of Tchap Matrix-rust-SDK
 #    path: ../matrix-rust-sdk-tchap/matrix-rust-components-swift
+=======
+    url: https://github.com/element-hq/matrix-rust-components-swift
+    exactVersion: 26.12.17
+    # path: ../matrix-rust-sdk
+>>>>>>> release/26.12.3
   Compound:
     path: compound-ios
   BuildExtensions:
     path: Components/BuildExtensions
   AnalyticsEvents:
     url: https://github.com/matrix-org/matrix-analytics-events
-    exactVersion: 0.38.0
+    exactVersion: 0.39.0
     # path: ../matrix-analytics-events
   EmbeddedElementCall:
     url: https://github.com/element-hq/element-call-swift # WebView implementation
-    exactVersion: 0.28.2
+    exactVersion: 0.30.2
   ElementCall:
+<<<<<<< HEAD
 #    url: https://github.com/element-hq/element-call-ios # Native implementation
 #    exactVersion: 0.3.0
     url: https://github.com/tchapgouv/element-call-ios
     revision: 211ec809c08238eb37a209c3fc3e1780867d228e
 # Use the local version of Tchap element-call-ios
+=======
+    url: https://github.com/element-hq/element-call-ios # Native implementation
+    exactVersion: 0.3.1
+>>>>>>> release/26.12.3
     # path: ../element-call-ios
   Emojibase:
     url: https://github.com/matrix-org/emojibase-bindings
@@ -125,7 +137,7 @@ packages:
     exactVersion: 1.1.7
   Collections:
     url: https://github.com/apple/swift-collections
-    exactVersion: 1.7.6
+    exactVersion: 1.7.7
   DeviceKit:
     url: https://github.com/devicekit/DeviceKit
     exactVersion: 5.10.0
@@ -143,7 +155,7 @@ packages:
     exactVersion: 4.2.2
   Kingfisher:
     url: https://github.com/onevcat/Kingfisher
-    exactVersion: 8.15.0
+    exactVersion: 8.17.1
   KZFileWatchers:
     url: https://github.com/krzysztofzablocki/KZFileWatchers
     exactVersion: 1.2.0
@@ -158,13 +170,13 @@ packages:
     exactVersion: 3.1.1
   MapLibre:
     url: https://github.com/maplibre/maplibre-gl-native-distribution
-    exactVersion: 7.0.0
+    exactVersion: 7.1.0
   PostHog:
     url: https://github.com/PostHog/posthog-ios
-    exactVersion: 3.94.3
+    exactVersion: 3.98.2
   Sentry:
     url: https://github.com/getsentry/sentry-apple-binaries
-    exactVersion: 9.33.0
+    exactVersion: 9.36.1
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.7
@@ -173,7 +185,7 @@ packages:
     exactVersion: 3.5.5
   SwiftSoup:
     url: https://github.com/scinfu/SwiftSoup.git
-    exactVersion: 2.14.3
+    exactVersion: 2.14.8
   SwiftState:
     url: https://github.com/ReactKit/SwiftState
     exactVersion: 6.0.1

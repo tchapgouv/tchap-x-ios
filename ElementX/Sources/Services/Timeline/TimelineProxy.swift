@@ -354,7 +354,7 @@ final class TimelineProxy: TimelineProxyProtocol {
                                                               mentions: nil,
                                                               inReplyTo: nil),
                                                 thumbnailSource: .file(filename: thumbnailURL.path(percentEncoded: false)),
-                                                imageInfo: imageInfo)
+                                                imageInfo: imageInfo.rustValue)
             
             requestHandle(handle)
             
@@ -561,6 +561,19 @@ final class TimelineProxy: TimelineProxyProtocol {
     }
     
     // MARK: - Polls
+    
+    func sendSticker(_ image: ImagePack.Image) async -> Result<Void, TimelineProxyError> {
+        MXLog.info("Sending sticker")
+        
+        do {
+            _ = try await timeline.sendSticker(body: image.body, url: image.mediaSource.url.absoluteString, info: image.info?.rustValue)
+            MXLog.info("Finished sending sticker")
+            return .success(())
+        } catch {
+            MXLog.error("Failed sending sticker with error: \(error)")
+            return .failure(.sdkError(error))
+        }
+    }
     
     func createPoll(question: String, answers: [String], maxSelections: Int,
                     pollKind: Poll.Kind) async -> Result<Void, TimelineProxyError> {

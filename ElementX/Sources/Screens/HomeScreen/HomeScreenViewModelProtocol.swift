@@ -12,10 +12,13 @@ protocol HomeScreenViewModelProtocol {
     var actions: AnyPublisher<HomeScreenViewModelAction, Never> { get }
     
     var context: HomeScreenViewModelType.Context { get }
+<<<<<<< HEAD
     
     // periphery: ignore - used in release mode
     func presentCrashedLastRunAlert()
 
     // Tchap: Space default action is now conversation filtering
     func selectFilter(_ filter: SpaceServiceFilter?)
+=======
+>>>>>>> release/26.12.3
 }

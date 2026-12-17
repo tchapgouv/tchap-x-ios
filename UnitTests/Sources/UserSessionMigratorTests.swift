@@ -9,7 +9,6 @@
 import Testing
 import Version
 
-@MainActor
 struct UserSessionMigratorTests {
     var clientProxy: ClientProxyMock!
     var userSession: UserSessionMock!
@@ -24,7 +23,6 @@ struct UserSessionMigratorTests {
         await migrator.migrate(userSession)
         
         // Then it should be migrated and marked as migrated to 27.1.2.
-        #expect(clientProxy.optimizeStoresCalled)
         #expect(userSession.userSettings.account.lastVersionMigrated == "27.1.2")
     }
     
@@ -37,7 +35,6 @@ struct UserSessionMigratorTests {
         await migrator.migrate(userSession)
         
         // Then it should be migrated from 26.10.4 and marked as migrated to 26.11.2.
-        #expect(clientProxy.optimizeStoresCalled)
         #expect(userSession.userSettings.account.lastVersionMigrated == "26.11.2")
     }
     
@@ -50,7 +47,6 @@ struct UserSessionMigratorTests {
         await migrator.migrate(userSession)
         
         // Then nothing should be migrated and the account should still have no migrated version.
-        #expect(!clientProxy.optimizeStoresCalled)
         #expect(userSession.userSettings.account.lastVersionMigrated == nil)
     }
     
@@ -63,7 +59,6 @@ struct UserSessionMigratorTests {
         await migrator.migrate(userSession)
         
         // Then nothing should be migrated.
-        #expect(!clientProxy.optimizeStoresCalled)
     }
     
     @Test("Marking an account as migrated stores the new version")
@@ -82,14 +77,12 @@ struct UserSessionMigratorTests {
     
     mutating func setupMigrator(newVersion: Version = Version(26, 11, 2), oldAppVersion: Version?, lastAccountVersionMigrated: String?) {
         clientProxy = ClientProxyMock(.init())
-        clientProxy.optimizeStoresReturnValue = .success(())
         
         userSession = UserSessionMock(.init(clientProxy: clientProxy))
         userSession.userSettings.account.lastVersionMigrated = lastAccountVersionMigrated
         
         migrator = UserSessionMigrator(newVersion: newVersion,
                                        oldAppVersion: oldAppVersion,
-                                       appSettings: .volatile(),
-                                       appMediator: AppMediatorMock(.init()))
+                                       appSettings: .volatile())
     }
 }

@@ -9,6 +9,7 @@ let package = Package(
         .library(name: "Compound", targets: ["Compound"])
     ],
     dependencies: [
+<<<<<<< HEAD
 // Use the Github hosted version of Tchap Compound-design--tokens
 //      .package(url: "https://github.com/element-hq/compound-design-tokens", exact: "11.3.1"),
         .package(url: "https://github.com/tchapgouv/compound-design-tokens", revision: "78340dddf04ca6e8e4aa2d1a5a1554f4dffda416"),
@@ -16,6 +17,12 @@ let package = Package(
 //        .package(path: "../../tchap-x-compound/compound-design-tokens"),
         .package(url: "https://github.com/siteline/SwiftUI-Introspect", from: "27.1.0"),
         .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", from: "7.0.0"),
+=======
+        .package(url: "https://github.com/element-hq/compound-design-tokens", exact: "11.3.1"),
+        // .package(path: "../../compound-design-tokens"),
+        .package(url: "https://github.com/siteline/SwiftUI-Introspect", exact: "27.2.0"),
+        .package(url: "https://github.com/SFSafeSymbols/SFSafeSymbols", exact: "7.0.0"),
+>>>>>>> release/26.12.3
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing", exact: "1.19.7")
     ],
     targets: [

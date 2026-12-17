@@ -14,12 +14,14 @@ import Combine
 @testable import TchapX_Production
 #else
 @testable import ElementX
+<<<<<<< HEAD
 #endif
 import MatrixRustSDKMocks
+=======
+>>>>>>> release/26.12.3
 import NotificationCenter
 import Testing
 
-@MainActor
 final class NotificationManagerTests {
     var notificationManager: NotificationManager!
     private var notificationCenter: UserNotificationCenterMock!

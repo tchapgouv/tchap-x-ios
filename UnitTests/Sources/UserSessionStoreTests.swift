@@ -17,7 +17,6 @@ import MatrixRustSDK
 import MatrixRustSDKMocks
 import Testing
 
-@MainActor
 struct UserSessionStoreTests {
     let keychainController = KeychainControllerMock(.init())
     let clientFactory = ClientFactoryMock(.init())
@@ -35,14 +34,6 @@ struct UserSessionStoreTests {
     }
     
     // MARK: - Accessors
-    
-    @Test("The store has sessions once credentials are stored")
-    func hasSessions() {
-        #expect(!store.hasSessions)
-        
-        keychainController.restorationTokensReturnValue = [makeCredentials(sessionDirectories: .init())]
-        #expect(store.hasSessions)
-    }
     
     @Test("The user IDs come from the stored credentials")
     func userIDs() {

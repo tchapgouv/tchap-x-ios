@@ -6,15 +6,25 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
-import Foundation
-import LinkPresentation
+import SwiftUI
 
 struct LinkMetadataProviderItem {
-    let metadata: LPLinkMetadata?
+    let metadata: LinkMetadata?
+}
+
+/// The details shown in a link preview.
+struct LinkMetadata {
+    var siteName: String?
+    let title: String?
+    var description: String?
+    let image: UIImage?
+    var icon: UIImage?
 }
 
 protocol LinkMetadataProviderProtocol {
     var metadataItems: [URL: LinkMetadataProviderItem] { get }
+    /// Links without a preview, which aren't fetched again.
+    var failedURLs: Set<URL> { get }
     
-    func fetchMetadataFor(url: URL) async -> Result<LinkMetadataProviderItem, Error>
+    func fetchMetadataFor(url: URL, mode: LinkPreviewMode) async -> Result<LinkMetadataProviderItem, Error>
 }

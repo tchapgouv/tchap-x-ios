@@ -12,6 +12,7 @@ import SwiftState
 
 enum SpacesTabFlowCoordinatorAction {
     case showSettings
+    case switchAccount(userID: String)
     case verifyUser(userID: String)
     case selectFilter(SpaceServiceFilter?) // Tchap: Space default action is now conversation filtering
 }
@@ -147,6 +148,7 @@ class SpacesTabFlowCoordinator: FlowCoordinatorProtocol {
     
     private func presentSpacesScreen() {
         let parameters = SpacesScreenCoordinatorParameters(userSession: userSession,
+                                                           availableSessionsPublisher: flowParameters.availableSessionsPublisher,
                                                            selectedSpacePublisher: selectedSpaceSubject.asCurrentValuePublisher(),
                                                            userIndicatorController: flowParameters.userIndicatorController)
         let coordinator = SpacesScreenCoordinator(parameters: parameters)
@@ -158,6 +160,8 @@ class SpacesTabFlowCoordinator: FlowCoordinatorProtocol {
                     stateMachine.tryEvent(.selectSpace, userInfo: spaceRoomListProxy)
                 case .showSettings:
                     actionsSubject.send(.showSettings)
+                case .switchAccount(let userID):
+                    actionsSubject.send(.switchAccount(userID: userID))
                 case .showCreateSpace:
                     stateMachine.tryEvent(.startCreateSpaceFlow)
                 case .selectFilter(let filter): // Tchap: Space default action is now conversation filtering

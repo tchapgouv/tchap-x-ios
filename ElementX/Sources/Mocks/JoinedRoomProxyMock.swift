@@ -23,6 +23,7 @@ struct JoinedRoomProxyMockConfiguration {
     var isDirect = false
     var isSpace = false
     var isEncrypted = true
+    var isEncryptionStateKnown = true
     var hasOngoingCall = true
     var activeRoomCallParticipants: [String] = []
     var canonicalAlias: String?
@@ -68,6 +69,7 @@ extension JoinedRoomProxyMock {
         knockRequestsStatePublisher = CurrentValueSubject(configuration.knockRequestsState).asCurrentValuePublisher()
         typingMembersPublisher = CurrentValueSubject([]).asCurrentValuePublisher()
         identityStatusChangesPublisher = CurrentValueSubject([]).asCurrentValuePublisher()
+        effectiveRetentionMaxLifetimePublisher = CurrentValueSubject(nil).asCurrentValuePublisher()
         
         makeLiveLocationServiceReturnValue = RoomLiveLocationServiceMock(.init())
         
@@ -128,8 +130,8 @@ extension JoinedRoomProxyMock {
         
         elementCallWidgetDriverDeviceIDReturnValue = widgetDriver
         
-        matrixToPermalinkReturnValue = .success(.homeDirectory)
-        matrixToEventPermalinkReturnValue = .success(.homeDirectory)
+        permalinkReturnValue = .success(.homeDirectory)
+        eventPermalinkReturnValue = .success(.homeDirectory)
         loadDraftThreadRootEventIDReturnValue = .success(nil)
         clearDraftThreadRootEventIDReturnValue = .success(())
         sendTypingNotificationIsTypingReturnValue = .success(())
@@ -150,7 +152,8 @@ extension RoomInfoProxyMock {
         self.init()
         
         id = configuration.id
-        isEncrypted = configuration.isEncrypted
+        isEncrypted = configuration.isEncryptionStateKnown && configuration.isEncrypted
+        isKnownUnencrypted = configuration.isEncryptionStateKnown && !configuration.isEncrypted
         displayName = configuration.name
         topic = configuration.topic
         avatarURL = configuration.avatarURL

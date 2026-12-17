@@ -270,14 +270,14 @@ class TimelineController: TimelineControllerProtocol {
             switch timelineItemProxy {
             case .event(let item):
                 if item.id == itemID {
-                    return item.debugInfo
+                    return item.debugInfo(roomID: roomID)
                 }
             default:
                 continue
             }
         }
         
-        return .init(model: "Unknown item", originalJSON: nil, latestEditJSON: nil)
+        return .init(roomID: roomID, eventID: itemID.eventID, model: "Unknown item", originalJSON: nil, latestEditJSON: nil)
     }
     
     func sendHandle(for itemID: TimelineItemIdentifier) -> SendHandleProxy? {
@@ -408,6 +408,16 @@ class TimelineController: TimelineControllerProtocol {
     }
     
     // MARK: - Polls
+    
+    func sendSticker(_ image: ImagePack.Image) async -> Result<Void, TimelineControllerError> {
+        switch await activeTimeline.sendSticker(image).mapError(TimelineControllerError.timelineProxyError) {
+        case .success:
+            callbacks.send(.messageSentOrEdited)
+            return .success(())
+        case .failure(let error):
+            return .failure(error)
+        }
+    }
     
     func createPoll(question: String, answers: [String], maxSelections: Int, pollKind: Poll.Kind) async -> Result<Void, TimelineControllerError> {
         switch await activeTimeline.createPoll(question: question, answers: answers, maxSelections: maxSelections, pollKind: pollKind).mapError(TimelineControllerError.timelineProxyError) {
@@ -625,13 +635,22 @@ class TimelineController: TimelineControllerProtocol {
         
         let groupName = INSpeakableString(spokenPhrase: displayName)
         
+        // The sender tells a share made from this suggestion which account the room was used with.
+        let sender = INPerson(personHandle: INPersonHandle(value: roomProxy.ownUserID, type: .unknown),
+                              nameComponents: nil,
+                              displayName: nil,
+                              image: nil,
+                              contactIdentifier: nil,
+                              customIdentifier: nil,
+                              isMe: true)
+        
         let sendMessageIntent = INSendMessageIntent(recipients: nil,
                                                     outgoingMessageType: .outgoingMessageText,
                                                     content: nil,
                                                     speakableGroupName: groupName,
                                                     conversationIdentifier: roomProxy.id,
                                                     serviceName: nil,
-                                                    sender: nil,
+                                                    sender: sender,
                                                     attachments: nil)
         
         let avatarURL: URL? = switch roomProxy.details.avatar {

@@ -233,7 +233,7 @@ struct SettingsScreenViewModelTests {
     
     @Test("With other accounts, the switch accounts section shows even while multi-account is disabled, but without the add account row")
     mutating func switchAccountsSectionWithOtherAccounts() {
-        setupViewModel(availableSessionsPublisher: .init(makeSessionDetails(userIDs: ["@me:matrix.org", "@bob:matrix.org"])))
+        setupViewModel(availableSessionsPublisher: .init(["@me:matrix.org", "@bob:matrix.org"].map(UserSessionDetails.init)))
         
         #expect(context.viewState.showSwitchAccountsSection)
         #expect(!context.viewState.showAddAccountRow)
@@ -241,22 +241,18 @@ struct SettingsScreenViewModelTests {
     
     @Test("The other accounts are every account but this one, most recently used first, kept up to date")
     mutating func otherAccounts() async throws {
-        let sessionDetails = CurrentValueSubject<[UserSessionDetails], Never>(makeSessionDetails(userIDs: ["@me:matrix.org", "@bob:matrix.org", "@alice:matrix.org"]))
-        setupViewModel(availableSessionsPublisher: sessionDetails.asCurrentValuePublisher())
+        let availableSessions = CurrentValueSubject<[UserSessionDetails], Never>(["@me:matrix.org", "@bob:matrix.org", "@alice:matrix.org"].map(UserSessionDetails.init))
+        setupViewModel(availableSessionsPublisher: availableSessions.asCurrentValuePublisher())
         #expect(context.viewState.otherAccounts.map(\.userID) == ["@bob:matrix.org", "@alice:matrix.org"])
         
         // E.g. Bob signed out.
         let deferred = deferFulfillment(context.observe(\.viewState.otherAccounts.count)) { $0 == 1 }
-        sessionDetails.send(makeSessionDetails(userIDs: ["@me:matrix.org", "@alice:matrix.org"]))
+        availableSessions.send(["@me:matrix.org", "@alice:matrix.org"].map(UserSessionDetails.init))
         try await deferred.fulfill()
         #expect(context.viewState.otherAccounts.map(\.userID) == ["@alice:matrix.org"])
     }
     
     // MARK: - Helpers
-    
-    private func makeSessionDetails(userIDs: [String]) -> [UserSessionDetails] {
-        userIDs.map { UserSessionDetails(userProfile: .init(userID: $0), unreadCount: 0, mediaProvider: MediaProviderMock(.init())) }
-    }
     
     private mutating func setupViewModel(status: UserStatus = .init(),
                                          userSettings: UserSettings = .mock(),
@@ -271,9 +267,9 @@ struct SettingsScreenViewModelTests {
     
     /// Shows the emoji picker and selects the provided emoji through its continuation.
     private func selectCustomStatusEmoji(_ emoji: String) async throws {
-        let pickerPresented = deferFulfillment(viewModel.actions) { $0.isUserStatusEmojiPicker }
+        let pickerPresented = deferFulfillment(viewModel.actions) { $0.isUserStatusExpressionPicker }
         context.send(viewAction: .userStatus(.pickCustomEmoji))
-        guard case let .userStatusEmojiPicker(continuation) = try await pickerPresented.fulfill() else {
+        guard case let .userStatusExpressionPicker(continuation) = try await pickerPresented.fulfill() else {
             Issue.record("Expected the emoji picker to be presented.")
             return
         }
@@ -285,9 +281,9 @@ struct SettingsScreenViewModelTests {
 }
 
 private extension SettingsScreenViewModelAction {
-    var isUserStatusEmojiPicker: Bool {
+    var isUserStatusExpressionPicker: Bool {
         switch self {
-        case .userStatusEmojiPicker: true
+        case .userStatusExpressionPicker: true
         default: false
         }
     }
@@ -318,5 +314,11 @@ private extension SettingsScreenViewModelAction {
         case .addAccount: true
         default: false
         }
+    }
+}
+
+private extension UserSessionDetails {
+    init(userID: String) {
+        self.init(userProfile: .init(userID: userID), unreadCount: 0, mediaProvider: MediaProviderMock(.init()))
     }
 }

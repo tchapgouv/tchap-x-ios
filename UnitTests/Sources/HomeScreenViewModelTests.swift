@@ -74,7 +74,7 @@ final class HomeScreenViewModelTests {
             }
             .store(in: &cancellables)
         
-        context.send(viewAction: .showSettings)
+        context.send(viewAction: .avatarAction(.showSettings))
         await Task.yield()
         #expect(correctResult)
     }
@@ -401,6 +401,22 @@ final class HomeScreenViewModelTests {
         #expect(userSettings.app.hasSeenNewSoundBanner)
     }
     
+    @Test("The multi-account gesture banner shows with several accounts until it's dismissed")
+    func multiAccountGestureBanner() async throws {
+        userSettings.app.hasSeenMultiAccountGestureBanner = false
+        
+        setupViewModel(otherAccountUserIDs: ["@other:client.com"])
+        let deferred = deferFulfillment(context.$viewState) { $0.shouldShowMultiAccountGestureBanner }
+        try await deferred.fulfill()
+        #expect(context.viewState.shouldShowBanner)
+        
+        context.send(viewAction: .dismissMultiAccountGestureBanner)
+        let deferredDismissal = deferFulfillment(context.$viewState) { !$0.shouldShowMultiAccountGestureBanner }
+        try await deferredDismissal.fulfill()
+        #expect(!context.viewState.shouldShowBanner)
+        #expect(userSettings.app.hasSeenMultiAccountGestureBanner)
+    }
+    
     @Test("The multi-account announcement is presented when the screen appears and marked as seen once shown")
     func multiAccountAnnouncement() async throws {
         userSettings.app.multiAccountEnabled = true
@@ -508,6 +524,19 @@ final class HomeScreenViewModelTests {
         try await deferred.fulfill()
         
         #expect(userSettings.app.hasSeenMultiAccountAnnouncement)
+    }
+    
+    @Test("Every signed in account is listed and selecting another asks to switch to it")
+    func switchAccount() async throws {
+        userSettings.app.hasSeenMultiAccountGestureBanner = false
+        
+        setupViewModel(otherAccountUserIDs: ["@other:client.com"])
+        #expect(context.viewState.availableSessions.map(\.userID) == ["@mock:client.com", "@other:client.com"])
+        
+        let deferred = deferFulfillment(viewModel.actions) { $0 == .switchAccount(userID: "@other:client.com") }
+        context.send(viewAction: .avatarAction(.switchAccount(userID: "@other:client.com")))
+        try await deferred.fulfill()
+        #expect(userSettings.app.hasSeenMultiAccountGestureBanner)
     }
     
     // MARK: - Helpers
@@ -644,12 +673,12 @@ final class HomeScreenViewModelTests {
             userSession.sessionSecurityStatePublisher = securityStatePublisher
         }
         
-        let sessionDetails = [UserSessionDetails(userSession: userSession)] + otherAccountUserIDs.map {
+        let availableSessions = [UserSessionDetails(userSession: userSession)] + otherAccountUserIDs.map {
             UserSessionDetails(userProfile: .init(userID: $0), unreadCount: 0, mediaProvider: MediaProviderMock(.init()))
         }
         
         viewModel = HomeScreenViewModel(userSession: userSession,
-                                        availableSessionsPublisher: .init(sessionDetails),
+                                        availableSessionsPublisher: .init(availableSessions),
                                         selectedRoomPublisher: CurrentValueSubject<String?, Never>(nil).asCurrentValuePublisher(),
                                         analyticsService: AnalyticsServiceMock(.init()),
                                         bugReportService: BugReportServiceMock(.init()),
@@ -694,6 +723,8 @@ extension HomeScreenViewModelAction: @MainActor @retroactive Equatable {
             true
         case (.presentSettingsScreen, .presentSettingsScreen):
             true
+        case (.switchAccount(let lhsUserID), .switchAccount(let rhsUserID)):
+            lhsUserID == rhsUserID
         case (.presentFeedbackScreen, .presentFeedbackScreen):
             true
         case (.presentStartChatScreen, .presentStartChatScreen):

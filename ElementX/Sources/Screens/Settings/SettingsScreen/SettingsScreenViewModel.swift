@@ -33,7 +33,8 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
         super.init(initialViewState: .init(deviceID: userSession.clientProxy.deviceID,
                                            userProfile: userSession.clientProxy.userProfilePublisher.value,
                                            showLinkNewDeviceButton: userSettings.app.linkNewDeviceEnabled,
-                                           showAddAccountRow: userSettings.app.multiAccountEnabled,
+                                           isMultiAccountEnabled: userSettings.app.multiAccountEnabled,
+                                           multiAccountUserSessionLimit: userSettings.app.multiAccountUserSessionLimit,
                                            showAccountDeactivation: userSession.clientProxy.canDeactivateAccount,
                                            showDeveloperOptions: userSettings.app.developerOptionsEnabled,
                                            showAnalyticsSettings: userSettings.app.canPromptForAnalytics,
@@ -52,7 +53,7 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
             .store(in: &cancellables)
         
         userSettings.app.multiAccountEnabledPublisher
-            .weakAssign(to: \.state.showAddAccountRow, on: self)
+            .weakAssign(to: \.state.isMultiAccountEnabled, on: self)
             .store(in: &cancellables)
         
         let userID = userSession.clientProxy.userID
@@ -180,8 +181,8 @@ class SettingsScreenViewModel: SettingsScreenViewModelType, SettingsScreenViewMo
 
     private var pickCustomEmojiCancellable: AnyCancellable?
     private func pickCustomEmoji() {
-        let (stream, continuation) = AsyncStream<EmojiPickerItem>.makeStream()
-        actionsSubject.send(.userStatusEmojiPicker(continuation))
+        let (stream, continuation) = AsyncStream<ExpressionPickerItem>.makeStream()
+        actionsSubject.send(.userStatusExpressionPicker(continuation))
         
         pickCustomEmojiCancellable = Task { [weak self] in
             for await case let .emoji(emoji) in stream {

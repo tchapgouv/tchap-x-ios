@@ -197,6 +197,7 @@ struct AuthenticationStartScreen: View {
                 Button(L10n.actionCancel) {
                     context.send(viewAction: .cancelAddingAccount)
                 }
+                .accessibilityIdentifier(A11yIdentifiers.authenticationStartScreen.cancel)
             }
         }
         

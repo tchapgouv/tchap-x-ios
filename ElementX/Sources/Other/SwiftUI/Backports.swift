@@ -33,6 +33,14 @@ extension View {
         }
     }
     
+    @ViewBuilder func backportContainerCornerOffset(_ edges: Edge.Set, sizeToFit: Bool = false) -> some View {
+        if #available(iOS 26, *) {
+            containerCornerOffset(edges, sizeToFit: sizeToFit)
+        } else {
+            self
+        }
+    }
+    
     @ViewBuilder func backportScrollEdgeEffectHidden() -> some View {
         if #available(iOS 26, *) {
             scrollEdgeEffectHidden()
@@ -89,13 +97,12 @@ extension View {
 
 // MARK: iOS 27.1
 
-extension GeometryProxy {
-    /// The frames of any `ReservedRegion.division`s within the geometry.
-    nonisolated func backportReservedRegionsDivision(includeInactive: Bool) -> [CGRect] {
+extension EnvironmentValues {
+    var backportToolbarVerticalEdge: HorizontalEdge? {
         if #available(iOS 27.1, *) {
-            reservedRegions(kind: .division, options: includeInactive ? .includeInactive : []).map(\.frame)
+            toolbarVerticalEdge
         } else {
-            []
+            nil
         }
     }
 }

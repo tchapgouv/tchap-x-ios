@@ -39,6 +39,7 @@ enum RoomDetailsScreenViewModelAction: Equatable {
 
 struct DMRecipientInfo {
     var member: RoomMemberDetails
+    var permalink: URL?
     var verificationState: UserIdentityVerificationState?
 }
 
@@ -76,6 +77,12 @@ struct RoomDetailsScreenViewState: BindableState {
     var reportRoomEnabled = false
     var hasImagePacks = false
     
+    var supplementarySecurityRows: AnyView?
+    
+    var hasSupplementarySecurityRows: Bool {
+        supplementarySecurityRows != nil
+    }
+    
     var canSeeKnockingRequests: Bool {
         dmRecipientInfo == nil && isKnockableRoom && (canInviteUsers || canKickUsers || canBanUsers)
     }
@@ -109,9 +116,7 @@ struct RoomDetailsScreenViewState: BindableState {
         if dmRecipientInfo == nil, canInviteUsers {
             shortcuts.append(.invite)
         }
-        if let permalink = dmRecipientInfo?.member.permalink {
-            shortcuts.append(.share(link: permalink))
-        } else if let permalink {
+        if let permalink = dmRecipientInfo?.permalink ?? permalink {
             shortcuts.append(.share(link: permalink))
         }
         return shortcuts

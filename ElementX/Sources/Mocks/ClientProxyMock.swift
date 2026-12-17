@@ -99,6 +99,7 @@ extension ClientProxyMock {
             return .success(())
         }
         joinRoomAliasReturnValue = .success(())
+        hasJoinedRoomClosure = { roomID in configuration.overrides.joinedRoomIDs.contains(roomID) }
         uploadMediaReturnValue = .failure(.sdkError(ClientProxyMockError.generic))
         loadUserProfileIfNeededReturnValue = .success(())
         setUserDisplayNameReturnValue = .failure(.sdkError(ClientProxyMockError.generic))
@@ -127,6 +128,11 @@ extension ClientProxyMock {
         resetIdentityReturnValue = .success(IdentityResetHandleSDKMock(.init()))
         
         spaceService = SpaceServiceProxyMock(configuration.spaceServiceConfiguration)
+<<<<<<< HEAD
+=======
+        linkNewDeviceServiceReturnValue = LinkNewDeviceServiceMock(.init())
+        urlPreviewForReturnValue = .success(.init(siteName: "Element", title: "Element", description: "Secure collaboration and messaging", imageURL: nil))
+>>>>>>> release/26.12.3
         
         let capabilities = HomeserverCapabilitiesProxyMock()
         capabilities.canChangeAvatarReturnValue = configuration.canChangeAvatar
@@ -182,5 +188,7 @@ extension ClientProxyMock {
         storeSizesReturnValue = .success(.init(cryptoStore: 1, stateStore: 9, eventCacheStore: 8, mediaStore: 6, searchIndex: 5))
         
         configurePresenceSendImmediatelyReturnValue = .success(())
+        
+        fetchRetentionConfigurationReturnValue = .success(())
     }
 }

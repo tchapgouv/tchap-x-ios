@@ -43,7 +43,7 @@
 			<key>NSStringFormatValueTypeKey</key>
 			<string>d</string>
 			<key>one</key>
-			<string>%1$d% procent af det samlede antal stemmer</string>
+			<string>%1$d procent af det samlede antal stemmer</string>
 			<key>other</key>
 			<string>%1$d procent af det samlede antal stemmer</string>
 		</dict>
@@ -524,6 +524,22 @@
 			<string>%1$@ + %2$d anden ønsker at deltage i dette rum</string>
 			<key>other</key>
 			<string>%1$@ + %2$d andre ønsker at deltage i dette rum</string>
+		</dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@COUNT@</string>
+	</dict>
+	<key>screen_room_select_sent_toast</key>
+	<dict>
+		<key>COUNT</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>Sent to %1$d chat</string>
+			<key>other</key>
+			<string>Sent to %1$d chats</string>
 		</dict>
 		<key>NSStringLocalizedFormatKey</key>
 		<string>%#@COUNT@</string>
