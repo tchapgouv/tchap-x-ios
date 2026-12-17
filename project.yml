@@ -75,9 +75,8 @@ include:
 packages:
   # Element/Matrix dependencies
   MatrixRustSDK:
-<<<<<<< HEAD
 #    url: https://github.com/element-hq/matrix-rust-components-swift
-#    exactVersion: 26.12.02
+#    exactVersion: 26.12.17
 #
 # Tchap
 #
@@ -86,11 +85,6 @@ packages:
     exactVersion: 26.12.02-main-ios
 # Use the local version of Tchap Matrix-rust-SDK
 #    path: ../matrix-rust-sdk-tchap/matrix-rust-components-swift
-=======
-    url: https://github.com/element-hq/matrix-rust-components-swift
-    exactVersion: 26.12.17
-    # path: ../matrix-rust-sdk
->>>>>>> release/26.12.3
   Compound:
     path: compound-ios
   BuildExtensions:
@@ -103,16 +97,11 @@ packages:
     url: https://github.com/element-hq/element-call-swift # WebView implementation
     exactVersion: 0.30.2
   ElementCall:
-<<<<<<< HEAD
 #    url: https://github.com/element-hq/element-call-ios # Native implementation
-#    exactVersion: 0.3.0
+#    exactVersion: 0.3.1
     url: https://github.com/tchapgouv/element-call-ios
     revision: 211ec809c08238eb37a209c3fc3e1780867d228e
 # Use the local version of Tchap element-call-ios
-=======
-    url: https://github.com/element-hq/element-call-ios # Native implementation
-    exactVersion: 0.3.1
->>>>>>> release/26.12.3
     # path: ../element-call-ios
   Emojibase:
     url: https://github.com/matrix-org/emojibase-bindings

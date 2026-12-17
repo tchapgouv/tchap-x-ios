@@ -104,12 +104,9 @@ struct HomeScreenViewState: BindableState {
     
     var securityBannerMode = HomeScreenSecurityBannerMode.none
     var shouldShowNewSoundBanner = false
-<<<<<<< HEAD
-    var shouldShowOfflineBanner = false // Tchap: Display banner when homeserver is unreachable
-=======
     var shouldShowMultiAccountGestureBanner = false
+    var shouldShowOfflineBanner = false // Tchap: Display banner when homeserver is unreachable
     
->>>>>>> release/26.12.3
     var rooms: [HomeScreenRoom] = []
     var roomListMode: HomeScreenRoomListMode = .awaitingCachedRooms
     
@@ -159,13 +156,9 @@ struct HomeScreenViewState: BindableState {
     }
     
     var shouldShowBanner: Bool {
-<<<<<<< HEAD
         // Tchap: Display banner when homeserver is unreachable
-//        securityBannerMode.isShown || shouldShowNewSoundBanner
-        securityBannerMode.isShown || shouldShowOfflineBanner
-=======
-        securityBannerMode.isShown || shouldShowNewSoundBanner || shouldShowMultiAccountGestureBanner
->>>>>>> release/26.12.3
+//        securityBannerMode.isShown || shouldShowNewSoundBanner || shouldShowMultiAccountGestureBanner
+        securityBannerMode.isShown || shouldShowOfflineBanner || shouldShowMultiAccountGestureBanner
     }
 
     // Tchap: Service Status url

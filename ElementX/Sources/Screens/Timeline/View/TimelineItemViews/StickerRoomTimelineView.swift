@@ -15,17 +15,11 @@ struct StickerRoomTimelineView: View {
     
     var body: some View {
         TimelineStyler(timelineItem: timelineItem) {
-<<<<<<< HEAD
             // :tchap: fix to avoid premature scan failure
 //            ContentScanningView(contentScannerService: context?.contentScannerService,
             ContentScanningView(contentScannerService: timelineItem.contentScannerServiceWhenSent(context?.contentScannerService),
-                                mediaSource: timelineItem.imageInfo.source) {
-                LoadableImage(mediaSource: timelineItem.imageInfo.source,
-=======
-            ContentScanningView(contentScannerService: context?.contentScannerService,
                                 mediaSource: timelineItem.source) {
                 LoadableImage(mediaSource: timelineItem.source,
->>>>>>> release/26.12.3
                               mediaType: .timelineItem(uniqueID: timelineItem.id.uniqueID),
                               blurhash: timelineItem.imageInfo.blurhash,
                               size: timelineItem.imageInfo.size,

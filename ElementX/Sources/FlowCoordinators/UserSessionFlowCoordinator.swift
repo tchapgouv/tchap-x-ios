@@ -275,15 +275,12 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
                     actionsSubject.send(.verifyUser(userID: userID))
                 case .showSettings:
                     stateMachine.tryEvent(.showSettingsScreen)
-<<<<<<< HEAD
-                case .selectFilter(let filter): // Tchap: Space default action is now conversation filtering
-                    navigationTabCoordinator.selectedTab = .chats
-                    chatsTabFlowCoordinator.selectFilter(filter)
-=======
                 case .switchAccount(let userID):
                     // Disable animations to stop a weird toolbar transition right next to the interaction.
                     actionsSubject.send(.switchAccount(userID: userID, animated: false))
->>>>>>> release/26.12.3
+                case .selectFilter(let filter): // Tchap: Space default action is now conversation filtering
+                    navigationTabCoordinator.selectedTab = .chats
+                    chatsTabFlowCoordinator.selectFilter(filter)
                 }
             }
             .store(in: &cancellables)

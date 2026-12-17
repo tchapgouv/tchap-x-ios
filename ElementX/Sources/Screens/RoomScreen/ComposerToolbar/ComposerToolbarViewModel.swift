@@ -686,15 +686,10 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     
     private func parseUserMentionsMarkdown(_ text: String, callback: (NSRange, URL) -> Void) {
         // Define the regex pattern
-<<<<<<< HEAD
         // Tchap: handle Tchap permalinks
-//        let pattern = "\\[(.*?)\\]\\(https://matrix\\.to/#/(@.*?)\\)"
-        let pattern = "\\[(.*?)\\]\\(https://tchap\\.gouv\\.fr/#/(@.*?)\\)"
+ //       let pattern = "\\[(.*?)\\]\\((https://matrix\\.to/#/@.*?|matrix:u/.*?)\\)"
+        let pattern = "\\[(.*?)\\]\\((https://tchap\\.gouv/#/@.*?|tchap:u/.*?)\\)"
 
-=======
-        let pattern = "\\[(.*?)\\]\\((https://matrix\\.to/#/@.*?|matrix:u/.*?)\\)"
-        
->>>>>>> release/26.12.3
         // Create the regex
         guard let regex = try? NSRegularExpression(pattern: pattern, options: []) else {
             return
@@ -712,18 +707,9 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
             let urlRange = match.range(at: 2)
             let fullRange = match.range(at: 0)
             
-<<<<<<< HEAD
-            let userID = nsText.substring(with: userIDRange)
-            // Tchap: handfle Tchap permalinks
-//            let fullURLString = "https://matrix.to/#/\(userID)"
-            let fullURLString = "\(TchapPermalinks.TCHAP_PERMALINK_BASE_URL)\(userID)"
-
-            if let url = URL(string: fullURLString) {
-=======
             let urlString = nsText.substring(with: urlRange)
             
             if let url = URL(string: urlString) {
->>>>>>> release/26.12.3
                 callback(fullRange, url)
             }
         }

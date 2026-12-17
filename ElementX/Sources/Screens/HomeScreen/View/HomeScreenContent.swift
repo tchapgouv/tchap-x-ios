@@ -123,26 +123,19 @@ struct HomeScreenContent: View {
                 if context.viewState.shouldShowFilters {
                     RoomListFiltersView(state: $context.filtersState)
                 }
-<<<<<<< HEAD
-                // Tchap: Display banner when homeserver is unreachable
-                if context.viewState.shouldShowOfflineBanner {
-                    TchapOfflineScreenBanner { openURL(context.viewState.tchapServiceStatusURL) }
-                } else if case let .show(state) = context.viewState.securityBannerMode {
-                    HomeScreenRecoveryKeyConfirmationBanner(state: state, context: context)
-                    // :tchap: Don't show this banner
-//                } else if context.viewState.shouldShowNewSoundBanner {
-//                    HomeScreenNewSoundBanner { context.send(viewAction: .dismissNewSoundBanner) }
-=======
                 
                 Group {
-                    if case let .show(state) = context.viewState.securityBannerMode {
+                    // :tchap: Display banner when homeserver is unreachable
+                    if context.viewState.shouldShowOfflineBanner {
+                        TchapOfflineScreenBanner { openURL(context.viewState.tchapServiceStatusURL) }
+                    } else if case let .show(state) = context.viewState.securityBannerMode {
                         HomeScreenRecoveryKeyConfirmationBanner(state: state, context: context)
-                    } else if context.viewState.shouldShowNewSoundBanner {
-                        HomeScreenNewSoundBanner { context.send(viewAction: .dismissNewSoundBanner) }
+                        // :tchap: Don't show this banner
+//                    } else if context.viewState.shouldShowNewSoundBanner {
+//                        HomeScreenNewSoundBanner { context.send(viewAction: .dismissNewSoundBanner) }
                     } else if context.viewState.shouldShowMultiAccountGestureBanner {
                         HomeScreenMultiAccountGestureBanner { context.send(viewAction: .dismissMultiAccountGestureBanner) }
                     }
->>>>>>> release/26.12.3
                 }
                 .padding(.horizontal, 16)
             }

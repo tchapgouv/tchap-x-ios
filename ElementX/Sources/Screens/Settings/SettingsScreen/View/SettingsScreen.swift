@@ -46,46 +46,10 @@ struct SettingsScreen: View {
     
     private var userSection: some View {
         Section {
-<<<<<<< HEAD
-            ListRow(kind: .custom {
-                Button {
-                    context.send(viewAction: .userDetails)
-                } label: {
-                    HStack(spacing: 12) {
-                        LoadableAvatarImage(url: context.viewState.userProfile.avatarURL,
-                                            name: context.viewState.userProfile.displayName,
-                                            contentID: context.viewState.userProfile.id,
-                                            avatarSize: .user(on: .settings),
-                                            mediaProvider: context.mediaProvider)
-                            .accessibilityHidden(true)
-                        
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(context.viewState.userProfile.displayName ?? "")
-                                .font(.compound.headingMD)
-                                .foregroundColor(.compound.textPrimary)
-                            
-                            // Tchap: only display User ID of Settings when in debug mode
-                            #if DEBUG
-                            Text(context.viewState.userProfile.id)
-                                .font(.compound.bodySM)
-                                .foregroundColor(.compound.textSecondary)
-                            #endif
-                        }
-                        
-                        Spacer()
-                        
-                        ListRowAccessory.navigationLink
-                    }
-                    .padding(.horizontal, ListRowPadding.horizontal)
-                    .padding(.vertical, 8)
-                }
-            })
-=======
             AccountPicker.CurrentAccountRow(profile: context.viewState.userProfile, mediaProvider: context.mediaProvider) {
                 context.send(viewAction: .userDetails)
             }
             .listRowSeparator(.hidden, edges: .bottom) // The user status row has a custom separator.
->>>>>>> release/26.12.3
             
             if context.viewState.showUserStatusInput {
                 SettingsScreenUserStatusRow(mode: context.viewState.userStatusRowMode) { action in

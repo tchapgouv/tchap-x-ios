@@ -49,12 +49,9 @@ enum ClientProxyError: Error {
     case failedResolvingRoomAlias
     case roomNotInLocalStore
     case invalidInvite
-<<<<<<< HEAD
+    case urlPreviewUnavailable
     // Tchap: Activate link access
     case failedActivatingRoomAccessViaLink
-=======
-    case urlPreviewUnavailable
->>>>>>> release/26.12.3
 }
 
 enum SlidingSyncConstants {

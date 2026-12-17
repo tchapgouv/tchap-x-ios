@@ -188,15 +188,6 @@ struct AttributedStringBuilderTests {
         try checkLinkIn(attributedString: attributedStringBuilder.fromPlain(string), expectedLink: string, expectedRuns: 1)
     }
     
-<<<<<<< HEAD
-    @Test
-    func userIDLink() throws {
-        let userID = "@user:matrix.org"
-        let string = "The user is \(userID)."
-        // Tchap: adapt test
-//        let expectedLink = "https://matrix.to/#/\(userID)"
-        let expectedLink = "https://\(homeServerName)/#/\(userID)"
-=======
     @Test("A user ID in the text is linked with the configured permalink type",
           arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/@user:matrix.org"),
                       (.uri, "matrix:u/user:matrix.org")])
@@ -205,22 +196,10 @@ struct AttributedStringBuilderTests {
         AttributedStringBuilder.invalidateCaches()
         
         let string = "The user is @user:matrix.org."
->>>>>>> release/26.12.3
         try checkLinkIn(attributedString: attributedStringBuilder.fromHTML(string), expectedLink: expectedLink, expectedRuns: 3)
         try checkLinkIn(attributedString: attributedStringBuilder.fromPlain(string), expectedLink: expectedLink, expectedRuns: 3)
     }
     
-<<<<<<< HEAD
-    @Test
-    func roomAliasLink() throws {
-        let roomAlias = "#room:matrix.org"
-        let string = "The room is \(roomAlias)."
-        // Tchap: adapt test
-//        let expectedLink = try #require(URL(string: "https://matrix.to/#/\(roomAlias)"), "The expected link should be valid.")
-        let expectedLink = try #require(URL(string: "https://\(homeServerName)/#/\(roomAlias)"), "The expected link should be valid.")
-        try checkLinkIn(attributedString: attributedStringBuilder.fromHTML(string), expectedLink: expectedLink.absoluteString, expectedRuns: 3)
-        try checkLinkIn(attributedString: attributedStringBuilder.fromPlain(string), expectedLink: expectedLink.absoluteString, expectedRuns: 3)
-=======
     @Test("A room alias in the text is linked with the configured permalink type",
           arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/%23room:matrix.org"),
                       (.uri, "matrix:r/room:matrix.org")])
@@ -231,7 +210,6 @@ struct AttributedStringBuilderTests {
         let string = "The room is #room:matrix.org."
         try checkLinkIn(attributedString: attributedStringBuilder.fromHTML(string), expectedLink: expectedLink, expectedRuns: 3)
         try checkLinkIn(attributedString: attributedStringBuilder.fromPlain(string), expectedLink: expectedLink, expectedRuns: 3)
->>>>>>> release/26.12.3
     }
     
     @Test

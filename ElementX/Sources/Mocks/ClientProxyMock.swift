@@ -128,11 +128,8 @@ extension ClientProxyMock {
         resetIdentityReturnValue = .success(IdentityResetHandleSDKMock(.init()))
         
         spaceService = SpaceServiceProxyMock(configuration.spaceServiceConfiguration)
-<<<<<<< HEAD
-=======
         linkNewDeviceServiceReturnValue = LinkNewDeviceServiceMock(.init())
         urlPreviewForReturnValue = .success(.init(siteName: "Element", title: "Element", description: "Secure collaboration and messaging", imageURL: nil))
->>>>>>> release/26.12.3
         
         let capabilities = HomeserverCapabilitiesProxyMock()
         capabilities.canChangeAvatarReturnValue = configuration.canChangeAvatar

@@ -23,17 +23,11 @@ struct ImageRoomTimelineView: View {
         TimelineStyler(timelineItem: timelineItem) {
             // The caption sits 8pts below the content scanner failure placeholder, 4pts below the media.
             VStack(alignment: .leading, spacing: contentScanningFailure == nil ? 4 : 8) {
-<<<<<<< HEAD
                 // :tchap: fix to avoid premature scan failure
 //                ContentScanningView(contentScannerService: context?.contentScannerService,
                 ContentScanningView(contentScannerService: timelineItem.contentScannerServiceWhenSent(context?.contentScannerService),
-                                    mediaSource: timelineItem.content.imageInfo.source,
-                                    thumbnailSource: timelineItem.content.thumbnailInfo?.source) {
-=======
-                ContentScanningView(contentScannerService: context?.contentScannerService,
                                     mediaSource: timelineItem.content.source,
                                     thumbnailSource: timelineItem.content.imageInfo.thumbnailSource) {
->>>>>>> release/26.12.3
                     loadableImage
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(L10n.commonImage)

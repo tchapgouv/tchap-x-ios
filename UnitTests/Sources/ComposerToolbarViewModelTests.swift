@@ -150,9 +150,6 @@ final class ComposerToolbarViewModelTests {
 //        #expect(wysiwygViewModel.content.html == "<a href=\"https://matrix.to/#/%23room-alias:matrix.org\">#room-alias:matrix.org</a> ")
         #expect(wysiwygViewModel.content.html == "<a href=\"https://\(homeServerName)/#/%23room-alias:matrix.org\">#room-alias:matrix.org</a> ")
     }
-<<<<<<< HEAD
-
-=======
     
     @Test("A selected user suggestion is mentioned with a Matrix URI when configured, and the editor still treats it as a mention")
     func selectedUserSuggestionAsURI() {
@@ -180,7 +177,6 @@ final class ComposerToolbarViewModelTests {
         #expect(wysiwygViewModel.getMentionsState().roomAliases == ["#room-alias:matrix.org"])
     }
     
->>>>>>> release/26.12.3
     @Test
     func allUsersSuggestion() throws {
         let suggestion = SuggestionItem(suggestionType: .allUsers(.room(id: "", name: nil, avatarURL: nil)), range: .init(), rawSuggestionText: "")

@@ -94,14 +94,12 @@ struct SettingsScreenViewState: BindableState {
         showAddAccountRow || !otherAccounts.isEmpty
     }
     
-<<<<<<< HEAD
-    // Tchap: FAQ URL
-    let tchapFaqURL: URL
-=======
     private var userSessionCount: Int {
         otherAccounts.count + 1
     }
->>>>>>> release/26.12.3
+    
+    // Tchap: FAQ URL
+    let tchapFaqURL: URL
 }
 
 struct SettingsScreenViewStateBindings {
@@ -117,13 +115,8 @@ struct SettingsScreenViewStateBindings {
         }
     }
     
-<<<<<<< HEAD
-    var isPresentingAccountDeactivationConfirmation = false
-
     var alertInfo: AlertInfo<SettingsScreenAlert>? // :tchap: Clear cache confirmation
     
-=======
->>>>>>> release/26.12.3
     var appAppearance: AppAppearance {
         get { userSettings.app.appAppearance }
         set { userSettings.app.appAppearance = newValue }

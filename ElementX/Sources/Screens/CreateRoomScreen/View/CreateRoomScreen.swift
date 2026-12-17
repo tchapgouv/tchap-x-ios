@@ -76,15 +76,6 @@ struct CreateRoomScreen: View {
         }
     }
     
-<<<<<<< HEAD
-    private var nameTextFieldShape: AnyShape {
-        if #available(iOS 26, *) {
-            AnyShape(ConcentricRectangle(corners: .concentric(minimum: 26)))
-        } else {
-            AnyShape(RoundedRectangle(cornerRadius: 12))
-        }
-    }
-
     // Tchap: Add space description
     private var spaceDescriptionWithLearnMoreLink: AttributedString {
         let base = AttributedString(TchapL10n.screenCreateRoomSpaceDescription)
@@ -108,8 +99,6 @@ struct CreateRoomScreen: View {
         }
     }
 
-=======
->>>>>>> release/26.12.3
     private var roomSection: some View {
         Section {
             EmptyView()

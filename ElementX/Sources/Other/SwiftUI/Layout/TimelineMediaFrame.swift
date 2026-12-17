@@ -37,11 +37,6 @@ extension View {
             }
         }
     }
-<<<<<<< HEAD
-
-    func mediaGalleryTimelineAspectRatio(imageInfo: ImageInfoProxy?) -> some View {
-        aspectRatio(imageInfo?.aspectRatio, contentMode: .fill)
-=======
     
     func mediaGalleryTimelineAspectRatio(size: CGSize?) -> some View {
         aspectRatio(size?.aspectRatio, contentMode: .fill)
@@ -51,6 +46,5 @@ extension View {
 private extension CGSize {
     var aspectRatio: CGFloat? {
         width > 0 && height > 0 ? width / height : nil
->>>>>>> release/26.12.3
     }
 }

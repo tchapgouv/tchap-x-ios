@@ -26,11 +26,7 @@ struct SpacesScreenViewState: BindableState {
 
 enum SpacesScreenViewAction {
     case spaceAction(SpaceRoomCell.Action)
-<<<<<<< HEAD
-    case selectFilter(SpaceServiceRoom?) // Tchap: Space default action is now conversation filtering
-    case showSettings
-=======
     case avatarAction(AvatarSettingsButton.Action)
->>>>>>> release/26.12.3
+    case selectFilter(SpaceServiceRoom?) // Tchap: Space default action is now conversation filtering
     case createSpace
 }
