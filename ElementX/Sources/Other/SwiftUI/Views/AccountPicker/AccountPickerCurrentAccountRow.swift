@@ -48,11 +48,15 @@ extension AccountPicker {
                         .font(.compound.headingMD)
                         .foregroundStyle(.compound.textPrimary)
                     
+                    // :tchap: only display User ID of Settings when in debug mode
+                    #if DEBUG
                     if profile.displayName != nil {
                         Text(profile.id)
                             .font(.compound.bodySM)
                             .foregroundStyle(.compound.textSecondary)
                     }
+                    #endif
+                    // :tchap:end:
                 }
                 
                 Spacer()
