@@ -445,9 +445,15 @@ nonisolated struct AttributedStringBuilder: AttributedStringBuilderProtocol {
     
     func addMatrixEntityPermalinkAttributesTo(_ attributedString: NSMutableAttributedString) {
         attributedString.enumerateAttribute(.link, in: .init(location: 0, length: attributedString.length), options: []) { value, range, _ in
+            // :tchap: handle Tchap permalinks
+//            if value != nil,
+//               let url = value as? URL,
+//               let matrixEntity = parseMatrixEntityFrom(uri: url.absoluteString) {
             if value != nil,
                let url = value as? URL,
-               let matrixEntity = parseMatrixEntityFrom(uri: url.absoluteString) {
+               let tchapPermalink = TchapPermalinks.convert(permalinkUri: url),
+               let matrixEntity = parseMatrixEntityFrom(uri: tchapPermalink.absoluteString) {
+                // :tchap:end:
                 switch matrixEntity.id {
                 case .user(let userID):
                     mentionBuilder.handleUserMention(for: attributedString, in: range, url: url, userID: userID, userDisplayName: nil)
