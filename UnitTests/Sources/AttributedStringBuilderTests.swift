@@ -189,7 +189,10 @@ struct AttributedStringBuilderTests {
     }
     
     @Test("A user ID in the text is linked with the configured permalink type",
-          arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/@user:matrix.org"),
+          // :tchap: adapt test
+//          arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/@user:matrix.org"),
+          arguments: [(PermalinkType.matrixTo, "https://tchap.gouv.fr/#/@user:matrix.org"),
+                      // :tchap:end:
                       (.uri, "matrix:u/user:matrix.org")])
     func userIDLink(permalinkType: PermalinkType, expectedLink: String) throws {
         userSettings.app.permalinkType = permalinkType
@@ -201,7 +204,10 @@ struct AttributedStringBuilderTests {
     }
     
     @Test("A room alias in the text is linked with the configured permalink type",
-          arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/%23room:matrix.org"),
+          // :tchap: adapt test
+//          arguments: [(PermalinkType.matrixTo, "https://matrix.to/#/%23room:matrix.org"),
+          arguments: [(PermalinkType.matrixTo, "https://tchap.gouv.fr/#/%23room:matrix.org"),
+                      // :tchap:end:
                       (.uri, "matrix:r/room:matrix.org")])
     func roomAliasLink(permalinkType: PermalinkType, expectedLink: String) throws {
         userSettings.app.permalinkType = permalinkType

@@ -5,7 +5,13 @@
 // Please see LICENSE files in the repository root for full details.
 //
 
+// Tchap: specify target for unit tests
+// @testable import ElementX
+#if IS_TCHAP_UNIT_TESTS
+@testable import TchapX_Production
+#else
 @testable import ElementX
+#endif
 import MatrixRustSDK
 import MatrixRustSDKMocks
 import Testing
@@ -222,6 +228,12 @@ private extension RoomInfo {
                  historyVisibility: .shared,
                  powerLevels: nil,
                  roomVersion: nil,
-                 privilegedCreatorsRole: false)
+                 // :tchap: add Tchap RoomInfo properties
+//                 privilegedCreatorsRole: false)
+                 privilegedCreatorsRole: false,
+                 accessRule: .unrestricted,
+                 isEncrypted: false,
+                 visiblity: .private)
+        // :tchap:end:
     }
 }
