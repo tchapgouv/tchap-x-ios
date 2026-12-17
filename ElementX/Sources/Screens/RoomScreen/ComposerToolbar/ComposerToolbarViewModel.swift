@@ -687,7 +687,7 @@ final class ComposerToolbarViewModel: ComposerToolbarViewModelType, ComposerTool
     private func parseUserMentionsMarkdown(_ text: String, callback: (NSRange, URL) -> Void) {
         // Define the regex pattern
         // Tchap: handle Tchap permalinks
- //       let pattern = "\\[(.*?)\\]\\((https://matrix\\.to/#/@.*?|matrix:u/.*?)\\)"
+        //       let pattern = "\\[(.*?)\\]\\((https://matrix\\.to/#/@.*?|matrix:u/.*?)\\)"
         let pattern = "\\[(.*?)\\]\\((https://tchap\\.gouv/#/@.*?|tchap:u/.*?)\\)"
 
         // Create the regex

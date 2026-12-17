@@ -3455,7 +3455,7 @@ internal nonisolated enum L10n {
   /// Search is performed directly on your device and covers the most recent messages in each of your conversations (approximately the last 3 months).
   /// We are working on enabling searches without any time limitations.
   internal static var screenSearchHistoryLimitMessage: String { return L10n.tr("Localizable", "screen_search_history_limit_message") }
-  /// Search covers the most recent messages
+  /// Search covers the most recent messages.
   internal static var screenSearchHistoryLimitTitle: String { return L10n.tr("Localizable", "screen_search_history_limit_title") }
   /// There are no results for “%1$@” in your recent messages.
   internal static func screenSearchMessagesNoResultsMessage(_ p1: Any) -> String {

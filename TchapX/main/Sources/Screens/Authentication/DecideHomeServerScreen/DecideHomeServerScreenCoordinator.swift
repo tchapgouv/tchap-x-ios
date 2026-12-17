@@ -25,7 +25,7 @@ struct DecideHomeServerScreenCoordinatorParameters {
 
 enum DecideHomeServerScreenCoordinatorAction {
     /// The homeserver domain is obtained and the Authentication Service supports OAuth
-    case authenticationServiceConfiguredForOAuth(OAuthAuthorizationDataProxy, UIWindow)
+    case authenticationServiceConfiguredForOAuth(OAuthAuthorizationDataProxy, UIWindow, OAuthAuthenticationPresenter.Continuation)
     // Tchap: allow passing a loginHint
     /// The homeserver domain is obtained and the Authentication Service is configured for login
 //    case authenticationServiceConfiguredForLogin
@@ -71,8 +71,8 @@ final class DecideHomeServerScreenCoordinator: CoordinatorProtocol {
                 switch action {
                 case .authenticationServiceConfiguredForLogin(let loginHint):
                     actionsSubject.send(.authenticationServiceConfiguredForLogin(loginHint))
-                case .authenticationServiceConfiguredForOAuth(let data, let window):
-                    actionsSubject.send(.authenticationServiceConfiguredForOAuth(data, window))
+                case .authenticationServiceConfiguredForOAuth(let data, let window, let continuation):
+                    actionsSubject.send(.authenticationServiceConfiguredForOAuth(data, window, continuation))
                 }
             }
             .store(in: &cancellables)

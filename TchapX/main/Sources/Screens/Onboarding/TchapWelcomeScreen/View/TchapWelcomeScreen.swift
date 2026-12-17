@@ -79,15 +79,25 @@ struct TchapWelcomeScreen: View {
 
 private struct TchapWelcomeNewFunctionalityBackground: ViewModifier {
     var cornersToRound: UIRectCorner
-    
+
+    private var cornerRadii: RectangleCornerRadii {
+        func radius(_ corner: UIRectCorner) -> CGFloat {
+            cornersToRound.contains(corner) ? 4.0 : 0
+        }
+
+        return .init(topLeading: radius(.topLeft),
+                     bottomLeading: radius(.bottomLeft),
+                     bottomTrailing: radius(.bottomRight),
+                     topTrailing: radius(.topRight))
+    }
+
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, 16.0)
             .padding(.vertical, 12.0)
             .frame(maxWidth: .infinity)
-            .background()
-            .backgroundStyle(Color.compound.bgSubtleSecondaryLevel0)
-            .cornerRadius(4.0, corners: cornersToRound)
+            .background(Color.compound.bgSubtleSecondaryLevel0,
+                        in: UnevenRoundedRectangle(cornerRadii: cornerRadii, style: .circular))
     }
 }
 

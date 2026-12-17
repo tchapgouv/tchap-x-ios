@@ -82,7 +82,7 @@ packages:
 #
 # Use the Github hosted version of Tchap Matrix-rust-SDK
     url: https://github.com/tchapgouv/matrix-rust-components-swift
-    exactVersion: 26.12.02-main-ios
+    exactVersion: 26.12.17-main-ios
 # Use the local version of Tchap Matrix-rust-SDK
 #    path: ../matrix-rust-sdk-tchap/matrix-rust-components-swift
   Compound:
@@ -100,7 +100,7 @@ packages:
 #    url: https://github.com/element-hq/element-call-ios # Native implementation
 #    exactVersion: 0.3.1
     url: https://github.com/tchapgouv/element-call-ios
-    revision: 211ec809c08238eb37a209c3fc3e1780867d228e
+    revision: faf77793edd514a57513ff4c7b0933f587c55592
 # Use the local version of Tchap element-call-ios
     # path: ../element-call-ios
   Emojibase:

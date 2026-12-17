@@ -371,6 +371,9 @@ private extension AnalyticsEvent.CreatedRoom.JoinRule {
         case .askToJoinWithSpaceMembers: .KnockRestricted
         case .askToJoin: .Knock
         case .private: .Invite
+        // :tchap: private unencrypted room type
+        case .privateUnencrypted: .Invite
+            // :tchap:end:
         }
     }
 }

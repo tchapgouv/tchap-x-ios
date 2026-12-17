@@ -422,8 +422,8 @@ class AuthenticationFlowCoordinator: FlowCoordinatorProtocol {
                 switch action {
                 case .authenticationServiceConfiguredForLogin(let loginHint):
                     stateMachine.tryEvent(.continueWithPassword, userInfo: loginHint)
-                case .authenticationServiceConfiguredForOAuth(let oAuthData, let window):
-                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window)
+                case .authenticationServiceConfiguredForOAuth(let oAuthData, let window, let continuation):
+                    showOAuthAuthentication(oAuthData: oAuthData, presentationAnchor: window, continuation: continuation)
                 }
             }
             .store(in: &cancellables)

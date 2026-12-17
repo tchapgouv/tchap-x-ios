@@ -191,7 +191,17 @@ class DecideHomeServerScreenViewModel: DecideHomeServerScreenViewModelType, Deci
             if authenticationService.homeserver.value.loginMode.supportsOAuthFlow {
                 switch await prepareOAuthFlow() {
                 case .success((let oAuthData, let window)):
-                    actionsSubject.send(.authenticationServiceConfiguredForOAuth(data: oAuthData, window: window))
+                    let (stream, continuation) = AsyncStream<Result<Never, OAuthAuthenticationPresenter.Error>>.makeStream()
+                    actionsSubject.send(.authenticationServiceConfiguredForOAuth(data: oAuthData, window: window, continuation: continuation))
+
+                    Task { [weak self] in
+                        let result = await stream.first()
+                        if case .failure(.accountAlreadyLoggedIn(let userID)) = result {
+                            self?.state.bindings.alertInfo = AlertInfo(id: .accountAlreadyLoggedIn,
+                                                                       title: L10n.errorAccountAlreadyLoggedInTitle,
+                                                                       message: L10n.Error.accountAlreadyLoggedIn(userID))
+                        }
+                    }
                 case .failure(let error):
                     handleError(error)
                     MXLog.error("[DecideHomeServerScreen] initAuthenticationService error: can't prepare OAuth flow")
@@ -260,8 +270,8 @@ class DecideHomeServerScreenViewModel: DecideHomeServerScreenViewModelType, Deci
                                                  message: TchapL10n.screenDecideHomeserverErrorHomeserverDoesntSupportOidcLoginFlowMessage)
         case .authenticationServiceError:
             state.bindings.alertInfo = AlertInfo(id: .authenticationServiceError)
-        case .externalHomeserverConfirmation:
-            break // Presented by showExternalHomeserverConfirmation.
+        case .externalHomeserverConfirmation, .accountAlreadyLoggedIn:
+            break // Presented directly where they occur.
         }
     }
 }

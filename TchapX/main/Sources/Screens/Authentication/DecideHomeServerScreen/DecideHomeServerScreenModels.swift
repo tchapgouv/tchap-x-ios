@@ -11,7 +11,7 @@ import SwiftUI
 
 enum DecideHomeServerScreenViewModelAction {
     /// The homeserver domain is obtained and the Authentication Service supports OAuth
-    case authenticationServiceConfiguredForOAuth(data: OAuthAuthorizationDataProxy, window: UIWindow)
+    case authenticationServiceConfiguredForOAuth(data: OAuthAuthorizationDataProxy, window: UIWindow, continuation: OAuthAuthenticationPresenter.Continuation)
     /// The homeserver domain is obtained and the Authentication Service is configured for login
     case authenticationServiceConfiguredForLogin(loginHint: String)
 }
@@ -69,4 +69,6 @@ enum DecideHomeServerScreenErrorType: Error, Hashable {
     case authenticationServiceError
     /// Not an error: asks the user to confirm login on an external homeserver.
     case externalHomeserverConfirmation
+    /// The account is already logged in on this device.
+    case accountAlreadyLoggedIn
 }
