@@ -75,11 +75,13 @@ private struct UserProfileDetailsView: View {
                     .font(.compound.bodyMDSemibold)
                     .foregroundStyle(.compound.textPrimary)
                 
-                if userProfile.displayName != nil {
-                    Text(userProfile.id)
-                        .font(.compound.bodyMD)
-                        .foregroundStyle(.compound.textSecondary)
-                }
+                // :tchap: hide userID
+//                if userProfile.displayName != nil {
+//                    Text(userProfile.id)
+//                        .font(.compound.bodyMD)
+//                        .foregroundStyle(.compound.textSecondary)
+//                }
+                // :tchap:end:
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
