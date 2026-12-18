@@ -17,8 +17,12 @@ struct LabsScreen: View {
             header
             nativeCallsSection
             threadsSection
+            // :tchap: hide gallery and knocking options in production
+            #if !IS_TCHAP_PRODUCTION
             gallerySection
             knockingSection
+            #endif
+            // :tchap:end:
         }
         .compoundList()
         .navigationTitle(L10n.screenLabsTitle)
