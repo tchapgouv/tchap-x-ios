@@ -1,3 +1,18 @@
+Tchap iOS v26.12.0
+=============================
+
+## Qu'est-ce qui a changé ?
+### 🐛 Corrections de bugs
+* Fix : Mode sombre le numéro des notifications était blanc sur blanc  by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/439
+### 🧱 Build
+* Ajout des nouveaux HomeServeurs interieur2 et education2 by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/434
+### Autres
+* Merge Element X v26.12.0 by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/436
+* Merge Element X v26.12.3 by @Sianay in https://github.com/tchapgouv/tchap-x-ios/pull/440
+
+
+**Full Changelog**: https://github.com/tchapgouv/tchap-x-ios/compare/tchap_v26.11.0...tchap_v26.12.0
+
 Tchap iOS v26.11.0
 =============================
 
