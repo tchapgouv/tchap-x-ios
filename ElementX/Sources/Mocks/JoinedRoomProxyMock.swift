@@ -117,6 +117,10 @@ extension JoinedRoomProxyMock {
         banUserReasonReturnValue = .success(())
         unbanUserReturnValue = .success(())
         
+        // :tchap: room access rule
+        accessRuleNeedToBeUpdatedForReturnValue = false
+        // :tchap:end:
+        
         let widgetDriver = ElementCallWidgetDriverMock()
         widgetDriver.widgetID = UUID().uuidString
         widgetDriver.messagePublisher = .init()

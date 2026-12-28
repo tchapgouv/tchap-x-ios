@@ -174,11 +174,16 @@ extension ClientProxyMock {
         
         underlyingIsReportRoomSupported = true
         underlyingIsLiveKitRTCSupported = true
+        underlyingIsLoginWithQRCodeSupported = true
         
         timelineMediaVisibilityPublisher = CurrentValueSubject<TimelineMediaVisibility, Never>(configuration.timelineMediaVisibility).asCurrentValuePublisher()
         hideInviteAvatarsPublisher = CurrentValueSubject<Bool, Never>(configuration.hideInviteAvatars).asCurrentValuePublisher()
         
         liveLocationOwnInfoUpdatesPublisher = PassthroughSubject<LiveLocationOwnInfoUpdate, Never>().eraseToAnyPublisher()
+        
+        // :tchap: expired account
+        accountExpiredSubjectPublisher = CurrentValueSubject<Bool, Never>(false).asCurrentValuePublisher()
+        // :tchap:end:
         
         underlyingMaxMediaUploadSize = .success(configuration.maxMediaUploadSize)
         
