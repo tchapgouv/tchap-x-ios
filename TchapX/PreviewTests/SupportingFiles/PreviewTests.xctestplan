@@ -11,22 +11,11 @@
         },
         "region" : "FR"
       }
-    },
-    {
-      "id" : "059C4F1C-EAB6-4D96-BA8F-30DF92A365E9",
-      "name" : "Pseudolanguage",
-      "options" : {
-        "language" : "en",
-        "locationScenario" : {
-          "identifier" : "London, England",
-          "referenceType" : "built-in"
-        },
-        "region" : "GB"
-      }
     }
   ],
   "defaultOptions" : {
     "defaultTestExecutionTimeAllowance" : 60,
+    "diagnosticCollectionPolicy" : "Never",
     "environmentVariableEntries" : [
       {
         "key" : "IS_RUNNING_UNIT_TESTS",
@@ -43,6 +32,7 @@
   },
   "testTargets" : [
     {
+      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:TchapX.xcodeproj",
         "identifier" : "CB69E71180645F7FC67A7031",

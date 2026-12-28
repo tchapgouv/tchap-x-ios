@@ -46,11 +46,18 @@ targets:
         APP_DISPLAY_NAME: TchapX # The name used in the application.
         PRODUCT_NAME: PreviewTests
         PRODUCT_BUNDLE_IDENTIFIER: ${BASE_BUNDLE_IDENTIFIER}.preview.tests
-      debug:
-      release:
+        # Mirror PreviewTests/SupportingFiles/target.yml: generated tests reference previews gated to iOS 26 APIs.
+        IPHONEOS_DEPLOYMENT_TARGET: '26.0'
+        SWIFT_VERSION: 6
+        SWIFT_APPROACHABLE_CONCURRENCY: YES
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        # Makes GeneratedPreviewTests.swift import TchapX_Production instead of ElementX.
+        OTHER_SWIFT_FLAGS:
+        - "-DIS_TCHAP_UNIT_TESTS"
 
     sources:
     - path: ../../PreviewTests/Sources
       excludes:
         - "**/__Snapshots__/**"
     - path: ../SupportingFiles
+    - path: ../../UnitTests/Sources/TestUtilities/DeferredFulfillment.swift

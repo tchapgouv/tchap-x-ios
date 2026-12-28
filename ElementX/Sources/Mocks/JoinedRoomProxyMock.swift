@@ -173,6 +173,7 @@ extension RoomInfoProxyMock {
         pinnedEventIDs = configuration.pinnedEventIDs
         joinRule = configuration.joinRule
         historyVisibility = configuration.historyVisibility
+        visibility = configuration.isVisibleInPublicDirectory ? .public : .private // :tchap: avoid nil crash when reading `details`
         
         powerLevels = RoomPowerLevelsProxyMock(configuration.powerLevelsConfiguration)
     }

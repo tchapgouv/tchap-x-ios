@@ -7,11 +7,12 @@
 //
 
 import Combine
+@testable import SnapshotTesting
 import SwiftUI
 
 // Tchap: adjustement
 // @testable import ElementX
-@testable import TchapX_Production@testable import SnapshotTesting
+@testable import TchapX_Production
 import Testing
 
 struct PreviewTests {

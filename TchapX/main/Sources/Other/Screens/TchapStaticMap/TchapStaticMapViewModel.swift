@@ -49,7 +49,12 @@ import SwiftUI
                                              zoom: zoom,
                                              size: size,
                                              attribution: attribution)
-        
+
+        // Tests stay on the placeholder: network and disk cache would make snapshots non-deterministic.
+        guard !ProcessInfo.isRunningTests else {
+            return mapLoader
+        }
+
         // If existing cached image is found, returns it with `success` state to avoid init with `loading` state which would make map view flickers while scrolling timeline.
         if let cachedImage = mapLoader.cachedImage {
             mapLoader.state = .success(cachedImage)
