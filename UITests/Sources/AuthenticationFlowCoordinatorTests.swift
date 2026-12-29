@@ -19,9 +19,11 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         // Splash Screen: Tap get started button
         app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
         
-        // Server Selection: Clear the default, enter a server address and submit.
-        // The \n triggers confirm directly, navigating to the login screen.
-        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap: no server selection, the login screen is shown directly
+//        // Server Selection: Clear the default, enter a server address and submit.
+//        // The \n triggers confirm directly, navigating to the login screen.
+//        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap:end
         
         // Login Screen: Wait for continue button to appear
         let continueButton = app.buttons[A11yIdentifiers.loginScreen.continue]
@@ -46,9 +48,11 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         // Splash Screen: Tap get started button
         app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
         
-        // Server Selection: Clear the default, enter a server address and submit.
-        // The \n triggers confirm directly, navigating to the login screen.
-        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap: no server selection, the login screen is shown directly
+//        // Server Selection: Clear the default, enter a server address and submit.
+//        // The \n triggers confirm directly, navigating to the login screen.
+//        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap:end
         
         // Login Screen: Wait for continue button to appear
         let continueButton = app.buttons[A11yIdentifiers.loginScreen.continue]
@@ -160,33 +164,36 @@ class AuthenticationFlowCoordinatorUITests: XCTestCase {
         app.buttons[A11yIdentifiers.loginScreen.continue].tap()
     }
     
-    func testMultipleProvidersLoginWithPassword() async throws {
-        // Given the authentication flow with only 2 allowed servers.
-        let app = Application.launch(.multipleProvidersAuthenticationFlow)
+    // :tchap: a single account provider in Tchap, no server picker
+//    func testMultipleProvidersLoginWithPassword() async throws {
+//        // Given the authentication flow with only 2 allowed servers.
+//        let app = Application.launch(.multipleProvidersAuthenticationFlow)
         
-        // Then the start screen should be configured appropriately.
-        try await app.assertScreenshot()
+//        // Then the start screen should be configured appropriately.
+//        try await app.assertScreenshot()
         
-        // Splash Screen: Tap get started button
-        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
+//        // Splash Screen: Tap get started button
+//        app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
         
-        // Server Selection: Tap the second server in the picker and confirm.
-        // Use descendants(matching: .any) since ListRow used outside a List produces an ambiguous
-        // accessibility element type, making element-type-specific queries unreliable.
-        app.descendants(matching: .any).matching(identifier: "example.com").firstMatch.tap()
-        app.buttons[A11yIdentifiers.changeServerScreen.continue].tap()
+//        // Server Selection: Tap the second server in the picker and confirm.
+//        // Use descendants(matching: .any) since ListRow used outside a List produces an ambiguous
+//        // accessibility element type, making element-type-specific queries unreliable.
+//        app.descendants(matching: .any).matching(identifier: "example.com").firstMatch.tap()
+//        app.buttons[A11yIdentifiers.changeServerScreen.continue].tap()
         
-        // Login Screen: Wait for continue button to appear
-        let continueButton = app.buttons[A11yIdentifiers.loginScreen.continue]
-        XCTAssertTrue(continueButton.waitForExistence(timeout: 2.0))
+//        // Login Screen: Wait for continue button to appear
+//        let continueButton = app.buttons[A11yIdentifiers.loginScreen.continue]
+//        XCTAssertTrue(continueButton.waitForExistence(timeout: 2.0))
         
-        // Login Screen: Enter valid credentials
-        app.textFields[A11yIdentifiers.loginScreen.emailUsername].clearAndTypeText("alice\n", app: app)
-        app.secureTextFields[A11yIdentifiers.loginScreen.password].clearAndTypeText("12345678", app: app)
+//        // Login Screen: Enter valid credentials
+//        app.textFields[A11yIdentifiers.loginScreen.emailUsername].clearAndTypeText("alice\n", app: app)
+//        app.secureTextFields[A11yIdentifiers.loginScreen.password].clearAndTypeText("12345678", app: app)
         
-        // Login Screen: Tap next
-        app.buttons[A11yIdentifiers.loginScreen.continue].tap()
-    }
+//        // Login Screen: Tap next
+//        app.buttons[A11yIdentifiers.loginScreen.continue].tap()
+//    }
+    
+    // :tchap:end
     
     func verifyReportBugButton(_ app: XCUIApplication) async throws {
         // Splash Screen: Tap the version 7 times to report a problem

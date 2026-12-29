@@ -30,7 +30,7 @@ class LinkNewDeviceTests: XCTestCase {
         try await app.assertScreenshot(step: Step.linkMobileDevice)
         
         // Pop back to the root screen
-        let backButton = app.buttons["Link new device"]
+        let backButton = app.navigationBars.buttons.element(boundBy: 0) // :tchap: the back button label is localised
         backButton.tap()
         try await app.assertScreenshot(step: Step.selectDevice)
         

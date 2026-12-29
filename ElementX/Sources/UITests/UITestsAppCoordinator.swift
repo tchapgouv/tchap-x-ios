@@ -150,8 +150,9 @@ class MockScreen: Identifiable {
             let navigationStackCoordinator = NavigationStackCoordinator()
             let appSettings: AppSettings! = appSettings
             
-            if id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
-                let accountProviders: [AccountProvider] = if id == .singleProviderAuthenticationFlow {
+            // :tchap: no server selection screen, so the authentication flow uses the single provider fixture to log in on example.com
+            if id == .authenticationFlow || id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
+                let accountProviders: [AccountProvider] = if id == .authenticationFlow || id == .singleProviderAuthenticationFlow {
                     [.managed(serverName: "example.com", baseURL: "https://matrix.example.com")]
                 } else {
                     [.managed(serverName: "guest.example.com", baseURL: "https://matrix.guest.example.com"),
