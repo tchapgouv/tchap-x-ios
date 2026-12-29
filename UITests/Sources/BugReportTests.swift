@@ -24,13 +24,13 @@ class BugReportTests: XCTestCase {
         app.textFields[A11yIdentifiers.bugReportScreen.report].clearAndTypeText("Text", app: app)
         XCTAssert(app.switches[A11yIdentifiers.bugReportScreen.sendLogs].isOn)
         XCTAssert(!app.switches[A11yIdentifiers.bugReportScreen.canContact].isOn)
-        XCTAssertFalse(app.buttons["Send"].isEnabled)
+        XCTAssertFalse(app.buttons[A11yIdentifiers.bugReportScreen.send].isEnabled) // :tchap: the label is localised
         
         // Type more than 4 characters and send the button should become enabled.
         app.textFields[A11yIdentifiers.bugReportScreen.report].clearAndTypeText("Longer text", app: app)
         XCTAssert(app.switches[A11yIdentifiers.bugReportScreen.sendLogs].isOn)
         XCTAssert(!app.switches[A11yIdentifiers.bugReportScreen.canContact].isOn)
-        XCTAssertTrue(app.buttons["Send"].isEnabled)
+        XCTAssertTrue(app.buttons[A11yIdentifiers.bugReportScreen.send].isEnabled) // :tchap: the label is localised
     }
 }
 

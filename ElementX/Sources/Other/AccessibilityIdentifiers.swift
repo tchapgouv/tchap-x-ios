@@ -105,6 +105,7 @@ enum A11yIdentifiers {
         let removeScreenshot = "bug_report-remove_screenshot"
         let attachScreenshot = "bug-report-attach_screenshot"
         let cancel = "bug_report-cancel"
+        let send = "bug_report-send" // :tchap: find the button by identifier, the label is localised
     }
     
     struct ChangeServer {
