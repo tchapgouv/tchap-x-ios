@@ -190,63 +190,65 @@ class UserSessionScreenTests: XCTestCase {
         try await Task.sleep(for: .seconds(1))
         try await app.assertScreenshot(step: Step.spaceScreen)
         
-        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(joinedSubspaceName)].tap()
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.subspaceScreen)
+        // :tchap: tapping a space filters the home screen instead of opening the space screen
+//        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(joinedSubspaceName)].tap()
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.subspaceScreen)
         
-        // iOS 27 doesn't expose accessibility identifiers on menu items, so find them by their label.
-        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
-        app.collectionViews.buttons["Create room"].tap()
-        XCTAssertTrue(app.buttons[A11yIdentifiers.createRoomScreen.cancel].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.createSpaceRoomScreen)
+//        // iOS 27 doesn't expose accessibility identifiers on menu items, so find them by their label.
+//        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
+//        app.collectionViews.buttons["Create room"].tap()
+//        XCTAssertTrue(app.buttons[A11yIdentifiers.createRoomScreen.cancel].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.createSpaceRoomScreen)
         
-        app.buttons[A11yIdentifiers.createRoomScreen.cancel].tap()
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        app.buttons[A11yIdentifiers.createRoomScreen.cancel].tap()
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
         
-        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
-        app.collectionViews.buttons["Add existing rooms"].tap()
-        XCTAssert(app.buttons[A11yIdentifiers.spaceAddRoomsScreen.cancel].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.spaceAddRoomsScreen)
+//        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
+//        app.collectionViews.buttons["Add existing rooms"].tap()
+//        XCTAssert(app.buttons[A11yIdentifiers.spaceAddRoomsScreen.cancel].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.spaceAddRoomsScreen)
         
-        app.buttons[A11yIdentifiers.spaceAddRoomsScreen.cancel].tap()
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        app.buttons[A11yIdentifiers.spaceAddRoomsScreen.cancel].tap()
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
         
-        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
-        app.collectionViews.buttons["View members"].tap()
-        XCTAssert(app.buttons[A11yIdentifiers.roomMembersListScreen.invite].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.spaceMembersListScreen)
+//        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
+//        app.collectionViews.buttons["View members"].tap()
+//        XCTAssert(app.buttons[A11yIdentifiers.roomMembersListScreen.invite].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.spaceMembersListScreen)
         
-        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
         
-        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
-        app.collectionViews.buttons["Settings"].tap()
-        XCTAssert(app.buttons[A11yIdentifiers.spaceSettingsScreen.editBaseInfo].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.spaceSettingsScreen)
+//        app.buttons[A11yIdentifiers.spaceScreen.moreMenu].tap()
+//        app.collectionViews.buttons["Settings"].tap()
+//        XCTAssert(app.buttons[A11yIdentifiers.spaceSettingsScreen.editBaseInfo].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.spaceSettingsScreen)
         
-        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
         
-        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(joinedSubspaceRoomName)].tap()
-        XCTAssert(app.buttons[joinedSubspaceRoomName].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.subspaceRoomScreen)
+//        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(joinedSubspaceRoomName)].tap()
+//        XCTAssert(app.buttons[joinedSubspaceRoomName].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.subspaceRoomScreen)
         
-        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
-        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
+//        app.navigationBars.buttons[joinedSubspaceName].firstMatch.tap(.center)
+//        XCTAssert(app.staticTexts[joinedSubspaceName].waitForExistence(timeout: 5.0))
         
-        app.navigationBars.buttons[firstSpaceName].firstMatch.tap(.center)
-        XCTAssert(app.staticTexts[firstSpaceName].waitForExistence(timeout: 5.0))
+//        app.navigationBars.buttons[firstSpaceName].firstMatch.tap(.center)
+//        XCTAssert(app.staticTexts[firstSpaceName].waitForExistence(timeout: 5.0))
         
-        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(unjoinedSpaceRoomName)].tap()
-        XCTAssert(app.staticTexts[unjoinedSpaceRoomName].waitForExistence(timeout: 5.0))
-        try await Task.sleep(for: .seconds(1))
-        try await app.assertScreenshot(step: Step.spaceJoinRoomScreen)
+//        app.buttons[A11yIdentifiers.spacesScreen.spaceRoomName(unjoinedSpaceRoomName)].tap()
+//        XCTAssert(app.staticTexts[unjoinedSpaceRoomName].waitForExistence(timeout: 5.0))
+//        try await Task.sleep(for: .seconds(1))
+//        try await app.assertScreenshot(step: Step.spaceJoinRoomScreen)
+        // :tchap:end
     }
     
     func testAcceptSpaceInvite() async throws {
@@ -270,8 +272,10 @@ class UserSessionScreenTests: XCTestCase {
         
         if UIDevice.current.userInterfaceIdiom == .phone {
             // Go back to the room list on iPhone.
-            app.navigationBars.buttons["Chats"].firstMatch.tap(.center)
-            XCTAssert(app.staticTexts["Chats"].waitForExistence(timeout: 5.0))
+            // :tchap: the back button label and the room list title are localised
+            app.navigationBars.buttons.element(boundBy: 0).tap(.center)
+            XCTAssert(app.buttons[A11yIdentifiers.homeScreen.userAvatar].waitForExistence(timeout: 5.0))
+            // :tchap:end
         } else {
             // Select a different room on iPad (otherwise nothing changes when the join button is tapped below).
             app.buttons[A11yIdentifiers.homeScreen.roomName(firstRoomName)].tap()
@@ -279,9 +283,8 @@ class UserSessionScreenTests: XCTestCase {
         }
         
         // Tap the join button in the space invite cell.
-        app.buttons.matching(NSPredicate(format: "identifier == %@ && label == %@",
-                                         A11yIdentifiers.homeScreen.roomName(spaceInviteName),
-                                         "Accept")).firstMatch.tap()
+        // :tchap: the label is localised, the accept button comes after the decline one
+        app.buttons.matching(identifier: A11yIdentifiers.homeScreen.roomName(spaceInviteName)).element(boundBy: 1).tap()
         XCTAssert(app.buttons[A11yIdentifiers.roomScreen.name].waitForExistence(timeout: 5.0)) // The space screen reuses the room screen header
         try await Task.sleep(for: .seconds(1))
         try await app.assertScreenshot(step: Step.spaceScreen)
@@ -341,7 +344,8 @@ class UserSessionScreenTests: XCTestCase {
     /// When there are multiple buttons with the same label in the hierarchy, all the buttons we created
     /// should have an identifier set, and so this method will ignore those picking the one with only a label.
     private func tapOnBackButton(_ label: String = "Back", _ app: XCUIApplication) {
-        let button = app.buttons.matching(NSPredicate(format: "label == %@ && identifier == 'BackButton'", label)).firstMatch
+        // :tchap: the label is localised, only match the identifier the system sets on the back button
+        let button = app.buttons.matching(identifier: "BackButton").firstMatch
         XCTAssertTrue(button.waitForExistence(timeout: 10.0))
         button.tap(.center)
     }

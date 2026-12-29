@@ -152,6 +152,7 @@ struct BugReportScreen: View {
             }
             .disabled(context.reportText.count < 5)
             .disabled(context.viewState.shouldDisableInteraction)
+            .accessibilityIdentifier(A11yIdentifiers.bugReportScreen.send) // :tchap: find the button by identifier, the label is localised
         }
     }
     

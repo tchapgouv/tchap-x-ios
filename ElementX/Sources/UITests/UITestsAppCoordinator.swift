@@ -150,8 +150,9 @@ class MockScreen: Identifiable {
             let navigationStackCoordinator = NavigationStackCoordinator()
             let appSettings: AppSettings! = appSettings
             
-            if id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
-                let accountProviders: [AccountProvider] = if id == .singleProviderAuthenticationFlow {
+            // :tchap: no server selection screen, so the authentication flow uses the single provider fixture to log in on example.com
+            if id == .authenticationFlow || id == .singleProviderAuthenticationFlow || id == .multipleProvidersAuthenticationFlow {
+                let accountProviders: [AccountProvider] = if id == .authenticationFlow || id == .singleProviderAuthenticationFlow {
                     [.managed(serverName: "example.com", baseURL: "https://matrix.example.com")]
                 } else {
                     [.managed(serverName: "guest.example.com", baseURL: "https://matrix.guest.example.com"),
@@ -581,6 +582,7 @@ class MockScreen: Identifiable {
             let userSettings = appSettings.userSettings(for: userID)
             userSettings.account.hasRunIdentityConfirmationOnboarding = true
             userSettings.app.hasRunNotificationPermissionsOnboarding = true
+            userSettings.app.hasRunTchapWelcomeOnboarding = true // :tchap: skip the Tchap welcome screen
             userSettings.app.analyticsConsentState = .optedOut
             
             let roomSummaries: [RoomSummary] = if id == .userSessionSpacesFlow {
@@ -633,10 +635,15 @@ class MockScreen: Identifiable {
             
             return nil
         case .rootFlow, .rootFlowSignedIn, .rootFlowShare, .rootFlowShareMedia, .rootFlowPermalink, .rootFlowRemoteLogout, .rootFlowSessionVerification:
+            // :tchap: no server selection screen, so sign in on example.com as the only account provider
+            if id == .rootFlow {
+                appSettings.tchapOverride(accountProviders: [.managed(serverName: "example.com", baseURL: "https://matrix.example.com")])
+            } // :tchap:end
             let userID = "@mock:client.com"
             let userSettings = appSettings.userSettings(for: userID)
             userSettings.account.hasRunIdentityConfirmationOnboarding = true
             userSettings.app.hasRunNotificationPermissionsOnboarding = true
+            userSettings.app.hasRunTchapWelcomeOnboarding = true // :tchap: skip the Tchap welcome screen
             userSettings.app.analyticsConsentState = .optedOut
             userSettings.app.multiAccountEnabled = true
             userSettings.app.hasSeenMultiAccountAnnouncement = true
@@ -912,6 +919,7 @@ class MockScreen: Identifiable {
             let userSettings = appSettings.userSettings(for: userID)
             userSettings.account.hasRunIdentityConfirmationOnboarding = true
             userSettings.app.hasRunNotificationPermissionsOnboarding = true
+            userSettings.app.hasRunTchapWelcomeOnboarding = true // :tchap: skip the Tchap welcome screen
             userSettings.app.analyticsConsentState = .optedOut
             let navigationSplitCoordinator = NavigationSplitCoordinator(placeholderCoordinator: PlaceholderScreenCoordinator(hideBrandChrome: false))
             navigationRootCoordinator.setRootCoordinator(navigationSplitCoordinator)
@@ -986,5 +994,33 @@ class MockScreen: Identifiable {
                                                                                stateEventStringBuilder: RoomStateEventStringBuilder(userID: "@alice:matrix.org")),
                                   mediaProvider: MediaProviderMock(.init()),
                                   userSettings: .mock())
+    }
+}
+
+// :tchap: shorthand to only override the account providers
+private extension AppSettings {
+    func tchapOverride(accountProviders: [AccountProvider]) {
+        override(accountProviders: accountProviders,
+                 allowOtherAccountProviders: false,
+                 hideBrandChrome: false,
+                 pushGatewayBaseURL: pushGatewayBaseURL,
+                 oAuthRedirectURL: oAuthRedirectURL,
+                 oAuthClientURIPath: oAuthClientURIPath,
+                 websiteURL: websiteURL,
+                 logoURL: logoURL,
+                 copyrightURL: copyrightURL,
+                 acceptableUseURL: acceptableUseURL,
+                 privacyURL: privacyURL,
+                 encryptionURL: encryptionURL,
+                 deviceVerificationURL: deviceVerificationURL,
+                 chatBackupDetailsURL: chatBackupDetailsURL,
+                 identityPinningViolationDetailsURL: identityPinningViolationDetailsURL,
+                 historySharingDetailsURL: historySharingDetailsURL,
+                 elementWebHosts: elementWebHosts,
+                 accountProvisioningHost: accountProvisioningHost,
+                 defaultPermalinkType: defaultPermalinkType,
+                 bugReportApplicationID: bugReportApplicationID,
+                 analyticsTermsURL: analyticsTermsURL,
+                 bundledMapTilerConfiguration: bundledMapTilerConfiguration)
     }
 }

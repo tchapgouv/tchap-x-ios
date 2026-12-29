@@ -117,6 +117,10 @@ extension JoinedRoomProxyMock {
         banUserReasonReturnValue = .success(())
         unbanUserReturnValue = .success(())
         
+        // :tchap: room access rule
+        accessRuleNeedToBeUpdatedForReturnValue = false
+        // :tchap:end:
+        
         let widgetDriver = ElementCallWidgetDriverMock()
         widgetDriver.widgetID = UUID().uuidString
         widgetDriver.messagePublisher = .init()
@@ -173,6 +177,7 @@ extension RoomInfoProxyMock {
         pinnedEventIDs = configuration.pinnedEventIDs
         joinRule = configuration.joinRule
         historyVisibility = configuration.historyVisibility
+        visibility = configuration.isVisibleInPublicDirectory ? .public : .private // :tchap: avoid nil crash when reading `details`
         
         powerLevels = RoomPowerLevelsProxyMock(configuration.powerLevelsConfiguration)
     }

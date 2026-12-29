@@ -14,8 +14,10 @@ class RootFlowCoordinatorUITests: XCTestCase {
         
         app.buttons[A11yIdentifiers.authenticationStartScreen.signIn].tap()
         
-        // The \n confirms the server, navigating to the login screen.
-        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap: no server selection, the login screen is shown directly
+//        // The \n confirms the server, navigating to the login screen.
+//        app.textFields[A11yIdentifiers.changeServerScreen.server].clearAndTypeText("example.com\n", app: app)
+        // :tchap:end
         
         let continueButton = app.buttons[A11yIdentifiers.loginScreen.continue]
         XCTAssertTrue(continueButton.waitForExistence(timeout: 2.0))
@@ -112,11 +114,13 @@ class RootFlowCoordinatorUITests: XCTestCase {
         
         app.buttons[A11yIdentifiers.roomScreen.joinCall].tap()
         
-        let textField = app.textFields["Display name"]
+        // :tchap: Element Call web content is localised and has no identifiers, look up the display name form by element type
+        let textField = app.webViews.textFields.firstMatch
         XCTAssert(textField.waitForExistence(timeout: 10))
-        
-        let joinButton = app.buttons["Continue"]
+
+        let joinButton = app.webViews.buttons.firstMatch
         XCTAssert(joinButton.waitForExistence(timeout: 10))
+        // :tchap:end
     }
     
     func testShare() {
@@ -178,7 +182,7 @@ class RootFlowCoordinatorUITests: XCTestCase {
         XCTAssertFalse(continueButton.exists, "Opening the permalink should close the account selection.")
         
         if UIDevice.current.userInterfaceIdiom == .phone {
-            app.navigationBars.buttons["Chats"].firstMatch.tap(.center)
+            app.navigationBars.buttons.element(boundBy: 0).tap(.center) // :tchap: the back button label is localised
         }
         let userAvatar = app.buttons[A11yIdentifiers.homeScreen.userAvatar]
         XCTAssertTrue(userAvatar.waitForExistence(timeout: 5.0))
