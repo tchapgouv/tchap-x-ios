@@ -1,0 +1,97 @@
+# Tchap: runs the TchapX unit and preview tests.
+# Element's unit-tests.yml is disabled in the GitHub UI as it tests the ElementX project.
+
+name: Tchap Unit Tests
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches: [develop]
+
+  pull_request:
+
+permissions: {}
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: xcode-27
+    timeout-minutes: 80
+
+    concurrency:
+      # Only allow a single run of this workflow on each branch, automatically cancelling older runs.
+      group: ${{ format('tchap-unit-tests-{0}', github.ref) }}
+      cancel-in-progress: true
+
+    env:
+      DEVICE: iPhone SE (3rd generation)
+      DEVICE_TYPE: com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation
+
+    steps:
+      - uses: nschloe/action-cached-lfs-checkout@385a8ecc719e50b8c71af6ab01a624b486b7c3bc # v1.2.5
+        with:
+          persist-credentials: false
+
+      - name: Setup environment
+        run: source ci_scripts/ci_common.sh && setup_github_actions_environment
+
+      - name: Generate the TchapX project
+        run: xcodegen generate --spec project-tchap-x.yml
+
+      - name: Lint
+        run: swiftformat --lint .
+
+      - name: Restore compilation cache
+        # Don't restore the cache on develop, only save it there for other branches and PRs to use.
+        # Building from scratch stops the saved cache from growing with every run.
+        if: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/develop') }}
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/CompilationCache.noindex
+          key: compilation-cache-tchap-unit-tests-${{ github.sha }}
+          restore-keys: compilation-cache-tchap-unit-tests-
+
+      - name: Run unit tests
+        run: >
+          swift run -q tools ci run-tests
+          --project TchapX.xcodeproj
+          --scheme TchapX-UnitTests
+          --device "$DEVICE"
+          --create-simulator-name "$DEVICE"
+          --create-simulator-type "$DEVICE_TYPE"
+          --retries 3
+
+      - name: Run preview tests
+        # Run even if the unit tests failed, to report both results at once.
+        if: ${{ !cancelled() }}
+        run: >
+          swift run -q tools ci run-tests
+          --project TchapX.xcodeproj
+          --scheme TchapX-PreviewTests
+          --device "$DEVICE"
+          --create-simulator-name "$DEVICE"
+          --create-simulator-type "$DEVICE_TYPE"
+
+      - name: Save compilation cache
+        # Only develop populates the cache, all of the other runs simply read from it.
+        if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Developer/Xcode/CompilationCache.noindex
+          key: compilation-cache-tchap-unit-tests-${{ github.sha }}
+
+      - name: Zip results
+        # We only care about artefacts if the tests fail
+        if: failure()
+        working-directory: test_output
+        run: zip -qr TchapUnitTests.zip TchapX-UnitTests.xcresult TchapX-PreviewTests.xcresult || true
+
+      - name: Archive artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: Results
+          path: test_output/TchapUnitTests.zip
+          retention-days: 7
+          if-no-files-found: ignore

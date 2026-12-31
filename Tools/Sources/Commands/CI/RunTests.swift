@@ -16,7 +16,12 @@ struct RunTests: AsyncParsableCommand {
     
     @Option(help: "The Xcode scheme to test.")
     var scheme: String
-    
+
+    // :tchap: TchapX.xcodeproj sits next to ElementX.xcodeproj, so xcodebuild needs to be told which one to use.
+    @Option(help: "The Xcode project containing the scheme (e.g. 'TchapX.xcodeproj').")
+    var project: String?
+    // :tchap:end
+
     @Option(help: "The simulator device name to run tests on (e.g. 'iPhone 17').")
     var device = "iPhone 17"
     
@@ -138,6 +143,11 @@ struct RunTests: AsyncParsableCommand {
     
     private func executeXcodeBuild() async throws {
         var command = "set -o pipefail && xcodebuild test"
+        // :tchap:
+        if let project {
+            command += " -project '\(project)'"
+        }
+        // :tchap:end
         command += " -scheme \(scheme)"
         command += " -destination 'platform=iOS Simulator,name=\(device),OS=\(osVersion),arch=arm64'"
         command += " -resultBundlePath \(resultBundlePath)"
