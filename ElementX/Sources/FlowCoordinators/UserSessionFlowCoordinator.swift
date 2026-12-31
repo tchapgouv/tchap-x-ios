@@ -297,19 +297,7 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
             .store(in: &cancellables)
 
         // Tchap: expired account
-        userSession.clientProxy.accountExpiredSubjectPublisher
-            .removeDuplicates()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] isExpired in
-                guard let self else { return }
-
-                if isExpired {
-                    presentAccountExpiredScreen()
-                } else {
-                    dismissAccountExpiredScreen()
-                }
-            }
-            .store(in: &cancellables)
+        setupAccountExpiredObserver()
 
         let reachabilityNotificationID = "io.element.elementx.reachability.notification"
         userSession.clientProxy.homeserverReachabilityPublisher.removeDuplicates()
@@ -494,6 +482,22 @@ class UserSessionFlowCoordinator: FlowCoordinatorProtocol {
     }
 
     // MARK: - Tchap: Account Expired
+
+    private func setupAccountExpiredObserver() {
+        userSession.clientProxy.accountExpiredSubjectPublisher
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isExpired in
+                guard let self else { return }
+
+                if isExpired {
+                    presentAccountExpiredScreen()
+                } else {
+                    dismissAccountExpiredScreen()
+                }
+            }
+            .store(in: &cancellables)
+    }
 
     private func presentAccountExpiredScreen() {
         let navigationStackCoordinator = NavigationStackCoordinator()
